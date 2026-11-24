@@ -331,7 +331,7 @@
   <main class="main-content">
     <p class="crumb"><a href="skills.html">Skill 目录</a> / 实测页级亲和</p>
     <div class="page-header">
-      <h1>实测页级亲和 <span class="skill-badge">领队</span></h1>
+      <h1>实测页级亲和</h1>
     </div>
     <p class="page-meta">
       Skill ID：<code>/page-affinity-probe</code>
@@ -339,11 +339,11 @@
 
     <section class="section" id="overview">
       <h2>这个 Skill 做什么</h2>
-      <p class="page-lead">这是<strong>单页领队</strong>。给一页文档或产品页，只敲 <code>/page-affinity-probe</code>：先判断有没有可打开的平行 Markdown；没有就从人读页抽正文；最后按原则改成可部署的 Markdown。全站入口（robots / sitemap / llms）请用总检。依据见<a href="principles-full-catalog.html">全量原则 25 项</a>。</p>
+      <p class="page-lead">给人读页 URL，按本页实际出现的图、代码、步骤等做原则实测，写出问题判定。本 Skill 独立，不带其它 Skill。平行稿声明见 <a href="skill-md-discoverability.html">核验 Markdown 正文可发现</a>；把网页转成 Markdown 见 <a href="skill-html-to-md.html">提供 Markdown 正文</a>。全站入口请用总检。依据见<a href="principles-full-catalog.html">全量原则 25 项</a>。</p>
       <ol class="bg-list">
-        <li>发现：确认本页有没有平行 Markdown，以及文件是否可访问。</li>
-        <li>诊断：只看这一页实际出现的图、代码、步骤、说明等内容。</li>
-        <li>改稿：基于现网 Markdown 或抽出的正文给建议稿；绿色只标改过的字。</li>
+        <li>输入：一页文档或产品 URL；抓不全时再交本地 HTML。</li>
+        <li>诊断：只看这一页实际出现的内容，子原则分开判定。</li>
+        <li>产出：独立 HTML 报告（现网截图 + 问题判定）。不产出可部署 Markdown。</li>
       </ol>
       <div class="skill-detail-actions">
         <a class="is-primary" href="exports/page-affinity-probe.zip" download="page-affinity-probe.zip">下载 Skill</a>
@@ -356,37 +356,11 @@
       </figure>
     </section>
 
-    <section class="section" id="lead">
-      <h2>它怎么带其它 Skill</h2>
-      <p class="page-lead">把它当作单页入口：对话里只敲 <code>/page-affinity-probe</code>，后面接页面地址。它会把「可发现」和「转 Markdown」两件事接起来，再统一产出一份可部署稿。下载本包即可完成这条流程，不必先装两个分项。</p>
-      <table class="probe-table" style="margin-top:12px;margin-bottom:16px;width:100%">
-        <thead><tr><th>输入</th><th>怎么接力</th><th>输出</th></tr></thead>
-        <tbody>
-          <tr>
-            <td>一页文档或产品 URL</td>
-            <td>先查平行 Markdown；没有可用文件时抽正文；再按原则补标题、图意、代码语言、验收等</td>
-            <td>一份页级报告 + 一份可下载 <code>.md</code>。修改说明会写清页面上怎么声明这份 Markdown</td>
-          </tr>
-          <tr>
-            <td>站点根（只有域名）</td>
-            <td>先确认是查全站，还是只改首页这一页</td>
-            <td>查全站时改走总检；这里不改 robots、sitemap、llms</td>
-          </tr>
-        </tbody>
-      </table>
-      <p class="page-lead">本包已经内置这些分项说明，会在页级探针里按需接上：</p>
-      <ol class="bg-list">
-        <li><a href="skill-md-discoverability.html">核验 Markdown 正文可发现</a> <code>/md-discoverability</code>：看声明和文件能不能打开</li>
-        <li><a href="skill-html-to-md.html">提供 Markdown 正文</a> <code>/html-to-md</code>：没有可打开的平行稿时，用来抽正文</li>
-      </ol>
-      <p class="page-lead">分项仍保留单独下载入口：只想核验声明，或只想把网页转成 Markdown，可以直接用对应 Skill。</p>
-    </section>
-
     <section class="section" id="usage">
       <h2>如何触发</h2>
       <ol class="bg-list">
-        <li>下载本领队包，放到 Agent 可读取的 skills 目录（如 <code>.cursor/skills/page-affinity-probe/</code>）。包内已含「可发现」和「转 Markdown」说明，不必再下两份分项。</li>
-        <li>在对话中用 <code>/page-affinity-probe</code> 唤起；斜杠后写页面 URL。不要再敲分项斜杠。没有地址时，Agent 会先追问。</li>
+        <li>下载 Skill 包，放到 Agent 可读取的 skills 目录（如 <code>.cursor/skills/page-affinity-probe/</code>）。</li>
+        <li>在对话中用 <code>/page-affinity-probe</code> 唤起；斜杠后写页面 URL。没有地址时，Agent 会先追问。</li>
       </ol>
       <table class="probe-table" style="margin-top:12px;margin-bottom:16px;width:100%">
         <thead><tr><th>字段</th><th>必填</th><th>说明</th></tr></thead>
@@ -403,7 +377,7 @@
         </ul>
       </div>
       <ol class="bg-list" start="3">
-        <li>生成结果是一份独立 HTML（问题判定 + 平行 Markdown 建议稿）和可下载的 <code>.md</code>。可对照 <a href="page-probe-codearts-vscode.html">CodeArts VS Code 示例</a>。</li>
+        <li>生成结果是一份独立 HTML（现网截图 + 问题判定）。可对照 <a href="page-probe-codearts-vscode.html">CodeArts VS Code 示例</a>。示例报告若仍含改稿，以本页说明为准：本 Skill 只做原则实测。</li>
       </ol>
     </section>
   </main>

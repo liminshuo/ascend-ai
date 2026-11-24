@@ -94,15 +94,15 @@
     ],
     "design-system": [
       {
-        group: "可达", id: "ds-section-anchor", href: "design-system-section-anchor.html", label: "锚点",
+        group: "可达", id: "ds-section-anchor", href: "design-system-section-anchor.html", label: "锚点可引用",
         pageIds: ["ds-section-anchor"]
       },
       {
         group: "可读", id: "ds-carrier", href: "design-system-carousel.html", label: "载体内容可转写",
         pageIds: ["ds-carrier", "ds-carousel", "ds-image", "ds-media", "ds-icon-text", "ds-style-semantic", "ds-table", "ds-code"],
         children: [
-          { id: "ds-carousel", href: "design-system-carousel.html", label: "轮播" },
-          { id: "ds-image", href: "design-system-image.html", label: "图片" },
+          { id: "ds-carousel", href: "design-system-carousel.html", label: "轮播内容可转写" },
+          { id: "ds-image", href: "design-system-image.html", label: "图片内容可转写" },
           { id: "ds-media", href: "design-system-media.html", label: "音视频内容可转写" },
           { id: "ds-icon-text", href: "design-system-icon-text.html", label: "图标含义可读" },
           { id: "ds-style-semantic", href: "design-system-style-semantic.html", label: "颜色含义可读" },
@@ -119,10 +119,12 @@
       },
       {
         group: "可理解", id: "ds-doc-structure", href: "design-system-hierarchy.html", label: "内容结构可识别",
-        pageIds: ["ds-doc-structure", "ds-hierarchy", "ds-structure-pattern"],
+        pageIds: ["ds-doc-structure", "ds-hierarchy", "ds-structure-pattern", "ds-abstract", "ds-faq"],
         children: [
           { id: "ds-hierarchy", href: "design-system-hierarchy.html", label: "标题层级可识别" },
-          { id: "ds-structure-pattern", href: "design-system-structure-pattern.html", label: "页内结构模式化" }
+          { id: "ds-structure-pattern", href: "design-system-structure-pattern.html", label: "页内结构模式化" },
+          { id: "ds-abstract", href: "design-system-abstract.html", label: "文章摘要可识别" },
+          { id: "ds-faq", href: "design-system-faq.html", label: "问答结构可识别" }
         ]
       },
       {
@@ -136,7 +138,7 @@
         group: null, id: "ds-meaning", href: "design-system-link.html", label: "内容含义明确",
         pageIds: ["ds-meaning", "ds-link"],
         children: [
-          { id: "ds-link", href: "design-system-link.html", label: "链接" }
+          { id: "ds-link", href: "design-system-link.html", label: "链接目标可识别" }
         ]
       },
       { group: null, id: "ds-structure-align", href: "design-system-structure-align.html", label: "全站规范一致性",

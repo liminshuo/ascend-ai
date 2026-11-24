@@ -2,13 +2,11 @@
 <!--
 robots-txt-audit report template placeholders:
   {{SITE_NAME}} {{SITE_SLUG}} {{SITE_HOST}} {{ROBOTS_URL}} {{AUDIT_DATE}}
-  {{ANNOTATED_ROBOTS_HTML}}  — sibling llms-sec blocks: 文件头|Sitemap|LLMs.txt|Allow|Disallow
-  {{PROBE_ROWS}}             — <tr>…</tr> rows
-  {{PROBLEM_ITEMS}}          — <li> with sev-p0/p1/p2
-  {{OPTIMIZE_LEAD}}          — one short paragraph
+  {{ANNOTATED_ROBOTS_HTML}}  — sibling llms-sec：文件头|Sitemap|LLMs.txt|放行规则|禁止规则；有问题的块 class="llms-sec hl-1"（整块淡黄，右侧标注橙色）；不要逐行 mark
+  {{PROBLEM_ITEMS}}          — <li> with .prob-hd / .prob-bd；书面：现状 + 不修正的影响；.tag-bad / .tag-ok
   {{OPTIMIZED_ROBOTS_HTML}}  — use .add / .keep / .ask / .cmt spans
-  {{CHANGELOG_ITEMS}}        — short <li><strong>…</strong>：…</li>
-  {{TBD_ITEMS}}              — <li><span class="sev sev-ask">待确认</span> …</li>
+  {{LEGEND_ITEMS}}           — <li><span class="dot add|keep|ask"></span><span>完整说明</span></li>
+  {{TBD_ITEMS}}              — <li><span class="sev sev-ask">待确认</span><span>问句</span></li>
 -->
 <html lang="zh-CN">
 <head>
@@ -149,6 +147,52 @@ robots-txt-audit report template placeholders:
   }
   .bg-list li + li { margin-top: 10px; }
   .bg-list strong { font-weight: 650; }
+  #current-config ol.bg-list {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+  #current-config > h3#problems {
+    text-align: left;
+    padding-left: 0;
+    margin-left: 0;
+  }
+  #current-config ol.bg-list li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 8px;
+    row-gap: 4px;
+    align-items: start;
+  }
+  #current-config ol.bg-list .prob-hd {
+    display: contents;
+  }
+  #current-config ol.bg-list .prob-hd .sev {
+    grid-column: 1;
+    margin-right: 0;
+  }
+  #current-config ol.bg-list .prob-hd strong {
+    grid-column: 2;
+  }
+  #current-config ol.bg-list .prob-bd {
+    grid-column: 2;
+    display: block;
+    margin: 0;
+  }
+  #current-config ol.bg-list .prob-bd code.tag-bad {
+    background: #ffedd5;
+    color: #9a3412;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-weight: 650;
+  }
+  #current-config ol.bg-list .prob-bd code.tag-ok {
+    background: #dcfce7;
+    color: #166534;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-weight: 650;
+  }
   .sev {
     display: inline-block;
     margin-right: 6px;
@@ -267,19 +311,30 @@ robots-txt-audit report template placeholders:
     background: rgba(255, 255, 255, 0.06);
     white-space: normal;
   }
+  #current-config .llms-sec.hl-1,
+  #current-config .llms-issue {
+    background: rgba(250, 204, 21, 0.12);
+  }
+  #current-config .llms-sec.hl-1 .anno-cap {
+    color: #9a3412;
+  }
+  #current-config .llms-sec.hl-1 .anno-name {
+    color: #9a3412;
+    background: #ffedd5;
+    padding: 1px 6px;
+    border-radius: 4px;
+    margin-top: 4px;
+  }
+  #current-config .llms-issue {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 2px -4px 0;
+    padding: 4px 4px;
+    border-radius: 4px;
+  }
   #current-config .llms-mod { display: none; }
   #current-config .llms-sec .llms-row { white-space: pre-wrap; display: block; position: static; }
-  #current-config .llms-row mark {
-    color: inherit;
-    font: inherit;
-    border-radius: 2px;
-    padding: 0 3px;
-    box-decoration-break: clone;
-    -webkit-box-decoration-break: clone;
-  }
-  #current-config .llms-row .hl-1 { background: rgba(250, 204, 21, 0.48); }
-  #current-config .llms-row .hl-2 { background: rgba(248, 113, 113, 0.45); }
-  #current-config .llms-row .hl-3 { background: rgba(167, 139, 250, 0.42); }
   #current-config .llms-pin {
     position: absolute;
     top: 50%;
@@ -364,6 +419,51 @@ robots-txt-audit report template placeholders:
   #optimized .file-sample .add { background: rgba(34, 197, 94, 0.18); border-radius: 2px; padding: 0 3px; }
   #optimized .file-sample .keep { background: rgba(167, 139, 250, 0.28); border-radius: 2px; padding: 0 3px; }
   #optimized .file-sample .ask { background: rgba(250, 204, 21, 0.35); border-radius: 2px; padding: 0 3px; }
+  #optimized .draft-legend {
+    padding: 0;
+    margin: 12px 0 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 13px;
+    line-height: 20px;
+    color: #525252;
+  }
+  #optimized .draft-legend li {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  #optimized .draft-legend .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-top: 6px;
+    flex: 0 0 auto;
+  }
+  #optimized .draft-legend .dot.add { background: #4ade80; }
+  #optimized .draft-legend .dot.keep { background: #a78bfa; }
+  #optimized .draft-legend .dot.ask { background: #eab308; }
+  #optimized ol.bg-list {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+  #optimized > h3#tbd {
+    text-align: left;
+    padding-left: 0;
+    margin-left: 0;
+  }
+  #optimized ol.bg-list li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 8px;
+    align-items: start;
+  }
+  #optimized ol.bg-list li .sev {
+    margin-right: 0;
+  }
 
   .probe-table {
     width: 100%;
@@ -496,17 +596,14 @@ robots-txt-audit report template placeholders:
 
     <section class="section" id="optimized">
       <h2>Part2. robots.txt 的优化建议</h2>
-      <p class="page-lead">{{OPTIMIZE_LEAD}}</p>
       <h3 class="aj-caption">建议模板（可直接作为改稿基线）</h3>
       <figure class="file-sample" aria-label="优化后的 {{SITE_HOST}}/robots.txt 模板">
         <figcaption><code>{{ROBOTS_URL}}</code>（建议稿）</figcaption>
         <pre><code class="language-robots">{{OPTIMIZED_ROBOTS_HTML}}</code></pre>
       </figure>
-
-      <h3 id="changelog">修改说明</h3>
-      <ol class="bg-list">
-{{CHANGELOG_ITEMS}}
-      </ol>
+      <ul class="draft-legend">
+{{LEGEND_ITEMS}}
+      </ul>
 
       <h3 id="tbd">待确认事项</h3>
       <ol class="bg-list">

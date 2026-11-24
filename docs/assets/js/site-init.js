@@ -239,6 +239,8 @@
       "design-system-control-label.html": 1,
       "design-system-hierarchy.html": 1,
       "design-system-structure-pattern.html": 1,
+      "design-system-abstract.html": 1,
+      "design-system-faq.html": 1,
       "design-system-timeliness.html": 1,
       "design-system-link.html": 1,
       "design-system-structure-align.html": 1,
