@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Markdown 正文可发现 · AgentArts · AI 亲和原则</title>
+  <title>核验并生成平行 Markdown · AgentArts · AI 亲和原则</title>
   <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/skill-entry-type.css">
 <style>
   .topbar {
     position: fixed; top: 0; left: 0; right: 0; z-index: 200;
@@ -32,13 +33,6 @@
   }
   .topbar .brand span { color: var(--color-primary); }
   .topbar .brand:hover { text-decoration: none; opacity: 0.9; }
-  .topbar-actions {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-  }
   body.inner-page .page-wrapper { min-height: 100vh; }
 
   .page-header {
@@ -93,22 +87,28 @@
     font-weight: 700;
     line-height: var(--text-h2-lh, 36px);
     letter-spacing: -0.01em;
-    margin-top: 0;
-    margin-bottom: var(--space-stack, 16px);
-    padding-top: var(--space-h2-pad-y, 16px);
-    padding-bottom: 0;
+    margin-top: 0 !important;
+    margin-bottom: var(--space-stack, 16px) !important;
+    padding-top: var(--space-h2-pad-y, 16px) !important;
+    padding-bottom: var(--space-h2-pad-y, 16px) !important;
     border-bottom: none;
     color: var(--color-text);
+  }
+  body.inner-page.agent-entry-page .main-content #optimized > h2 {
+    margin-bottom: 0 !important;
+  }
+  body.inner-page.agent-entry-page .main-content #optimized > h2 + .page-lead {
+    margin-top: 16px;
   }
   body.inner-page.agent-entry-page .main-content .section > h3 {
     font-size: var(--text-h3, 18px);
     font-weight: var(--text-h3-weight, 650);
     line-height: var(--text-h3-lh, 28px);
     letter-spacing: -0.01em;
-    margin-top: 0;
-    margin-bottom: var(--space-stack, 16px);
-    padding-top: var(--space-h3-pad-y, 16px);
-    padding-bottom: var(--space-h3-pad-y, 16px);
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+    padding-top: var(--space-h3-pad-y, 16px) !important;
+    padding-bottom: var(--space-h3-pad-y, 16px) !important;
     border-bottom: none;
     color: var(--color-text);
   }
@@ -116,17 +116,24 @@
     margin-top: 0;
   }
   body.inner-page.agent-entry-page .main-content > .section {
-    margin-bottom: 32px;
+    margin-bottom: var(--space-stack, 16px) !important;
   }
-  body.inner-page.agent-entry-page .main-content .section > h3.aj-caption {
-    margin: 0 0 var(--space-stack, 16px);
-    padding-top: 0;
-    padding-bottom: 0;
+  body.inner-page.agent-entry-page .main-content .section > h3.aj-caption,
+  body.inner-page.agent-entry-page .main-content .section > p.aj-caption,
+  body.inner-page.agent-entry-page .main-content .section > p.source-kicker {
+    caption-side: top;
     text-align: left;
-    font-size: 14px;
-    line-height: 22px;
-    font-weight: 650;
+    font-size: 14px !important;
+    line-height: 22px !important;
+    font-weight: 650 !important;
+    padding: 0 0 16px !important;
+    margin: 0 !important;
     color: var(--color-text);
+  }
+  body.inner-page.agent-entry-page .main-content .section > h2 + h3.aj-caption,
+  body.inner-page.agent-entry-page .main-content .section > h2 + p.aj-caption,
+  body.inner-page.agent-entry-page .main-content .section > h2 + p.page-lead {
+    margin-top: 0 !important;
   }
   .page-lead {
     margin: 0 0 var(--space-stack, 16px);
@@ -159,8 +166,287 @@
   .sev-p1 { background: #ffedd5; color: #9a3412; }
   .sev-p2 { background: #fef9c3; color: #854d0e; }
   .sev-ok { background: #dcfce7; color: #166534; }
+  .sev-fair { background: #dbeafe; color: #1e40af; }
   .sev-ask { background: #e0e7ff; color: #3730a3; }
-
+  #verdict .verdict-grade {
+    margin: 0 0 8px;
+    font-size: 18px;
+    line-height: 28px;
+    font-weight: 650;
+    color: var(--color-text);
+  }
+  #verdict .verdict-lead {
+    margin: 0 0 16px;
+    font-size: var(--text-body);
+    line-height: var(--text-body-lh, 22px);
+    font-weight: 400;
+    color: var(--color-text);
+  }
+  #verdict .verdict-mark { font-weight: 700; }
+  #verdict .verdict-mark.sev-ok { color: #166534; }
+  #verdict .verdict-mark.sev-fair { color: #1e40af; }
+  #verdict .verdict-mark.sev-p1 { color: #9a3412; }
+  #verdict .verdict-mark.sev-p0 { color: #991b1b; }
+  #verdict .verdict-card {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+  }
+  #verdict .verdict-card .probe-table {
+    margin: 0;
+    width: 100%;
+    table-layout: fixed;
+    font-size: 14px;
+    line-height: 22px;
+  }
+  #verdict .verdict-card .probe-table th,
+  #verdict .verdict-card .probe-table td {
+    border: none;
+    border-bottom: 1px solid #eef1f4;
+    padding: 14px 24px;
+    vertical-align: top;
+    background: transparent;
+  }
+  #verdict .verdict-card .probe-table thead tr:first-child > th {
+    border-top: none;
+    border-bottom: 1px solid #e5e7eb;
+    background: #f8fafc;
+    font-size: 12px;
+    line-height: 18px;
+    font-weight: 650;
+    letter-spacing: 0.02em;
+    color: #667085;
+    width: auto;
+  }
+  #verdict .verdict-card .probe-table th:first-child,
+  #verdict .verdict-card .probe-table td:first-child {
+    border-left: none;
+    width: 40%;
+    white-space: nowrap;
+    font-weight: 650;
+    color: var(--color-text);
+  }
+  #verdict .verdict-card .probe-table td:nth-child(2) {
+    width: 60%;
+    white-space: nowrap;
+  }
+  #verdict .verdict-card .probe-table td:nth-child(2) .sev {
+    box-sizing: border-box;
+    width: auto;
+    min-width: 64px;
+    margin-right: 0;
+    padding: 1px 8px;
+    text-align: center;
+    white-space: nowrap;
+  }
+  #verdict .verdict-card .probe-table th:last-child,
+  #verdict .verdict-card .probe-table td:last-child { border-right: none; }
+  #verdict .verdict-card .probe-table tbody tr:last-child > td { border-bottom: none; }
+  #verdict .verdict-card .probe-table tbody tr:nth-child(even) td { background: #fafbfc; }
+  #current-config ol.bg-list {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+  #current-config .dim-card {
+    box-sizing: border-box;
+    width: 100%;
+    margin: 16px 0 0;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+  }
+  #current-config .dim-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 16px;
+  }
+  #current-config .dim-stack .dim-card { margin: 0; }
+  #current-config .reach-theme + .dim-card,
+  #current-config > .dim-card#problems,
+  #current-config .prio-legend + .dim-card,
+  #current-config .prio-legend + .dim-stack,
+  #current-config > h3 + .dim-card,
+  #current-config > h3 + .dim-stack {
+    margin-top: 16px;
+  }
+  #current-config .source-kicker {
+    margin: 0;
+    padding: 0 0 16px;
+    font-size: 14px;
+    line-height: 22px;
+    font-weight: 650;
+    color: var(--color-text);
+  }
+  #current-config .reach-theme + .prio-legend { margin-top: 16px; }
+  #current-config .dim-head {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 16px;
+    padding: 6px 16px;
+  }
+  #current-config .dim-card.dim-ok .dim-head { background: rgba(220, 252, 231, 0.5); }
+  #current-config .dim-card.dim-fail .dim-head { background: rgba(255, 237, 213, 0.5); }
+  #current-config .dim-card.dim-ask .dim-head { background: rgba(224, 231, 255, 0.5); }
+  body.inner-page.agent-entry-page .main-content #current-config .dim-card > .dim-head > h3.aj-caption {
+    margin: 0 !important;
+    padding: 0 !important;
+    font-size: var(--text-body) !important;
+    font-weight: 650 !important;
+    line-height: 22px !important;
+    color: var(--color-text) !important;
+    background: none;
+    border-radius: 0;
+  }
+  #current-config .dim-head .sev {
+    box-sizing: border-box;
+    width: auto;
+    min-width: 64px;
+    margin-left: auto;
+    margin-right: 0;
+    padding: 1px 8px;
+    text-align: center;
+    white-space: nowrap;
+  }
+  #current-config .dim-card > ol.bg-list { padding: 14px 16px 16px; }
+  #current-config ol.bg-list li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 8px;
+    row-gap: 4px;
+    align-items: start;
+  }
+  #current-config ol.bg-list li:not(:has(.sev)) {
+    grid-template-columns: 1fr;
+  }
+  #current-config ol.bg-list .prob-hd {
+    display: contents;
+  }
+  #current-config ol.bg-list .prob-hd .sev {
+    grid-column: 1;
+    grid-row: 1;
+    margin-right: 0;
+    align-self: start;
+    box-sizing: border-box;
+    height: 22px;
+    display: inline-flex;
+    align-items: center;
+    vertical-align: 0;
+  }
+  #current-config ol.bg-list .prob-hd strong {
+    grid-column: 2;
+  }
+  #current-config ol.bg-list li:not(:has(.sev)) .prob-hd strong,
+  #current-config ol.bg-list li:not(:has(.sev)) .prob-bd {
+    grid-column: 1;
+  }
+  #current-config ol.bg-list .prob-bd {
+    grid-column: 2;
+    display: block;
+    margin: 0;
+  }
+  #current-config .prio-legend {
+    margin: 24px 0 12px;
+    font-size: 12px;
+    line-height: 20px;
+    color: var(--color-text-secondary, #667085);
+  }
+  #current-config .prio-legend .sev { margin-right: 4px; }
+  #current-config .prob-facts {
+    display: contents;
+  }
+  #current-config ol.bg-list .prob-facts > div {
+    grid-column: 2;
+  }
+  #current-config ol.bg-list li:not(:has(.prob-hd .sev)) .prob-facts > div {
+    grid-column: 1;
+  }
+  #current-config .prob-facts > div {
+    display: grid;
+    grid-template-columns: 6.5em 1fr;
+    column-gap: 8px;
+    align-items: start;
+  }
+  #current-config .prob-facts dt {
+    margin: 0;
+    font-size: 12px !important;
+    line-height: 22px;
+    font-weight: 650;
+    color: #667085;
+  }
+  #current-config .prob-facts dd {
+    margin: 0;
+    font-size: var(--text-body);
+    line-height: 22px;
+  }
+  #current-config ol.bg-list .prob-bd code.tag-bad,
+  #current-config .prob-facts code.tag-bad {
+    background: #ffedd5;
+    color: #9a3412;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-weight: 650;
+  }
+  #current-config ol.bg-list .prob-bd code.tag-ok,
+  #current-config .prob-facts code.tag-ok {
+    background: #dcfce7;
+    color: #166534;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-weight: 650;
+  }
+  #current-config code {
+    font-size: 14px;
+    line-height: 22px;
+  }
+  .source-shot {
+    margin: 0 0 var(--space-stack, 16px);
+    padding: 0;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+    overflow: hidden;
+    background: #fff;
+  }
+  .source-shot a.shot-link { display: block; line-height: 0; }
+  .source-shot img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1920 / 1080;
+    object-fit: contain;
+    object-position: top center;
+  }
+  #optimized .probe-table {
+    border-collapse: separate;
+    border-spacing: 0;
+    overflow: hidden;
+    border-radius: 8px;
+    border: 1px solid #e8eef5;
+  }
+  #optimized .probe-table th,
+  #optimized .probe-table td {
+    border-right: 1px solid #e8eef5;
+    border-bottom: 1px solid #e8eef5;
+    border-top: none;
+    border-left: none;
+  }
+  #optimized .probe-table th:last-child,
+  #optimized .probe-table td:last-child { border-right: none; }
+  #optimized .probe-table tbody tr:last-child > th,
+  #optimized .probe-table tbody tr:last-child > td { border-bottom: none; }
+  #optimized .probe-table thead tr:first-child > th { border-top: none; }
+  #optimized .probe-table th:first-child,
+  #optimized .probe-table td:first-child { border-left: none; }
   .file-sample {
     margin: 0 0 var(--space-stack, 16px);
     padding: 0;
@@ -230,6 +516,9 @@
     margin: 0 var(--vendor-anno-col) 0 0;
     border-radius: 16px;
   }
+  #current-config .llms-anno .file-sample + .file-sample {
+    margin-top: 24px;
+  }
   #current-config .llms-anno .file-sample figcaption { border-radius: 16px 16px 0 0; }
   #current-config .llms-anno .file-sample pre {
     padding-top: 16px;
@@ -273,6 +562,30 @@
   #current-config .llms-row .hl-1 { background: rgba(250, 204, 21, 0.48); }
   #current-config .llms-row .hl-2 { background: rgba(248, 113, 113, 0.45); }
   #current-config .llms-row .hl-3 { background: rgba(167, 139, 250, 0.42); }
+  #current-config .llms-sec.is-miss {
+    min-height: 88px;
+    justify-content: center;
+    background: rgba(248, 113, 113, 0.12);
+    border: 1px dashed rgba(248, 113, 113, 0.45);
+  }
+  #current-config .llms-sec.is-miss .llms-row {
+    min-height: 64px;
+    color: #737373;
+  }
+  #current-config .llms-sec.is-miss .anno-cap {
+    color: #9a3412;
+  }
+  #current-config .llms-sec.is-miss .anno-name {
+    color: #9a3412;
+    background: #ffedd5;
+    padding: 1px 6px;
+    border-radius: 4px;
+    margin-top: 4px;
+  }
+  #current-config .llms-sec.is-miss .anno-leader,
+  #current-config .llms-sec.is-miss .anno-tip {
+    background: #9a3412;
+  }
   #current-config .llms-pin {
     position: absolute;
     top: 50%;
@@ -335,7 +648,52 @@
     #current-config .llms-pin { display: none; }
   }
 
+  #optimized > h3 + .page-lead,
+  #optimized > h3 + .file-sample,
+  #optimized > h3 + .download-row,
+  #optimized > h3 + .probe-table,
+  #optimized > h3 + .diff-card,
+  #optimized > h3 + .tbd-note {
+    margin-top: 16px;
+  }
+  #optimized .diff-card {
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0 0 16px;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+  }
+  #optimized .diff-card .probe-table {
+    margin: 0;
+    width: 100%;
+  }
+  #optimized .diff-card .probe-table th,
+  #optimized .diff-card .probe-table td {
+    padding: 12px 16px;
+    vertical-align: top;
+  }
+  #optimized ol.bg-list {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+  #optimized ol.bg-list li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 8px;
+    align-items: start;
+  }
+  #optimized ol.bg-list li .sev { margin-right: 0; }
+  #optimized .tbd-note {
+    margin: 0 0 12px;
+    font-size: var(--text-body);
+    line-height: 22px;
+    color: var(--color-text-secondary, #667085);
+  }
   #optimized .file-sample {
+    margin-right: 0;
     background: #fafafa;
     border: 1px solid #e5e5e5;
     border-radius: 16px;
@@ -343,10 +701,42 @@
     scrollbar-color: #c4c4c4 #fafafa;
   }
   #optimized .file-sample figcaption {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
     padding: 12px 14px;
     color: #525252;
     background: #fafafa;
     border-bottom-color: #e5e5e5;
+  }
+  #optimized .file-sample .btn-copy-url {
+    appearance: none;
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    margin: 0;
+    padding: 0;
+    border: 1px solid #d0d5dd;
+    border-radius: 6px;
+    background: #fff;
+    color: #525252;
+    cursor: pointer;
+  }
+  #optimized .file-sample .btn-copy-url svg {
+    width: 16px;
+    height: 16px;
+    display: block;
+  }
+  #optimized .file-sample .btn-copy-url .icon-check { display: none; }
+  #optimized .file-sample .btn-copy-url.is-copied .icon-copy { display: none; }
+  #optimized .file-sample .btn-copy-url.is-copied .icon-check { display: block; }
+  #optimized .file-sample .btn-copy-url:hover {
+    border-color: var(--color-primary, #1476ff);
+    color: var(--color-primary, #1476ff);
   }
   #optimized .file-sample figcaption code { color: #191919; }
   #optimized .file-sample pre,
@@ -354,12 +744,12 @@
     color: #191919;
     background: #fafafa;
     font-size: 12px;
-    line-height: 20px;
+    line-height: 16px !important;
   }
   #optimized .file-sample .cmt { color: #737373; }
   #optimized .file-sample .add { background: rgba(34, 197, 94, 0.18); border-radius: 2px; padding: 0 3px; }
-  #optimized .file-sample .keep { background: rgba(167, 139, 250, 0.28); border-radius: 2px; padding: 0 3px; }
-  #optimized .file-sample .ask { background: rgba(250, 204, 21, 0.35); border-radius: 2px; padding: 0 3px; }
+  #optimized .file-sample .keep { background: none; border-radius: 0; padding: 0; }
+  #optimized .file-sample .ask { background: rgba(224, 231, 255, 0.85); border-radius: 2px; padding: 0 3px; }
 
   .probe-table {
     width: 100%;
@@ -462,6 +852,8 @@
     }
     #current-config .llms-pin { display: none !important; }
     .file-sample,
+    .source-shot,
+    .dim-card,
     .probe-table,
     .bg-list { break-inside: avoid; }
     a[href]::after { content: none !important; }
@@ -486,77 +878,352 @@
 <div class="page-wrapper">
   <main class="main-content">
     <div class="page-header">
-      <h1>Markdown 正文可发现 · AgentArts</h1>
+      <h1>核验并生成平行 Markdown · AgentArts</h1>
     </div>
     <p class="page-meta">
       示例页面：<a href="https://agentorchard.huaweicloud.com/agentarts.html" target="_blank" rel="noopener">https://agentorchard.huaweicloud.com/agentarts.html</a>
-      · 实测日期：2026-10-19
-      · 依据：<a href="principles-format.html">Markdown 正文可直取</a>
+      · 实测日期：2026-11-26（本轮基线核验；整改后需复测并更新日期）
+      · 依据：<a href="https://liminshuo.github.io/ascend-ai/principles-format.html" target="_blank" rel="noopener">Markdown 正文可直取</a>
     </p>
 
-    <section class="section" id="current-config">
-      <h2>Part1. 当前配置分析</h2>
+    <section class="section" id="verdict">
+      <h2>诊断结论</h2>
+      <p class="verdict-grade">当前页面作为平行 Markdown 入口<span class="verdict-mark sev-p1">尚不完整</span>。</p>
+      <p class="verdict-lead">页面值得做知识背书。HTML 未声明平行 Markdown 入口，同路径 <code>.md</code> 探测 404，暂无可用正文。本轮未发现 P0 级问题。</p>
+      <div class="verdict-card">
+        <table class="probe-table">
+          <thead>
+            <tr>
+              <th>诊断要素</th>
+              <th>核验状态</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>知识价值</td>
+              <td><span class="sev sev-ok">已满足</span></td>
+            </tr>
+            <tr>
+              <td>HTML 页面可达性</td>
+              <td><span class="sev sev-ok">已满足</span></td>
+            </tr>
+            <tr>
+              <td>HTML Markdown 声明</td>
+              <td><span class="sev sev-p1">不满足</span></td>
+            </tr>
+            <tr>
+              <td>补充路径探测</td>
+              <td><span class="sev sev-p1">未找到文件</span></td>
+            </tr>
+            <tr>
+              <td>Markdown 正文</td>
+              <td><span class="sev sev-p1">未找到正文</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
 
-      <h3 class="aj-caption">当前人读页（带标注）</h3>
+    <section class="section" id="page-under-test">
+      <h2>检测页面</h2>
+      <p class="page-lead"><a href="https://agentorchard.huaweicloud.com/agentarts.html" target="_blank" rel="noopener">https://agentorchard.huaweicloud.com/agentarts.html</a></p>
+      <figure class="source-shot" aria-label="智果 AgentArts 人读页现网截图">
+        <a class="shot-link" href="https://agentorchard.huaweicloud.com/agentarts.html" target="_blank" rel="noopener">
+          <img src="assets/html-to-md/agentarts-source.png?v=1920" alt="智果园 AgentArts 人读页现网截图" width="1920" height="1080">
+        </a>
+      </figure>
+    </section>
+
+    <section class="section" id="current-config">
+      <h2>问题说明</h2>
+
+      <h3>01 · 入口核验：HTML 未声明平行 Markdown 入口</h3>
+      <p class="source-kicker">当前 HTML 源码（节选）</p>
       <div class="reach-theme">
         <div class="llms-anno">
-          <figure class="file-sample file-sample--robots-full" aria-label="agentarts.html 当前 head 声明">
+          <figure class="file-sample" aria-label="agentarts.html 当前 head 源码摘录">
             <figcaption><a href="https://agentorchard.huaweicloud.com/agentarts.html" target="_blank" rel="noopener"><code>https://agentorchard.huaweicloud.com/agentarts.html</code></a></figcaption>
-            <pre><code class="language-html"><span class="llms-secs"><span class="llms-sec"><span class="llms-mod">页面</span><span class="llms-row"><span class="llms-pin llms-pin--right" aria-hidden="true"><span class="anno-cap">页面<span class="anno-name">人读页能打开</span></span><span class="anno-leader"></span><span class="anno-tip"></span></span><mark class="hl-1">GET → 200 · HTML ≈ 118 KB</mark></span></span>
-<span class="llms-sec"><span class="llms-mod">声明</span><span class="llms-row"><span class="llms-pin llms-pin--right" aria-hidden="true"><span class="anno-cap">声明<span class="anno-name">没有平行 Markdown 入口</span></span><span class="anno-leader"></span><span class="anno-tip"></span></span><span class="cmt">&lt;!-- 无 rel="alternate" type="text/markdown" --&gt;</span></span></span>
-<span class="llms-sec"><span class="llms-mod">同路径</span><span class="llms-row"><span class="llms-pin llms-pin--right" aria-hidden="true"><span class="anno-cap">同路径 .md<span class="anno-name">约定猜测打不开</span></span><span class="anno-leader"></span><span class="anno-tip"></span></span><mark class="hl-2">GET /agentarts.md → 404</mark></span></span></span></code></pre>
+            <pre><code class="language-html"><span class="llms-secs"><span class="llms-sec"><span class="llms-mod">页面</span><span class="llms-row"><span class="llms-pin llms-pin--right" aria-hidden="true"><span class="anno-cap">HTML<span class="anno-name">head 开头摘录</span></span><span class="anno-leader"></span><span class="anno-tip"></span></span>&lt;!doctype html&gt;</span>
+<span class="llms-row">&lt;html lang="zh-CN" site="china"&gt;</span>
+<span class="llms-row">&lt;head&gt;</span>
+<span class="llms-row">  &lt;meta charset="UTF-8"&gt;</span>
+<span class="llms-row">  &lt;title&gt;智果AgentArts_智果园_开放平台-华为云&lt;/title&gt;</span>
+<span class="llms-row">  &lt;link rel="canonical" href="https://agentorchard.huaweicloud.com/agentarts.html"/&gt;</span></span>
+<span class="llms-sec is-miss"><span class="llms-mod">声明</span><span class="llms-row"><span class="llms-pin llms-pin--right" aria-hidden="true"><span class="anno-cap">声明<span class="anno-name">此处没有 Markdown 入口</span></span><span class="anno-leader"></span><span class="anno-tip"></span></span></span></span>
+<span class="llms-sec"><span class="llms-row">  …</span>
+<span class="llms-row">&lt;/head&gt;</span></span></span></code></pre>
           </figure>
         </div>
       </div>
+      <p class="prio-legend"><span class="sev sev-p1">P1</span>重要配置缺失，存在明确的发现或访问风险。本轮未发现 P0 级问题。</p>
+      <div class="dim-stack">
+      <article class="dim-card dim-ok" id="problems">
+        <header class="dim-head">
+          <h3 class="aj-caption">HTML 页面可达性</h3>
+          <span class="sev sev-ok">已满足</span>
+        </header>
+        <ol class="bg-list">
+          <li>
+            <dl class="prob-facts">
+              <div><dt>核验结果</dt><dd>2026-11-26 GET 人读页返回 HTTP 200，获取 HTML 约 124 KB。</dd></div>
+            </dl>
+          </li>
+        </ol>
+      </article>
+      <article class="dim-card dim-fail">
+        <header class="dim-head">
+          <h3 class="aj-caption">HTML Markdown 声明</h3>
+          <span class="sev sev-p1">不满足</span>
+        </header>
+        <ol class="bg-list">
+          <li>
+            <span class="prob-hd"><span class="sev sev-p1">P1</span></span>
+            <dl class="prob-facts">
+              <div><dt>核验结果</dt><dd>HTML <code>&lt;head&gt;</code> 中未发现 <code class="tag-bad">rel="alternate" type="text/markdown"</code> 或等价声明。</dd></div>
+              <div><dt>发现问题</dt><dd>页面没有通过 HTML 源码提供平行 Markdown 的发现入口。</dd></div>
+              <div><dt>影响判断</dt><dd>仅按人读页源码发现路径的 Agent 无法定位平行 Markdown。同路径猜测能打开也不等于已声明。</dd></div>
+              <div><dt>处理建议</dt><dd>待 Markdown 正文发布地址确定后，在人读页 <code>&lt;head&gt;</code> 中增加绝对 URL 声明。</dd></div>
+            </dl>
+          </li>
+        </ol>
+      </article>
+      <article class="dim-card dim-fail">
+        <header class="dim-head">
+          <h3 class="aj-caption">补充路径探测</h3>
+          <span class="sev sev-p1">未找到文件</span>
+        </header>
+        <ol class="bg-list">
+          <li>
+            <span class="prob-hd"><span class="sev sev-p1">P1</span></span>
+            <dl class="prob-facts">
+              <div><dt>核验结果</dt><dd>页面未声明 Markdown 地址。本轮按约定将 HTML 地址替换为同路径 <code class="tag-bad">/agentarts.md</code> 进行补充探测，返回 HTTP 404。</dd></div>
+              <div><dt>发现问题</dt><dd>约定探测路径打不开，当前没有可核验的平行稿文件。</dd></div>
+              <div><dt>影响判断</dt><dd>同路径探测仅用于辅助判断可能的文件发布情况，不属于页面声明入口核验。即使该地址可以访问，也不能替代 HTML 源码声明。</dd></div>
+            </dl>
+          </li>
+        </ol>
+      </article>
+      </div>
 
-      <h3 id="problems">问题判定</h3>
-      <ol class="bg-list">
-        <li>
-          <span class="sev sev-p1">P1</span>
-          <strong>人读页没有声明平行 Markdown。</strong>
-          <code>&lt;head&gt;</code> 里没有 <code>rel="alternate" type="text/markdown"</code>，Agent 无法从本页发现机器正文。
-        </li>
-        <li>
-          <span class="sev sev-p1">P1</span>
-          <strong>同路径 <code>.md</code> 打不开。</strong>
-          <code>/agentarts.md</code> 实测 404，不能当成已经交付了平行稿。
-        </li>
-        <li>
-          <span class="sev sev-p2">P2</span>
-          <strong>产品详情路径也打不开。</strong>
-          <code>https://www.huaweicloud.com/product/agentarts.md</code> 实测 418，同样不能当入口。
-        </li>
-      </ol>
+      <h3>02 · 正文核验：未找到可用的 Markdown 正文</h3>
+      <div class="dim-stack">
+      <article class="dim-card dim-fail">
+        <header class="dim-head">
+          <h3 class="aj-caption">Markdown 正文</h3>
+          <span class="sev sev-p1">未找到正文</span>
+        </header>
+        <ol class="bg-list">
+          <li>
+            <span class="prob-hd"><span class="sev sev-p1">P1</span></span>
+            <dl class="prob-facts">
+              <div><dt>核验结果</dt><dd>本轮未发现可用的 Markdown 正文。HTML 未声明入口，同路径 <code class="tag-bad">/agentarts.md</code> 探测 404，稿面未测。</dd></div>
+              <div><dt>发现问题</dt><dd>不是稿面不合格，是暂无正文可核。</dd></div>
+              <div><dt>影响判断</dt><dd>Agent 无法获取平行 Markdown，也无法进入稿面检测。</dd></div>
+              <div><dt>处理建议</dt><dd>先补充 Markdown 正文，见本页修改建议中的建议稿。正文发布后再用 <a href="skill-doc-ai-affinity-check.html">检测文档稿面易理解性</a>（<code>/doc-ai-affinity-check</code>）核验。</dd></div>
+            </dl>
+          </li>
+        </ol>
+      </article>
+      </div>
     </section>
 
     <section class="section" id="optimized">
-      <h2>Part2. 优化建议</h2>
-      <p class="page-lead">原则要求：需要知识背书的页面，应提供可直接打开的平行 Markdown，并在人读页声明入口。先上线 <code>agentarts.md</code>，再在 <code>&lt;head&gt;</code> 写明绝对地址。绿色为建议新增。正文可用成对 Skill 从本页生成，本报告只负责发现入口。</p>
-      <h3 class="aj-caption">建议模板（写入人读页 &lt;head&gt;）</h3>
+      <h2>修改建议</h2>
+      <p class="page-lead">入口补 HTML 声明；正文尚无可用稿，本报告附抽出的 Markdown 建议稿。稿件供评审，不改生产。</p>
+      <h3>本页对应交付物</h3>
+      <div class="diff-card">
+      <table class="probe-table">
+        <thead>
+          <tr>
+            <th>核验情况</th>
+            <th>处理方式</th>
+            <th>输出内容</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>HTML 未声明 MD</td>
+            <td>补充入口</td>
+            <td>HTML 声明建议修正稿</td>
+          </tr>
+          <tr>
+            <td>MD 正文不存在</td>
+            <td>补充正文</td>
+            <td><a href="exports/agentarts.md" download="agentarts.md">Markdown 正文稿</a></td>
+          </tr>
+        </tbody>
+      </table>
+      </div>
+      <h3>01 · 入口建议修正稿 · HTML 声明</h3>
+      <p class="page-lead">发布地址确定后，把下面这行写入人读页 HTML 源码的 <code>&lt;head&gt;</code>（建议稿，不改生产）。</p>
       <figure class="file-sample" aria-label="建议写入 agentarts.html 的 head 声明">
-        <figcaption><code>https://agentorchard.huaweicloud.com/agentarts.html</code>（建议稿）</figcaption>
+        <figcaption>
+          <a href="https://agentorchard.huaweicloud.com/agentarts.html" target="_blank" rel="noopener"><code>https://agentorchard.huaweicloud.com/agentarts.html</code></a>
+          <button type="button" class="btn-copy-url" data-copy="https://agentorchard.huaweicloud.com/agentarts.html" aria-label="复制">
+            <svg class="icon-copy" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.2"/><path d="M10.5 5.5V4A1.5 1.5 0 0 0 9 2.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5" stroke="currentColor" stroke-width="1.2"/></svg>
+            <svg class="icon-check" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.2 6.4 11l6.1-6.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </figcaption>
         <pre><code class="language-html"><span class="add">&lt;link rel="alternate" type="text/markdown"
       href="https://agentorchard.huaweicloud.com/agentarts.md"&gt;</span></code></pre>
       </figure>
+      <p class="page-lead"><strong>注意：</strong>上述地址仅为示例路径，尚未确认实际 Markdown 文件发布位置。正式使用前，应替换为已发布且可访问的正文地址。</p>
+      <h3>02 · 正文修改稿 · Markdown</h3>
+      <p class="page-lead">原则要求为人读页提供可直接打开的平行 Markdown：去掉导航页脚，合并重复段落，保留带链接的按钮。文首只声明根 llms 和本页 HTML 两个地址。下面是本 Skill 从人读页抽出的建议稿。</p>
+      <div class="download-row">
+        <a class="btn-download-llms is-primary" href="exports/agentarts.md" download="agentarts.md">下载优化稿 agentarts.md</a>
+      </div>
+      <h3>建议模板（可部署的平行 Markdown）</h3>
+      <figure class="file-sample" aria-label="优化后的 agentarts.md">
+        <figcaption>
+          <span><code>https://agentorchard.huaweicloud.com/agentarts.md</code>（建议稿）</span>
+          <button type="button" class="btn-copy-url" data-copy="https://agentorchard.huaweicloud.com/agentarts.md" aria-label="复制">
+            <svg class="icon-copy" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.2"/><path d="M10.5 5.5V4A1.5 1.5 0 0 0 9 2.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5" stroke="currentColor" stroke-width="1.2"/></svg>
+            <svg class="icon-check" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.2 6.4 11l6.1-6.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </figcaption>
+<pre><code>&gt; ## 索引
+&gt; 根 llms：https://www.huaweicloud.com/llms.txt
+&gt; 对应 HTML：https://agentorchard.huaweicloud.com/agentarts.html
 
-      <h3 id="changelog">修改说明</h3>
-      <ol class="bg-list">
-        <li><strong>先发布平行稿</strong>：把 <code>agentarts.md</code> 放到与 HTML 同路径，并对爬虫开放（现网 404）。</li>
-        <li><strong>在人读页声明</strong>：加上 <code>rel="alternate" type="text/markdown"</code>，地址用绝对 URL。</li>
-        <li><strong>正文从本页生成</strong>：用 <a href="skill-html-to-md.html">HTML 转化成 Markdown</a> 产出机器稿，与人读页同一套事实。</li>
-        <li><strong>可复用文档站约定</strong>：<a href="https://support.huaweicloud.com/qs-codeartsagent/codeartsagent_qs_0002.html" target="_blank" rel="noopener">文档站同类页</a> 已声明且 <code>.md</code> 返回 200，营销页可照同一写法。</li>
-        <li><strong>不要和 llms.txt 混用</strong>：llms 是站点索引入口；本页声明的是「这一页的平行正文」。</li>
-      </ol>
+# 智能体平台
 
+&gt; 人人都能构建自己的企业级智能体
+
+## 智果 AgentArts 智能体平台
+
+智能流畅的智能体开发体验，高性能安全稳定运行时，端到端可观测可评估。
+
+- [了解详情](https://www.huaweicloud.com/product/agentarts.html)
+
+## openJiuwen 开源智能体平台
+
+精准 · 易用 · 高效，打造生产级 AI Agent。
+
+- [了解详情](https://www.openjiuwen.com/)
+
+## 让 Agent 用好华为云
+
+### 官方 Skills 库
+
+Skills 库，让 Agent 更智能、更高效，轻松解锁华为云的无限可能。
+
+通过与 Agent 对话安装华为云 Skills：
+
+```bash
+npx skills add huaweicloud/huaweicloud-skills --skill huawei-cloud-find-skills
+```
+
+- [探索更多 Skills](https://skills.huaweicloud.com/)
+
+### Hands-On 实践中心
+
+化繁为简，企业级高价值实践案例一键部署。
+
+- 告别生硬服务，码道 + MaaS 实现物业智能助手
+- AI 数智时代：股票智能预测系统功能实战
+- [发现更多实践案例](https://developer.huaweicloud.com/practicecenter.html)
+
+## AI 加持，开发工具进化升级
+
+### AI SHELL
+
+云端即开即用，无需安装；自然语言输入，掌控云服务。
+
+- [了解详情](https://devstation.developer.huaweicloud.com/aidevspace?target=/aishell)
+
+### AI CLI 工具
+
+以智能对话替代繁琐命令。
+
+- 敬请期待（页面为占位，无有效跳转）
+
+### 华为云 API / SDK（V3）
+
+简单易用、快速集成。入口维度：
+
+- API
+- SDK
+- Terraform
+
+#### API 开发
+
+CodeArts API：面向开发者的 API 设计、开发、文档、调试与自动化测试一体化协作平台。
+
+#### API 调试
+
+API Explorer：API 检索与平台调试、在线命令行、多语言 SDK 示例、帮助文档。
+
+#### API 诊断
+
+根据错误码与 `request_id` 等提供诊断方案，并关联调用链路、CLS 日志、相似错误码与 API 文档。
+
+## 验证专业技能 · SDK
+
+页面列出多语言 SDK 入口（含 Java、Python、Go、Node.js、.NET、PHP、C++ 及「全部 SDK」）。
+
+### Terraform Explorer
+
+开源 IT 基础设施编排工具；Explorer 提供资源检索与可视化调试。
+
+### KooCLI
+
+华为云命令行工具：以命令行调用 API Explorer 上的 OpenAPI，管理云服务资源。
+
+## 更多开放资源
+
+| 资源 | 说明 |
+|------|------|
+| 开发者空间 | 面向开发者的「经验即服务」云，汇集开发者流量 |
+| 华为云 API/SDK | API Explorer：检索、调试、CLI、多语言 SDK 示例 |
+| 云学堂 | 产教融合，高校专业建设与数字化人才培养 |
+| 开发者社区 | 社区博客与问答 |
+
+---
+
+智果园，为 Agent 而生。
+
+- [立即体验](https://agentorchard.huaweicloud.com/try-ai.html)
+</code></pre>
+      </figure>
+      <h3>修改前后对照</h3>
+      <div class="diff-card">
+        <table class="probe-table">
+          <thead>
+            <tr>
+              <th>配置项</th>
+              <th>当前情况</th>
+              <th>建议处理</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>HTML Markdown 声明</td>
+              <td>无</td>
+              <td>建议增加：<code>rel="alternate" type="text/markdown"</code> 绝对 URL（发布地址待确认）</td>
+            </tr>
+            <tr>
+              <td>Markdown 正文</td>
+              <td>未声明；同路径探测 404</td>
+              <td>建议增加：本包抽出稿，发布后再声明并做稿面检测</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
       <h3 id="tbd">待确认事项</h3>
+      <p class="tbd-note">以下事项需要您确认资源地址后，再更新到正式配置。</p>
       <ol class="bg-list">
         <li>
           <span class="sev sev-ask">待确认</span>
-          营销页要不要做平行 Markdown，还是只要求文档站。
+          <span>正式 Markdown 发布地址是什么？示例 <code>/agentarts.md</code> 本轮未核验为 200。</span>
         </li>
         <li>
           <span class="sev sev-ask">待确认</span>
-          平行稿放同目录 <code>.md</code>，还是放到单独的 source 目录。
+          <span>索引模块根 llms 写 <code>https://www.huaweicloud.com/llms.txt</code> 是否为本站入口？</span>
+        </li>
+        <li>
+          <span class="sev sev-ask">待确认</span>
+          <span>抽出稿是否作为上线正文，还是仅供评审？默认不改生产。</span>
         </li>
       </ol>
     </section>
@@ -567,6 +1234,31 @@
 (function () {
   var btn = document.getElementById('btn-export-pdf');
   if (btn) btn.addEventListener('click', function () { window.print(); });
+  document.querySelectorAll('.btn-copy-url').forEach(function (copyBtn) {
+    copyBtn.addEventListener('click', function () {
+      var text = copyBtn.getAttribute('data-copy') || '';
+      if (!text) return;
+      function done() {
+        copyBtn.classList.add('is-copied');
+        copyBtn.setAttribute('aria-label', '已复制');
+        setTimeout(function () {
+          copyBtn.classList.remove('is-copied');
+          copyBtn.setAttribute('aria-label', '复制');
+        }, 1500);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done);
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        done();
+      }
+    });
+  });
 })();
 </script>
 <script src="assets/js/site-config.js"></script>

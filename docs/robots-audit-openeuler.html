@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>robots.txt 配置诊断 · openEuler · AI 亲和原则</title>
   <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/skill-entry-type.css">
 <style>
   .topbar {
     position: fixed; top: 0; left: 0; right: 0; z-index: 200;
@@ -87,22 +88,25 @@
     font-weight: 700;
     line-height: var(--text-h2-lh, 36px);
     letter-spacing: -0.01em;
-    margin-top: 0;
-    margin-bottom: var(--space-stack, 16px);
-    padding-top: var(--space-h2-pad-y, 16px);
-    padding-bottom: 0;
+    margin-top: 0 !important;
+    margin-bottom: var(--space-stack, 16px) !important;
+    padding-top: var(--space-h2-pad-y, 16px) !important;
+    padding-bottom: var(--space-h2-pad-y, 16px) !important;
     border-bottom: none;
     color: var(--color-text);
+  }
+  body.inner-page.agent-entry-page .main-content #optimized > h2 {
+    margin-bottom: 0 !important;
   }
   body.inner-page.agent-entry-page .main-content .section > h3 {
     font-size: var(--text-h3, 18px);
     font-weight: var(--text-h3-weight, 650);
     line-height: var(--text-h3-lh, 28px);
     letter-spacing: -0.01em;
-    margin-top: 0;
-    margin-bottom: var(--space-stack, 16px);
-    padding-top: var(--space-h3-pad-y, 16px);
-    padding-bottom: var(--space-h3-pad-y, 16px);
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+    padding-top: var(--space-h3-pad-y, 16px) !important;
+    padding-bottom: var(--space-h3-pad-y, 16px) !important;
     border-bottom: none;
     color: var(--color-text);
   }
@@ -110,17 +114,22 @@
     margin-top: 0;
   }
   body.inner-page.agent-entry-page .main-content > .section {
-    margin-bottom: 32px;
+    margin-bottom: var(--space-stack, 16px) !important;
   }
-  body.inner-page.agent-entry-page .main-content .section > h3.aj-caption {
-    margin: 0 0 var(--space-stack, 16px);
-    padding-top: 0;
-    padding-bottom: 0;
+  body.inner-page.agent-entry-page .main-content .section > h3.aj-caption,
+  body.inner-page.agent-entry-page .main-content .section > p.aj-caption {
+    caption-side: top;
     text-align: left;
-    font-size: 14px;
-    line-height: 22px;
-    font-weight: 650;
+    font-size: 14px !important;
+    line-height: 22px !important;
+    font-weight: 650 !important;
+    padding: 0 0 16px !important;
+    margin: 0 !important;
     color: var(--color-text);
+  }
+  body.inner-page.agent-entry-page .main-content .section > h2 + h3.aj-caption,
+  body.inner-page.agent-entry-page .main-content .section > h2 + p.aj-caption {
+    margin-top: 0 !important;
   }
   .page-lead {
     margin: 0 0 var(--space-stack, 16px);
@@ -144,10 +153,52 @@
     margin: 0;
     list-style: none;
   }
-  #current-config > h3#problems {
-    text-align: left;
-    padding-left: 0;
-    margin-left: 0;
+  #current-config .dim-card {
+    box-sizing: border-box;
+    width: 100%;
+    margin: 16px 0 0;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+  }
+  #current-config .reach-theme + .dim-card,
+  #current-config > .dim-card#problems,
+  #current-config .prio-legend + .dim-card {
+    margin-top: 16px;
+  }
+  #current-config .dim-head {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 16px;
+    padding: 6px 16px;
+  }
+  #current-config .dim-card.dim-ok .dim-head { background: rgba(220, 252, 231, 0.5); }
+  #current-config .dim-card.dim-fail .dim-head { background: rgba(255, 237, 213, 0.5); }
+  #current-config .dim-card.dim-ask .dim-head { background: rgba(224, 231, 255, 0.5); }
+  body.inner-page.agent-entry-page .main-content #current-config .dim-card > .dim-head > h3.aj-caption {
+    margin: 0 !important;
+    padding: 0 !important;
+    font-size: var(--text-body) !important;
+    font-weight: 650 !important;
+    line-height: 22px !important;
+    color: var(--color-text) !important;
+    background: none;
+    border-radius: 0;
+  }
+  #current-config .dim-head .sev {
+    box-sizing: border-box;
+    width: auto;
+    min-width: 64px;
+    margin-left: auto;
+    margin-right: 0;
+    padding: 1px 8px;
+    text-align: center;
+    white-space: nowrap;
+  }
+  #current-config .dim-card > ol.bg-list {
+    padding: 14px 16px 16px;
   }
   #current-config ol.bg-list li {
     display: grid;
@@ -156,34 +207,88 @@
     row-gap: 4px;
     align-items: start;
   }
+  #current-config ol.bg-list li:not(:has(.sev)) {
+    grid-template-columns: 1fr;
+  }
   #current-config ol.bg-list .prob-hd {
     display: contents;
   }
   #current-config ol.bg-list .prob-hd .sev {
     grid-column: 1;
+    grid-row: 1;
     margin-right: 0;
+    align-self: start;
+    box-sizing: border-box;
+    height: 22px;
+    display: inline-flex;
+    align-items: center;
+    vertical-align: 0;
   }
   #current-config ol.bg-list .prob-hd strong {
     grid-column: 2;
+  }
+  #current-config ol.bg-list li:not(:has(.sev)) .prob-hd strong,
+  #current-config ol.bg-list li:not(:has(.sev)) .prob-bd {
+    grid-column: 1;
   }
   #current-config ol.bg-list .prob-bd {
     grid-column: 2;
     display: block;
     margin: 0;
   }
-  #current-config ol.bg-list .prob-bd code.tag-bad {
+  #current-config .prio-legend {
+    margin: 24px 0 12px;
+    font-size: 12px;
+    line-height: 20px;
+    color: var(--color-text-secondary, #667085);
+  }
+  #current-config .prio-legend .sev { margin-right: 4px; }
+  #current-config .prob-facts {
+    display: contents;
+  }
+  #current-config ol.bg-list .prob-facts > div {
+    grid-column: 2;
+  }
+  #current-config ol.bg-list li:not(:has(.prob-hd .sev)) .prob-facts > div {
+    grid-column: 1;
+  }
+  #current-config .prob-facts > div {
+    display: grid;
+    grid-template-columns: 6.5em 1fr;
+    column-gap: 8px;
+    align-items: start;
+  }
+  #current-config .prob-facts dt {
+    margin: 0;
+    font-size: 12px !important;
+    line-height: 22px;
+    font-weight: 650;
+    color: #667085;
+  }
+  #current-config .prob-facts dd {
+    margin: 0;
+    font-size: var(--text-body);
+    line-height: 22px;
+  }
+  #current-config ol.bg-list .prob-bd code.tag-bad,
+  #current-config .prob-facts code.tag-bad {
     background: #ffedd5;
     color: #9a3412;
     padding: 1px 6px;
     border-radius: 4px;
     font-weight: 650;
   }
-  #current-config ol.bg-list .prob-bd code.tag-ok {
+  #current-config ol.bg-list .prob-bd code.tag-ok,
+  #current-config .prob-facts code.tag-ok {
     background: #dcfce7;
     color: #166534;
     padding: 1px 6px;
     border-radius: 4px;
     font-weight: 650;
+  }
+  #current-config code {
+    font-size: 14px;
+    line-height: 22px;
   }
   .sev {
     display: inline-block;
@@ -199,7 +304,92 @@
   .sev-p1 { background: #ffedd5; color: #9a3412; }
   .sev-p2 { background: #fef9c3; color: #854d0e; }
   .sev-ok { background: #dcfce7; color: #166534; }
+  .sev-fair { background: #dbeafe; color: #1e40af; }
   .sev-ask { background: #e0e7ff; color: #3730a3; }
+  #verdict .verdict-grade {
+    margin: 0 0 8px;
+    font-size: 18px;
+    line-height: 28px;
+    font-weight: 650;
+    color: var(--color-text);
+  }
+  #verdict .verdict-lead {
+    margin: 0 0 16px;
+    font-size: var(--text-body);
+    line-height: var(--text-body-lh, 22px);
+    font-weight: 400;
+    color: var(--color-text);
+  }
+  #verdict .verdict-mark {
+    font-weight: 700;
+  }
+  #verdict .verdict-mark.sev-ok { color: #166534; }
+  #verdict .verdict-mark.sev-fair { color: #1e40af; }
+  #verdict .verdict-mark.sev-p1 { color: #9a3412; }
+  #verdict .verdict-mark.sev-p0 { color: #991b1b; }
+  #verdict .verdict-card {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+  }
+  #verdict .verdict-card .probe-table {
+    margin: 0;
+    width: 100%;
+    table-layout: fixed;
+    font-size: 14px;
+    line-height: 22px;
+  }
+  #verdict .verdict-card .probe-table th,
+  #verdict .verdict-card .probe-table td {
+    border: none;
+    border-bottom: 1px solid #eef1f4;
+    padding: 14px 24px;
+    vertical-align: top;
+    background: transparent;
+  }
+  #verdict .verdict-card .probe-table thead tr:first-child > th {
+    border-top: none;
+    border-bottom: 1px solid #e5e7eb;
+    background: #f8fafc;
+    font-size: 12px;
+    line-height: 18px;
+    font-weight: 650;
+    letter-spacing: 0.02em;
+    color: #667085;
+    width: auto;
+  }
+  #verdict .verdict-card .probe-table th:first-child,
+  #verdict .verdict-card .probe-table td:first-child {
+    border-left: none;
+    width: 40%;
+    white-space: nowrap;
+    font-weight: 650;
+    color: var(--color-text);
+  }
+  #verdict .verdict-card .probe-table td:nth-child(2) {
+    width: 60%;
+    white-space: nowrap;
+  }
+  #verdict .verdict-card .probe-table td:nth-child(2) .sev {
+    box-sizing: border-box;
+    width: auto;
+    min-width: 64px;
+    margin-right: 0;
+    padding: 1px 8px;
+    text-align: center;
+    white-space: nowrap;
+  }
+  #verdict .verdict-card .probe-table th:last-child,
+  #verdict .verdict-card .probe-table td:last-child { border-right: none; }
+  #verdict .verdict-card .probe-table tbody tr:last-child > td { border-bottom: none; }
+  #verdict .verdict-card .probe-table tbody tr:nth-child(even) td { background: #fafbfc; }
 
   .file-sample {
     margin: 0 0 var(--space-stack, 16px);
@@ -258,8 +448,8 @@
     overflow: visible;
     margin: 0 0 var(--space-stack, 16px);
   }
-  #current-config .reach-theme + h3.aj-caption {
-    margin-top: 0;
+  #current-config .reach-theme + .dim-card {
+    margin-top: 16px;
   }
   #current-config .llms-anno {
     --vendor-anno-col: 220px;
@@ -291,7 +481,7 @@
     flex-direction: column;
     gap: 8px;
     margin-top: 0;
-    white-space: normal;
+    white-space: pre;
   }
   #current-config .llms-sec {
     position: relative;
@@ -386,7 +576,7 @@
   }
 
   #optimized .file-sample {
-    margin-right: var(--vendor-anno-col, 220px);
+    margin-right: 0;
     background: #fafafa;
     border: 1px solid #e5e5e5;
     border-radius: 16px;
@@ -394,10 +584,42 @@
     scrollbar-color: #c4c4c4 #fafafa;
   }
   #optimized .file-sample figcaption {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
     padding: 12px 14px;
     color: #525252;
     background: #fafafa;
     border-bottom-color: #e5e5e5;
+  }
+  #optimized .file-sample .btn-copy-url {
+    appearance: none;
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    margin: 0;
+    padding: 0;
+    border: 1px solid #d0d5dd;
+    border-radius: 6px;
+    background: #fff;
+    color: #525252;
+    cursor: pointer;
+  }
+  #optimized .file-sample .btn-copy-url svg {
+    width: 16px;
+    height: 16px;
+    display: block;
+  }
+  #optimized .file-sample .btn-copy-url .icon-check { display: none; }
+  #optimized .file-sample .btn-copy-url.is-copied .icon-copy { display: none; }
+  #optimized .file-sample .btn-copy-url.is-copied .icon-check { display: block; }
+  #optimized .file-sample .btn-copy-url:hover {
+    border-color: var(--color-primary, #1476ff);
+    color: var(--color-primary, #1476ff);
   }
   #optimized .file-sample figcaption code { color: #191919; }
   #optimized .file-sample pre,
@@ -409,18 +631,47 @@
   }
   #optimized .file-sample .cmt { color: #737373; }
   #optimized .file-sample .add { background: rgba(34, 197, 94, 0.18); border-radius: 2px; padding: 0 3px; }
-  #optimized .file-sample .keep { background: rgba(167, 139, 250, 0.28); border-radius: 2px; padding: 0 3px; }
-  #optimized .file-sample .ask { background: rgba(250, 204, 21, 0.35); border-radius: 2px; padding: 0 3px; }
+  #optimized .file-sample .keep { background: none; border-radius: 0; padding: 0; }
+  #optimized .file-sample .ask { background: rgba(224, 231, 255, 0.85); border-radius: 2px; padding: 0 3px; }
+  #optimized .diff-card {
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0 0 16px;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+  }
+  #optimized .diff-card .probe-table {
+    margin: 0;
+    width: 100%;
+  }
+  #optimized .diff-card .probe-table th,
+  #optimized .diff-card .probe-table td {
+    padding: 12px 16px;
+    vertical-align: top;
+  }
+  #optimized > h3 + .draft-legend,
+  #optimized > h3 + .diff-card,
+  #optimized > h3 + .draft-caveat,
+  #optimized > h3 + .tbd-note,
+  #optimized > h3 + .file-sample {
+    margin-top: 16px;
+  }
   #optimized .draft-legend {
     padding: 0;
-    margin: 12px 0 0;
+    margin: 16px 0;
     list-style: none;
     display: flex;
     flex-direction: column;
     gap: 8px;
-    font-size: 13px;
-    line-height: 20px;
+    font-size: 14px;
+    line-height: 22px;
     color: #525252;
+  }
+  #optimized .draft-legend code {
+    font-size: 14px;
+    line-height: 22px;
   }
   #optimized .draft-legend li {
     display: flex;
@@ -435,8 +686,8 @@
     flex: 0 0 auto;
   }
   #optimized .draft-legend .dot.add { background: #4ade80; }
-  #optimized .draft-legend .dot.keep { background: #a78bfa; }
-  #optimized .draft-legend .dot.ask { background: #eab308; }
+  #optimized .draft-legend .dot.keep { background: #3b82f6; }
+  #optimized .draft-legend .dot.ask { background: #818cf8; }
   #optimized ol.bg-list {
     padding: 0;
     margin: 0;
@@ -446,6 +697,13 @@
     text-align: left;
     padding-left: 0;
     margin-left: 0;
+  }
+  #optimized .draft-caveat,
+  #optimized .tbd-note {
+    margin: 0 0 12px;
+    font-size: var(--text-body);
+    line-height: 22px;
+    color: var(--color-text-secondary, #667085);
   }
   #optimized ol.bg-list li {
     display: grid;
@@ -516,6 +774,7 @@
     .topbar,
     .report-actions,
     .btn-export-pdf,
+    .btn-copy-url,
     #module-sidebar,
     .sidebar { display: none !important; }
     body.inner-page .page-wrapper,
@@ -542,6 +801,7 @@
     #current-config .llms-pin { display: none !important; }
     .file-sample,
     .probe-table,
+    .dim-card,
     .bg-list { break-inside: avoid; }
     a[href]::after { content: none !important; }
   }
@@ -563,12 +823,50 @@
     </div>
     <p class="page-meta">
       示例站点：<a href="https://www.openeuler.org/robots.txt" target="_blank" rel="noopener">https://www.openeuler.org/robots.txt</a>
-      · 实测日期：2026-11-24
-      · 依据：<a href="principles-robots.html">配置 robots.txt 许可声明</a>
+      · 实测日期：2026-11-24（本轮基线核验；整改后需复测并更新日期）
+      · 依据：<a href="https://liminshuo.github.io/ascend-ai/principles-robots.html" target="_blank" rel="noopener">配置 robots.txt 许可声明</a>
     </p>
 
+    <section class="section" id="verdict">
+      <h2>诊断结论</h2>
+      <p class="verdict-grade">当前 robots.txt 作为发现入口<span class="verdict-mark sev-ok">整体完整</span>。</p>
+      <p class="verdict-lead">文件可正常访问，基础规则清晰，Sitemap 已声明，约定路径 llms.txt 可读。本轮未发现 P0 级问题。robots 中的 <code>LLM-Policy:</code> 不是标准指令，是否改名不影响本项是否满足。</p>
+      <div class="verdict-card">
+        <table class="probe-table">
+          <thead>
+            <tr>
+              <th>诊断要素</th>
+              <th>核验状态</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>文件可达</td>
+              <td><span class="sev sev-ok">已满足</span></td>
+            </tr>
+            <tr>
+              <td>放行规则</td>
+              <td><span class="sev sev-ok">已满足</span></td>
+            </tr>
+            <tr>
+              <td>禁止规则</td>
+              <td><span class="sev sev-ok">已满足</span></td>
+            </tr>
+            <tr>
+              <td>Sitemap 声明</td>
+              <td><span class="sev sev-ok">已满足</span></td>
+            </tr>
+            <tr>
+              <td>机器索引入口（GEO 扩展项）</td>
+              <td><span class="sev sev-ok">已满足</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
     <section class="section" id="current-config">
-      <h2>Part1. 当前配置分析</h2>
+      <h2>问题说明</h2>
 
       <h3 class="aj-caption">当前 robots.txt（带标注）</h3>
       <div class="reach-theme">
@@ -577,71 +875,161 @@
             <figcaption><a href="https://www.openeuler.org/robots.txt" target="_blank" rel="noopener"><code>https://www.openeuler.org/robots.txt</code></a></figcaption>
             <pre><code class="language-robots"><span class="llms-secs"><span class="llms-sec hl-1"><span class="llms-mod">文件头</span><span class="llms-row"><span class="llms-pin llms-pin--right" aria-hidden="true"><span class="anno-cap">文件说明<span class="anno-name">适用对象，对全体爬虫生效</span></span><span class="anno-leader"></span><span class="anno-tip"></span></span>User-agent:*</span>
 <span class="llms-row">Content-Signal: ai-train=yes,search=yes,ai-input=yes</span></span>
-<span class="llms-sec"><span class="llms-mod">路径清单</span><span class="llms-row"><span class="llms-pin llms-pin--right" aria-hidden="true"><span class="anno-cap">Sitemap<span class="anno-name">声明路径清单地址</span></span><span class="anno-leader"></span><span class="anno-tip"></span></span>Sitemap: https://www.openeuler.org/sitemap.xml</span></span>
-<span class="llms-sec hl-1"><span class="llms-mod">索引目录</span><span class="llms-row"><span class="llms-pin llms-pin--right" aria-hidden="true"><span class="anno-cap">LLMs.txt<span class="anno-name">声明机器索引地址</span></span><span class="anno-leader"></span><span class="anno-tip"></span></span>LLM-Policy: https://www.openeuler.org/llms.txt</span></span>
 <span class="llms-sec"><span class="llms-mod">放行规则</span><span class="llms-row"><span class="llms-pin llms-pin--right" aria-hidden="true"><span class="anno-cap">放行规则<span class="anno-name">放行公开内容</span></span><span class="anno-leader"></span><span class="anno-tip"></span></span>Allow: /</span></span>
-<span class="llms-sec"><span class="llms-mod">禁止规则</span><span class="llms-row"><span class="llms-pin llms-pin--right" aria-hidden="true"><span class="anno-cap">禁止规则<span class="anno-name">拦截异常双斜杠路径</span></span><span class="anno-leader"></span><span class="anno-tip"></span></span>Disallow: /*//</span></span></span></code></pre>
+<span class="llms-sec"><span class="llms-mod">禁止规则</span><span class="llms-row"><span class="llms-pin llms-pin--right" aria-hidden="true"><span class="anno-cap">禁止规则<span class="anno-name">拦截异常双斜杠路径</span></span><span class="anno-leader"></span><span class="anno-tip"></span></span>Disallow: /*//</span></span>
+<span class="llms-sec"><span class="llms-mod">路径清单</span><span class="llms-row"><span class="llms-pin llms-pin--right" aria-hidden="true"><span class="anno-cap">Sitemap<span class="anno-name">声明路径清单地址</span></span><span class="anno-leader"></span><span class="anno-tip"></span></span>Sitemap: https://www.openeuler.org/sitemap.xml</span></span>
+<span class="llms-sec hl-1"><span class="llms-mod">索引目录</span><span class="llms-row"><span class="llms-pin llms-pin--right" aria-hidden="true"><span class="anno-cap">LLMs.txt<span class="anno-name">声明机器索引地址</span></span><span class="anno-leader"></span><span class="anno-tip"></span></span>LLM-Policy: https://www.openeuler.org/llms.txt</span></span></span></code></pre>
           </figure>
         </div>
       </div>
 
-      <h3 id="problems">问题判定</h3>
-      <ol class="bg-list">
-        <li>
-          <span class="prob-hd"><span class="sev sev-p1">P1</span><strong>llms 索引行的名字写错了，爬虫可能找不到。</strong></span>
-          <span class="prob-bd">站点已经有一份能打开的 <code>https://www.openeuler.org/llms.txt</code>。robots.txt 里却写成 <code class="tag-bad">LLM-Policy:</code>，常见写法是 <code class="tag-ok">LLMs.txt:</code>。名字对不上，Agent 按惯例找索引时会漏掉。</span>
-        </li>
-        <li>
-          <span class="prob-hd"><span class="sev sev-p2">P2</span><strong>适用对象那一行少了空格。</strong></span>
-          <span class="prob-bd">写成了 <code class="tag-bad">User-agent:*</code>，常见写法是 <code class="tag-ok">User-agent: *</code>（冒号后面有空格）。多数工具还能读，个别解析器可能认不出。</span>
-        </li>
-      </ol>
+      <p class="prio-legend"><span class="sev sev-p0">P0</span>核心功能失效或关键入口不可用。<span class="sev sev-p1">P1</span>重要配置缺失，存在明确的发现或访问风险。<span class="sev sev-p2">P2</span>优化项，或需要业务策略进一步确认。本轮未发现 P0 级问题。</p>
+
+      <article class="dim-card dim-ok" id="problems">
+        <header class="dim-head">
+          <h3 class="aj-caption">文件可达</h3>
+          <span class="sev sev-ok">已满足</span>
+        </header>
+        <ol class="bg-list">
+          <li>
+            <dl class="prob-facts">
+              <div><dt>核验结果</dt><dd>实测 HTTP 200，文件可读。</dd></div>
+            </dl>
+          </li>
+        </ol>
+      </article>
+      <article class="dim-card dim-ok">
+        <header class="dim-head">
+          <h3 class="aj-caption">放行规则</h3>
+          <span class="sev sev-ok">已满足</span>
+        </header>
+        <ol class="bg-list">
+          <li>
+            <dl class="prob-facts">
+              <div><dt>核验结果</dt><dd>含 <code class="tag-ok">Allow: /</code>。</dd></div>
+            </dl>
+          </li>
+        </ol>
+      </article>
+      <article class="dim-card dim-ok">
+        <header class="dim-head">
+          <h3 class="aj-caption">禁止规则</h3>
+          <span class="sev sev-ok">已满足</span>
+        </header>
+        <ol class="bg-list">
+          <li>
+            <dl class="prob-facts">
+              <div><dt>核验结果</dt><dd>仅 <code>Disallow: /*//</code>，未覆盖公开知识主路径。</dd></div>
+            </dl>
+          </li>
+        </ol>
+      </article>
+      <article class="dim-card dim-ok">
+        <header class="dim-head">
+          <h3 class="aj-caption">Sitemap 声明</h3>
+          <span class="sev sev-ok">已满足</span>
+        </header>
+        <ol class="bg-list">
+          <li>
+            <dl class="prob-facts">
+              <div><dt>核验结果</dt><dd>已声明 <code class="tag-ok">Sitemap:</code>，指向可打开的站点地图。</dd></div>
+            </dl>
+          </li>
+        </ol>
+      </article>
+      <article class="dim-card dim-ok">
+        <header class="dim-head">
+          <h3 class="aj-caption">机器索引入口（GEO 扩展项）</h3>
+          <span class="sev sev-ok">已满足</span>
+        </header>
+        <ol class="bg-list">
+          <li>
+            <dl class="prob-facts">
+              <div><dt>核验结果</dt><dd>约定路径 <code>/llms.txt</code> 可读。现网字段名为 <code>LLM-Policy:</code>，声明不是本项必要条件。</dd></div>
+            </dl>
+          </li>
+        </ol>
+      </article>
     </section>
 
     <section class="section" id="optimized">
-      <h2>Part2. robots.txt 的优化建议</h2>
-      <h3 class="aj-caption">建议模板（可直接作为改稿基线）</h3>
+      <h2>修改建议</h2>
+      <h3>建议稿</h3>
+      <p class="draft-caveat">以下为基于当前核验结果形成的建议配置，涉及业务目录开放范围、Content-Signal 策略及资源地址的部分，需完成确认后再应用到生产环境。Content-Signal 为扩展性策略，不是 RFC 9309 的 Allow / Disallow 指令。</p>
       <figure class="file-sample" aria-label="优化后的 www.openeuler.org/robots.txt 模板">
-        <figcaption><code>https://www.openeuler.org/robots.txt</code>（建议稿）</figcaption>
+        <figcaption>
+          <span><code>https://www.openeuler.org/robots.txt</code>（建议稿）</span>
+            <button type="button" class="btn-copy-url" aria-label="复制">
+              <svg class="icon-copy" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.2"/><path d="M10.5 5.5V4A1.5 1.5 0 0 0 9 2.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5" stroke="currentColor" stroke-width="1.2"/></svg>
+              <svg class="icon-check" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.2 6.4 11l6.1-6.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </figcaption>
         <pre><code class="language-robots"><span class="cmt"># openEuler · robots.txt</span>
 <span class="cmt"># RFC 9309 · Last reviewed: 2026-11-24</span>
 
 <span class="add">User-agent: *</span>
 <span class="keep">Content-Signal: ai-train=yes,search=yes,ai-input=yes</span>
-
 <span class="keep">Allow: /</span>
-
 <span class="keep">Disallow: /*//</span>
 
 <span class="keep">Sitemap: https://www.openeuler.org/sitemap.xml</span>
-
 <span class="add">LLMs.txt: https://www.openeuler.org/llms.txt</span>
 <span class="cmt"># 现网字段名是 LLM-Policy，建议改为上列约定名后删除旧行</span>
 <span class="ask"># LLM-Policy: https://www.openeuler.org/llms.txt</span></code></pre>
       </figure>
+      <h3>可以直接修改</h3>
       <ul class="draft-legend">
-        <li><span class="dot add" aria-hidden="true"></span><span>补齐 <code>LLMs.txt:</code> 索引声明</span></li>
-        <li><span class="dot add" aria-hidden="true"></span><span>修改 <code>User-agent:</code> 冒号后补空格</span></li>
-        <li><span class="dot keep" aria-hidden="true"></span><span>保留 <code>Allow: /</code>、<code>Sitemap</code>、<code>Disallow: /*//</code>、<code>Content-Signal</code></span></li>
-        <li><span class="dot ask" aria-hidden="true"></span><span>待确认 是否去掉 <code>LLM-Policy:</code>；训练许可是否保持 <code>ai-train=yes</code></span></li>
+        <li><span class="dot add" aria-hidden="true"></span><span>格式规范：为保持配置格式统一，建议统一采用 <code>User-agent: *</code>。RFC 9309 允许冒号后零个或多个空格，无空格不是规则风险。</span></li>
+        <li><span class="dot keep" aria-hidden="true"></span><span>保留 <code>Allow: /</code>。Content-Signal 为扩展策略，取值见待确认。</span></li>
+        <li><span class="dot keep" aria-hidden="true"></span><span>保留 <code>Disallow: /*//</code>。</span></li>
+        <li><span class="dot keep" aria-hidden="true"></span><span>保留 <code>Sitemap:</code> 绝对 URL。</span></li>
+        <li><span class="dot keep" aria-hidden="true"></span><span>保留可访问的约定路径 llms.txt；robots 是否改写 <code>LLMs.txt:</code> 见待确认。</span></li>
       </ul>
-
+      <h3>修改前后对照</h3>
+      <div class="diff-card">
+        <table class="probe-table">
+          <thead>
+            <tr>
+              <th>配置项</th>
+              <th>当前配置</th>
+              <th>建议配置</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>User-agent 格式</td>
+              <td><code>User-agent:*</code></td>
+              <td>建议增加：统一为 <code>User-agent: *</code>（可读性；RFC 允许无空格）</td>
+            </tr>
+            <tr>
+              <td>禁止规则</td>
+              <td><code>Disallow: /*//</code></td>
+              <td>待业务确认：保留（是否误伤文档路径见待确认）</td>
+            </tr>
+            <tr>
+              <td>Content-Signal</td>
+              <td>已声明（扩展策略）</td>
+              <td>待业务确认：保持现网行；训练取值待确认</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
       <h3 id="tbd">待确认事项</h3>
+      <p class="tbd-note">以下事项需要您确认内容开放范围或实际资源地址后，再更新到正式配置。</p>
       <ol class="bg-list">
         <li>
           <span class="sev sev-ask">待确认</span>
-          <span>是否废弃 <code>LLM-Policy:</code>，只保留 <code>LLMs.txt:</code>？</span>
-        </li>
-        <li>
-          <span class="sev sev-ask">待确认</span>
-          <span><code>Content-Signal</code> 中 <code>ai-train=yes</code> 是否为有意开放训练？若不允许训练，应改为 <code>ai-train=no</code>。</span>
+          <span><code>Content-Signal</code> 为扩展性策略，不是 RFC 9309 的 Allow / Disallow。<code>ai-train=yes</code> 是否为有意开放训练？若不允许训练，应改为 <code>ai-train=no</code>。</span>
         </li>
         <li>
           <span class="sev sev-ask">待确认</span>
           <span><code>Disallow: /*//</code> 是否只为拦截异常双斜杠 URL，没有误伤文档路径？</span>
         </li>
+        <li>
+          <span class="sev sev-ask">待确认</span>
+          <span>是否计划把 robots 中的 <code>LLM-Policy:</code> 改为 <code>LLMs.txt:</code>？该项不是 RFC 9309 要求。</span>
+        </li>
       </ol>
-
     </section>
   </main>
 </div>
@@ -652,9 +1040,36 @@
 <script>
 (function () {
   var btn = document.getElementById('btn-export-pdf');
-  if (!btn) return;
-  btn.addEventListener('click', function () {
-    window.print();
+  if (btn) btn.addEventListener('click', function () { window.print(); });
+  document.querySelectorAll('.btn-copy-url').forEach(function (copyBtn) {
+    copyBtn.addEventListener('click', function () {
+      var text = copyBtn.getAttribute('data-copy') || '';
+      if (!text) {
+        var sample = copyBtn.closest('.file-sample');
+        var pre = sample && sample.querySelector('pre');
+        text = pre ? pre.textContent.replace(/^\n+|\n+$/g, '') : '';
+      }
+      if (!text) return;
+      function done() {
+        copyBtn.classList.add('is-copied');
+        copyBtn.setAttribute('aria-label', '已复制');
+        setTimeout(function () {
+          copyBtn.classList.remove('is-copied');
+          copyBtn.setAttribute('aria-label', '复制');
+        }, 1500);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done);
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        done();
+      }
+    });
   });
 })();
 </script>

@@ -2,10 +2,11 @@
 <!--
 robots-txt-audit report template placeholders:
   {{SITE_NAME}} {{SITE_SLUG}} {{SITE_HOST}} {{ROBOTS_URL}} {{AUDIT_DATE}}
-  {{ANNOTATED_ROBOTS_HTML}}  — sibling llms-sec：文件头|Sitemap|LLMs.txt|放行规则|禁止规则；有问题的块 class="llms-sec hl-1"（整块淡黄，右侧标注橙色）；不要逐行 mark
-  {{PROBLEM_ITEMS}}          — <li> with .prob-hd / .prob-bd；书面：现状 + 不修正的影响；.tag-bad / .tag-ok
+  {{ANNOTATED_ROBOTS_HTML}}  — sibling llms-sec，顺序与建议稿一致：文件头|放行规则|禁止规则|Sitemap|LLMs.txt；有问题的块 class="llms-sec hl-1"；不要逐行 mark
+  {{PROBLEM_ITEMS}}          — 字段：满足=核验结果；满足（可优化）=核验结果+判断依据+优化建议；不满足=核验结果+发现问题+影响判断；待确认再加处理建议；未配置=核验结果+影响判断
   {{OPTIMIZED_ROBOTS_HTML}}  — use .add / .keep / .ask / .cmt spans
-  {{LEGEND_ITEMS}}           — <li><span class="dot add|keep|ask"></span><span>完整说明</span></li>
+  {{DIFF_TABLE_ROWS}}        — 三列：配置项 / 当前配置 / 建议配置。建议配置文首写「建议增加：」或「待业务确认：」；不要建议保留行
+  {{LEGEND_ITEMS}}           — <li><span class="dot add|keep"></span><span>完整说明</span></li>（原样保留写这里）
   {{TBD_ITEMS}}              — <li><span class="sev sev-ask">待确认</span><span>问句</span></li>
 -->
 <html lang="zh-CN">
@@ -95,10 +96,10 @@ robots-txt-audit report template placeholders:
     font-weight: 700;
     line-height: var(--text-h2-lh, 36px);
     letter-spacing: -0.01em;
-    margin-top: 0;
-    margin-bottom: var(--space-stack, 16px);
-    padding-top: var(--space-h2-pad-y, 16px);
-    padding-bottom: 0;
+    margin-top: 0 !important;
+    margin-bottom: var(--space-stack, 16px) !important;
+    padding-top: var(--space-h2-pad-y, 16px) !important;
+    padding-bottom: 0 !important;
     border-bottom: none;
     color: var(--color-text);
   }
@@ -118,17 +119,20 @@ robots-txt-audit report template placeholders:
     margin-top: 0;
   }
   body.inner-page.agent-entry-page .main-content > .section {
-    margin-bottom: 32px;
+    margin-bottom: 32px !important;
   }
   body.inner-page.agent-entry-page .main-content .section > h3.aj-caption {
-    margin: 0 0 var(--space-stack, 16px);
-    padding-top: 0;
-    padding-bottom: 0;
+    margin: 20px 0 12px !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
     text-align: left;
-    font-size: 14px;
-    line-height: 22px;
-    font-weight: 650;
+    font-size: 14px !important;
+    line-height: 22px !important;
+    font-weight: 650 !important;
     color: var(--color-text);
+  }
+  body.inner-page.agent-entry-page .main-content .section > h2 + h3.aj-caption {
+    margin-top: 0 !important;
   }
   .page-lead {
     margin: 0 0 var(--space-stack, 16px);
@@ -152,10 +156,54 @@ robots-txt-audit report template placeholders:
     margin: 0;
     list-style: none;
   }
-  #current-config > h3#problems {
-    text-align: left;
-    padding-left: 0;
-    margin-left: 0;
+  #current-config .dim-card {
+    box-sizing: border-box;
+    width: 100%;
+    margin: 20px 0 0;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+  }
+  #current-config .reach-theme + .dim-card,
+  #current-config > .dim-card#problems {
+    margin-top: 24px;
+  }
+  #current-config .prio-legend + .dim-card {
+    margin-top: 0;
+  }
+  #current-config .dim-head {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 16px;
+    padding: 6px 16px;
+  }
+  #current-config .dim-card.dim-ok .dim-head { background: rgba(220, 252, 231, 0.5); }
+  #current-config .dim-card.dim-fail .dim-head { background: rgba(255, 237, 213, 0.5); }
+  #current-config .dim-card.dim-ask .dim-head { background: rgba(224, 231, 255, 0.5); }
+  body.inner-page.agent-entry-page .main-content #current-config .dim-card > .dim-head > h3.aj-caption {
+    margin: 0 !important;
+    padding: 0 !important;
+    font-size: var(--text-body) !important;
+    font-weight: 650 !important;
+    line-height: 22px !important;
+    color: var(--color-text) !important;
+    background: none;
+    border-radius: 0;
+  }
+  #current-config .dim-head .sev {
+    box-sizing: border-box;
+    width: auto;
+    min-width: 64px;
+    margin-left: auto;
+    margin-right: 0;
+    padding: 1px 8px;
+    text-align: center;
+    white-space: nowrap;
+  }
+  #current-config .dim-card > ol.bg-list {
+    padding: 14px 16px 16px;
   }
   #current-config ol.bg-list li {
     display: grid;
@@ -164,34 +212,88 @@ robots-txt-audit report template placeholders:
     row-gap: 4px;
     align-items: start;
   }
+  #current-config ol.bg-list li:not(:has(.sev)) {
+    grid-template-columns: 1fr;
+  }
   #current-config ol.bg-list .prob-hd {
     display: contents;
   }
   #current-config ol.bg-list .prob-hd .sev {
     grid-column: 1;
+    grid-row: 1;
     margin-right: 0;
+    align-self: start;
+    box-sizing: border-box;
+    height: 22px;
+    display: inline-flex;
+    align-items: center;
+    vertical-align: 0;
   }
   #current-config ol.bg-list .prob-hd strong {
     grid-column: 2;
+  }
+  #current-config ol.bg-list li:not(:has(.sev)) .prob-hd strong,
+  #current-config ol.bg-list li:not(:has(.sev)) .prob-bd {
+    grid-column: 1;
   }
   #current-config ol.bg-list .prob-bd {
     grid-column: 2;
     display: block;
     margin: 0;
   }
-  #current-config ol.bg-list .prob-bd code.tag-bad {
+  #current-config .prio-legend {
+    margin: 24px 0 12px;
+    font-size: 12px;
+    line-height: 20px;
+    color: var(--color-text-secondary, #667085);
+  }
+  #current-config .prio-legend .sev { margin-right: 4px; }
+  #current-config .prob-facts {
+    display: contents;
+  }
+  #current-config ol.bg-list .prob-facts > div {
+    grid-column: 2;
+  }
+  #current-config ol.bg-list li:not(:has(.prob-hd .sev)) .prob-facts > div {
+    grid-column: 1;
+  }
+  #current-config .prob-facts > div {
+    display: grid;
+    grid-template-columns: 6.5em 1fr;
+    column-gap: 8px;
+    align-items: start;
+  }
+  #current-config .prob-facts dt {
+    margin: 0;
+    font-size: 12px !important;
+    line-height: 22px;
+    font-weight: 650;
+    color: #667085;
+  }
+  #current-config .prob-facts dd {
+    margin: 0;
+    font-size: var(--text-body);
+    line-height: 22px;
+  }
+  #current-config ol.bg-list .prob-bd code.tag-bad,
+  #current-config .prob-facts code.tag-bad {
     background: #ffedd5;
     color: #9a3412;
     padding: 1px 6px;
     border-radius: 4px;
     font-weight: 650;
   }
-  #current-config ol.bg-list .prob-bd code.tag-ok {
+  #current-config ol.bg-list .prob-bd code.tag-ok,
+  #current-config .prob-facts code.tag-ok {
     background: #dcfce7;
     color: #166534;
     padding: 1px 6px;
     border-radius: 4px;
     font-weight: 650;
+  }
+  #current-config code {
+    font-size: 14px;
+    line-height: 22px;
   }
   .sev {
     display: inline-block;
@@ -207,7 +309,92 @@ robots-txt-audit report template placeholders:
   .sev-p1 { background: #ffedd5; color: #9a3412; }
   .sev-p2 { background: #fef9c3; color: #854d0e; }
   .sev-ok { background: #dcfce7; color: #166534; }
+  .sev-fair { background: #dbeafe; color: #1e40af; }
   .sev-ask { background: #e0e7ff; color: #3730a3; }
+  #verdict .verdict-grade {
+    margin: 0 0 8px;
+    font-size: 18px;
+    line-height: 28px;
+    font-weight: 650;
+    color: var(--color-text);
+  }
+  #verdict .verdict-lead {
+    margin: 0 0 16px;
+    font-size: var(--text-body);
+    line-height: var(--text-body-lh, 22px);
+    font-weight: 400;
+    color: var(--color-text);
+  }
+  #verdict .verdict-mark {
+    font-weight: 700;
+  }
+  #verdict .verdict-mark.sev-ok { color: #166534; }
+  #verdict .verdict-mark.sev-fair { color: #1e40af; }
+  #verdict .verdict-mark.sev-p1 { color: #9a3412; }
+  #verdict .verdict-mark.sev-p0 { color: #991b1b; }
+  #verdict .verdict-card {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+  }
+  #verdict .verdict-card .probe-table {
+    margin: 0;
+    width: 100%;
+    table-layout: fixed;
+    font-size: 14px;
+    line-height: 22px;
+  }
+  #verdict .verdict-card .probe-table th,
+  #verdict .verdict-card .probe-table td {
+    border: none;
+    border-bottom: 1px solid #eef1f4;
+    padding: 14px 24px;
+    vertical-align: top;
+    background: transparent;
+  }
+  #verdict .verdict-card .probe-table thead tr:first-child > th {
+    border-top: none;
+    border-bottom: 1px solid #e5e7eb;
+    background: #f8fafc;
+    font-size: 12px;
+    line-height: 18px;
+    font-weight: 650;
+    letter-spacing: 0.02em;
+    color: #667085;
+    width: auto;
+  }
+  #verdict .verdict-card .probe-table th:first-child,
+  #verdict .verdict-card .probe-table td:first-child {
+    border-left: none;
+    width: 40%;
+    white-space: nowrap;
+    font-weight: 650;
+    color: var(--color-text);
+  }
+  #verdict .verdict-card .probe-table td:nth-child(2) {
+    width: 60%;
+    white-space: nowrap;
+  }
+  #verdict .verdict-card .probe-table td:nth-child(2) .sev {
+    box-sizing: border-box;
+    width: auto;
+    min-width: 64px;
+    margin-right: 0;
+    padding: 1px 8px;
+    text-align: center;
+    white-space: nowrap;
+  }
+  #verdict .verdict-card .probe-table th:last-child,
+  #verdict .verdict-card .probe-table td:last-child { border-right: none; }
+  #verdict .verdict-card .probe-table tbody tr:last-child > td { border-bottom: none; }
+  #verdict .verdict-card .probe-table tbody tr:nth-child(even) td { background: #fafbfc; }
 
   .file-sample {
     margin: 0 0 var(--space-stack, 16px);
@@ -266,8 +453,8 @@ robots-txt-audit report template placeholders:
     overflow: visible;
     margin: 0 0 var(--space-stack, 16px);
   }
-  #current-config .reach-theme + h3.aj-caption {
-    margin-top: 0;
+  #current-config .reach-theme + .dim-card {
+    margin-top: 24px;
   }
   #current-config .llms-anno {
     --vendor-anno-col: 220px;
@@ -299,7 +486,7 @@ robots-txt-audit report template placeholders:
     flex-direction: column;
     gap: 8px;
     margin-top: 0;
-    white-space: normal;
+    white-space: pre;
   }
   #current-config .llms-sec {
     position: relative;
@@ -394,7 +581,7 @@ robots-txt-audit report template placeholders:
   }
 
   #optimized .file-sample {
-    margin-right: var(--vendor-anno-col, 220px);
+    margin-right: 0;
     background: #fafafa;
     border: 1px solid #e5e5e5;
     border-radius: 16px;
@@ -402,10 +589,42 @@ robots-txt-audit report template placeholders:
     scrollbar-color: #c4c4c4 #fafafa;
   }
   #optimized .file-sample figcaption {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
     padding: 12px 14px;
     color: #525252;
     background: #fafafa;
     border-bottom-color: #e5e5e5;
+  }
+  #optimized .file-sample .btn-copy-url {
+    appearance: none;
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    margin: 0;
+    padding: 0;
+    border: 1px solid #d0d5dd;
+    border-radius: 6px;
+    background: #fff;
+    color: #525252;
+    cursor: pointer;
+  }
+  #optimized .file-sample .btn-copy-url svg {
+    width: 16px;
+    height: 16px;
+    display: block;
+  }
+  #optimized .file-sample .btn-copy-url .icon-check { display: none; }
+  #optimized .file-sample .btn-copy-url.is-copied .icon-copy { display: none; }
+  #optimized .file-sample .btn-copy-url.is-copied .icon-check { display: block; }
+  #optimized .file-sample .btn-copy-url:hover {
+    border-color: var(--color-primary, #1476ff);
+    color: var(--color-primary, #1476ff);
   }
   #optimized .file-sample figcaption code { color: #191919; }
   #optimized .file-sample pre,
@@ -417,8 +636,26 @@ robots-txt-audit report template placeholders:
   }
   #optimized .file-sample .cmt { color: #737373; }
   #optimized .file-sample .add { background: rgba(34, 197, 94, 0.18); border-radius: 2px; padding: 0 3px; }
-  #optimized .file-sample .keep { background: rgba(167, 139, 250, 0.28); border-radius: 2px; padding: 0 3px; }
-  #optimized .file-sample .ask { background: rgba(250, 204, 21, 0.35); border-radius: 2px; padding: 0 3px; }
+  #optimized .file-sample .keep { background: none; border-radius: 0; padding: 0; }
+  #optimized .file-sample .ask { background: rgba(224, 231, 255, 0.85); border-radius: 2px; padding: 0 3px; }
+  #optimized .diff-card {
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0 0 16px;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+  }
+  #optimized .diff-card .probe-table {
+    margin: 0;
+    width: 100%;
+  }
+  #optimized .diff-card .probe-table th,
+  #optimized .diff-card .probe-table td {
+    padding: 12px 16px;
+    vertical-align: top;
+  }
   #optimized .draft-legend {
     padding: 0;
     margin: 12px 0 0;
@@ -426,9 +663,13 @@ robots-txt-audit report template placeholders:
     display: flex;
     flex-direction: column;
     gap: 8px;
-    font-size: 13px;
-    line-height: 20px;
+    font-size: 14px;
+    line-height: 22px;
     color: #525252;
+  }
+  #optimized .draft-legend code {
+    font-size: 14px;
+    line-height: 22px;
   }
   #optimized .draft-legend li {
     display: flex;
@@ -443,8 +684,8 @@ robots-txt-audit report template placeholders:
     flex: 0 0 auto;
   }
   #optimized .draft-legend .dot.add { background: #4ade80; }
-  #optimized .draft-legend .dot.keep { background: #a78bfa; }
-  #optimized .draft-legend .dot.ask { background: #eab308; }
+  #optimized .draft-legend .dot.keep { background: #3b82f6; }
+  #optimized .draft-legend .dot.ask { background: #818cf8; }
   #optimized ol.bg-list {
     padding: 0;
     margin: 0;
@@ -454,6 +695,13 @@ robots-txt-audit report template placeholders:
     text-align: left;
     padding-left: 0;
     margin-left: 0;
+  }
+  #optimized .draft-caveat,
+  #optimized .tbd-note {
+    margin: 0 0 12px;
+    font-size: var(--text-body);
+    line-height: 22px;
+    color: var(--color-text-secondary, #667085);
   }
   #optimized ol.bg-list li {
     display: grid;
@@ -524,6 +772,7 @@ robots-txt-audit report template placeholders:
     .topbar,
     .report-actions,
     .btn-export-pdf,
+    .btn-copy-url,
     #module-sidebar,
     .sidebar { display: none !important; }
     body.inner-page .page-wrapper,
@@ -550,6 +799,7 @@ robots-txt-audit report template placeholders:
     #current-config .llms-pin { display: none !important; }
     .file-sample,
     .probe-table,
+    .dim-card,
     .bg-list { break-inside: avoid; }
     a[href]::after { content: none !important; }
   }
@@ -571,12 +821,31 @@ robots-txt-audit report template placeholders:
     </div>
     <p class="page-meta">
       示例站点：<a href="{{ROBOTS_URL}}" target="_blank" rel="noopener">{{ROBOTS_URL}}</a>
-      · 实测日期：{{AUDIT_DATE}}
-      · 依据：<a href="principles-robots.html">配置 robots.txt 许可声明</a>
+      · 实测日期：{{AUDIT_DATE}}（本轮基线核验；整改后需复测并更新日期）
+      · 依据：<a href="https://liminshuo.github.io/ascend-ai/principles-robots.html" target="_blank" rel="noopener">配置 robots.txt 许可声明</a>
     </p>
 
+    <section class="section" id="verdict">
+      <h2>诊断结论</h2>
+      <p class="verdict-grade">当前 robots.txt 作为发现入口<span class="verdict-mark {{VERDICT_SEV}}">{{VERDICT_LABEL}}</span>。</p>
+      <p class="verdict-lead">{{VERDICT_LEAD}}</p>
+      <div class="verdict-card">
+        <table class="probe-table">
+          <thead>
+            <tr>
+              <th>诊断要素</th>
+              <th>核验状态</th>
+            </tr>
+          </thead>
+          <tbody>
+{{VERDICT_TABLE_ROWS}}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
     <section class="section" id="current-config">
-      <h2>Part1. 当前配置分析</h2>
+      <h2>问题说明</h2>
 
       <h3 class="aj-caption">当前 robots.txt（带标注）</h3>
       <div class="reach-theme">
@@ -588,28 +857,49 @@ robots-txt-audit report template placeholders:
         </div>
       </div>
 
-      <h3 id="problems">问题判定</h3>
-      <ol class="bg-list">
+      <p class="prio-legend"><span class="sev sev-p0">P0</span>核心功能失效或关键入口不可用。<span class="sev sev-p1">P1</span>重要配置缺失，存在明确的发现或访问风险。<span class="sev sev-p2">P2</span>优化项，或需要业务策略进一步确认。无 P0 时写「本轮未发现 P0 级问题」。</p>
+
 {{PROBLEM_ITEMS}}
-      </ol>
     </section>
 
     <section class="section" id="optimized">
-      <h2>Part2. robots.txt 的优化建议</h2>
-      <h3 class="aj-caption">建议模板（可直接作为改稿基线）</h3>
+      <h2>修改建议</h2>
+      <h3 class="aj-caption">建议稿</h3>
+      <p class="draft-caveat">以下为基于当前核验结果形成的建议配置，涉及业务目录开放范围、Content-Signal 策略及资源地址的部分，需完成确认后再应用到生产环境。Content-Signal 为扩展性策略，不是 RFC 9309 的 Allow / Disallow 指令。</p>
       <figure class="file-sample" aria-label="优化后的 {{SITE_HOST}}/robots.txt 模板">
-        <figcaption><code>{{ROBOTS_URL}}</code>（建议稿）</figcaption>
+        <figcaption>
+          <span><code>{{ROBOTS_URL}}</code>（建议稿）</span>
+            <button type="button" class="btn-copy-url" aria-label="复制">
+              <svg class="icon-copy" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.2"/><path d="M10.5 5.5V4A1.5 1.5 0 0 0 9 2.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5" stroke="currentColor" stroke-width="1.2"/></svg>
+              <svg class="icon-check" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.2 6.4 11l6.1-6.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </figcaption>
         <pre><code class="language-robots">{{OPTIMIZED_ROBOTS_HTML}}</code></pre>
       </figure>
+      <h3 class="aj-caption">可以直接修改</h3>
       <ul class="draft-legend">
 {{LEGEND_ITEMS}}
       </ul>
-
-      <h3 id="tbd">待确认事项</h3>
+      <h3 class="aj-caption">修改前后对照</h3>
+      <div class="diff-card">
+        <table class="probe-table">
+          <thead>
+            <tr>
+              <th>配置项</th>
+              <th>当前配置</th>
+              <th>建议配置</th>
+            </tr>
+          </thead>
+          <tbody>
+{{DIFF_TABLE_ROWS}}
+          </tbody>
+        </table>
+      </div>
+      <h3 id="tbd" class="aj-caption">待确认事项</h3>
+      <p class="tbd-note">以下事项需要您确认内容开放范围或实际资源地址后，再更新到正式配置。</p>
       <ol class="bg-list">
 {{TBD_ITEMS}}
       </ol>
-
     </section>
   </main>
 </div>
@@ -620,9 +910,36 @@ robots-txt-audit report template placeholders:
 <script>
 (function () {
   var btn = document.getElementById('btn-export-pdf');
-  if (!btn) return;
-  btn.addEventListener('click', function () {
-    window.print();
+  if (btn) btn.addEventListener('click', function () { window.print(); });
+  document.querySelectorAll('.btn-copy-url').forEach(function (copyBtn) {
+    copyBtn.addEventListener('click', function () {
+      var text = copyBtn.getAttribute('data-copy') || '';
+      if (!text) {
+        var sample = copyBtn.closest('.file-sample');
+        var pre = sample && sample.querySelector('pre');
+        text = pre ? pre.textContent.replace(/^\n+|\n+$/g, '') : '';
+      }
+      if (!text) return;
+      function done() {
+        copyBtn.classList.add('is-copied');
+        copyBtn.setAttribute('aria-label', '已复制');
+        setTimeout(function () {
+          copyBtn.classList.remove('is-copied');
+          copyBtn.setAttribute('aria-label', '复制');
+        }, 1500);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done);
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        done();
+      }
+    });
   });
 })();
 </script>

@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>判断页面知识形态 · Skill · AI 亲和原则</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/skill-entry-type.css">
+<style>
+  .topbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+    height: 56px; min-height: 56px; max-height: 56px;
+    box-sizing: border-box;
+    background: #fff;
+    border-bottom: 1px solid var(--color-border);
+    overflow: visible;
+  }
+  .topbar-inner {
+    width: 100%; max-width: none; margin: 0; padding: 0 24px; box-sizing: border-box;
+    height: 100%; display: flex; align-items: center; justify-content: flex-start; gap: 0;
+  }
+  .topbar .brand {
+    font-weight: 700; font-size: 15px; letter-spacing: -0.01em;
+    color: var(--color-text); text-decoration: none; white-space: nowrap; margin-right: 40px;
+  }
+  .topbar .brand span { color: var(--color-primary); }
+  .topbar .site-nav { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; flex-wrap: wrap; }
+  .topbar .site-nav > a {
+    text-decoration: none; color: var(--color-text-secondary); font-size: var(--text-body); font-weight: 500;
+    padding: 6px 14px; border-radius: 6px; white-space: nowrap;
+    transition: background .15s, color .15s;
+  }
+  .topbar .site-nav > a:hover { color: var(--color-primary); background: var(--color-bg); text-decoration: none; }
+  .topbar .site-nav > a.active { color: var(--color-primary); background: var(--color-bg); font-weight: 600; }
+
+  body.inner-page[data-page="skill-detail"] .page-wrapper {
+    min-height: 100vh;
+    background: #fff;
+  }
+  .page-header {
+    border-bottom: none;
+    padding-bottom: 0;
+    margin-bottom: var(--space-stack, 16px);
+  }
+  body.inner-page[data-page="skill-detail"] .main-content {
+    padding-top: var(--content-main-pad-top, 16px);
+    padding-bottom: 32px;
+    padding-left: 0;
+    padding-right: 0;
+    background: #fff;
+    min-height: calc(100vh - var(--header-height, 56px));
+  }
+  body.inner-page[data-page="skill-detail"] .main-content > .page-header,
+  body.inner-page[data-page="skill-detail"] .main-content > .page-meta,
+  body.inner-page[data-page="skill-detail"] .main-content > .section {
+    width: min(var(--content-max-width, 1000px), calc(100% - 2 * clamp(16px, 2.5vw, 24px)));
+    max-width: var(--content-max-width, 1000px);
+    margin-inline: auto;
+    padding-left: 0;
+    padding-right: 0;
+    box-sizing: border-box;
+  }
+  body.inner-page[data-page="skill-detail"] .main-content > .section {
+    margin-bottom: 32px;
+  }
+  body.inner-page[data-page="skill-detail"] .main-content > .section:first-of-type > h2 {
+    margin-top: 0;
+  }
+  .page-header > h1 {
+    font-family: var(--font);
+    font-size: var(--text-h1);
+    font-weight: var(--text-h1-weight, 600);
+    line-height: var(--text-h1-lh);
+    letter-spacing: -0.02em;
+    margin: 0;
+    padding-top: var(--space-h1-pad-y, 32px);
+    padding-bottom: var(--space-h1-pad-y, 32px);
+    color: var(--color-text);
+  }
+  .page-meta {
+    margin: 0 0 var(--space-stack, 16px);
+    font-size: var(--text-body);
+    line-height: var(--text-body-lh, 22px);
+    color: var(--color-text-secondary);
+  }
+  .page-meta a { color: var(--color-primary); text-decoration: none; }
+  .page-meta a:hover { text-decoration: underline; }
+  .page-meta code {
+    font-size: 13px;
+    color: var(--color-text-secondary);
+  }
+  body.inner-page[data-page="skill-detail"] .main-content .section > h2 {
+    font-size: var(--text-h2, 24px);
+    font-weight: 700;
+    line-height: var(--text-h2-lh, 36px);
+    letter-spacing: -0.01em;
+    margin-top: 0;
+    margin-bottom: var(--space-stack, 16px);
+    padding-top: var(--space-h2-pad-y, 16px);
+    padding-bottom: 0;
+    border-bottom: none;
+    color: var(--color-text);
+  }
+  .page-lead {
+    margin: 0 0 var(--space-stack, 16px);
+    font-size: var(--text-body);
+    line-height: var(--text-body-lh, 22px);
+    color: var(--color-text-secondary);
+  }
+  .page-lead a { color: var(--color-primary); text-decoration: none; }
+  .page-lead a:hover { text-decoration: underline; }
+  .bg-list {
+    margin: 0;
+    padding-left: 1.25em;
+    font-size: var(--text-body);
+    line-height: var(--text-body-lh, 22px);
+    color: var(--color-text);
+  }
+  .bg-list li + li { margin-top: 10px; }
+  .bg-list strong { font-weight: 650; }
+  #overview > h2,
+  #overview .page-lead,
+  #lead > h2,
+  #lead .page-lead,
+  #examples > h2,
+  #usage > h2 {
+    text-align: left;
+  }
+  #overview .bg-list,
+  #usage .bg-list {
+    margin-left: 0;
+    padding-left: 0;
+    list-style-position: inside;
+    text-align: left;
+  }
+  #overview .bg-list {
+    margin-bottom: var(--space-stack, 16px);
+  }
+  .probe-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    margin: 0;
+    font-size: var(--text-body);
+    line-height: var(--text-body-lh);
+  }
+  .probe-table th,
+  .probe-table td {
+    border: 1px solid #e8eef5;
+    border-top: none;
+    border-left: none;
+    vertical-align: middle;
+    padding: 10px 12px;
+    text-align: left;
+  }
+  .probe-table thead tr:first-child > th { border-top: 1px solid #e8eef5; }
+  .probe-table th:first-child,
+  .probe-table td:first-child { border-left: 1px solid #e8eef5; }
+  .probe-table th { background: #f5f6f8; font-weight: 650; width: 22%; }
+  .probe-table code { font-size: 12px; }
+  .section-subh {
+    font-size: 16px;
+    font-weight: 650;
+    line-height: 24px;
+    margin: 20px 0 12px;
+    color: var(--color-text);
+  }
+  #overview .probe-table {
+    margin: 0 0 var(--space-stack, 16px);
+  }
+  #overview .probe-table th { width: auto; }
+  #lead .probe-table,
+  #usage .probe-table,
+  #overview .probe-table,
+  #examples .probe-table {
+    border-collapse: separate;
+    border-spacing: 0;
+    overflow: hidden;
+    border-radius: 8px;
+    border: 1px solid #e8eef5;
+  }
+  #lead .probe-table th,
+  #lead .probe-table td,
+  #usage .probe-table th,
+  #usage .probe-table td,
+  #overview .probe-table th,
+  #overview .probe-table td,
+  #examples .probe-table th,
+  #examples .probe-table td {
+    border-right: 1px solid #e8eef5;
+    border-bottom: 1px solid #e8eef5;
+    border-top: none;
+    border-left: none;
+  }
+  #lead .probe-table th:last-child,
+  #lead .probe-table td:last-child,
+  #usage .probe-table th:last-child,
+  #usage .probe-table td:last-child,
+  #overview .probe-table th:last-child,
+  #overview .probe-table td:last-child,
+  #examples .probe-table th:last-child,
+  #examples .probe-table td:last-child { border-right: none; }
+  #lead .probe-table tbody tr:last-child > th,
+  #lead .probe-table tbody tr:last-child > td,
+  #usage .probe-table tbody tr:last-child > th,
+  #usage .probe-table tbody tr:last-child > td,
+  #overview .probe-table tbody tr:last-child > th,
+  #overview .probe-table tbody tr:last-child > td,
+  #examples .probe-table tbody tr:last-child > th,
+  #examples .probe-table tbody tr:last-child > td { border-bottom: none; }
+  #lead .probe-table thead tr:first-child > th,
+  #usage .probe-table thead tr:first-child > th,
+  #overview .probe-table thead tr:first-child > th,
+  #examples .probe-table thead tr:first-child > th { border-top: none; }
+  #lead .probe-table th:first-child,
+  #lead .probe-table td:first-child,
+  #usage .probe-table th:first-child,
+  #usage .probe-table td:first-child,
+  #overview .probe-table th:first-child,
+  #overview .probe-table td:first-child,
+  #examples .probe-table th:first-child,
+  #examples .probe-table td:first-child { border-left: none; }
+  #overview .probe-table,
+  #lead .probe-table,
+  #examples .probe-table {
+    table-layout: fixed;
+  }
+  #overview .probe-table th,
+  #overview .probe-table td,
+  #lead .probe-table th,
+  #lead .probe-table td {
+    width: 33.333%;
+    box-sizing: border-box;
+  }
+  #examples .probe-table th,
+  #examples .probe-table td {
+    box-sizing: border-box;
+  }
+  #examples .probe-table th:nth-child(1),
+  #examples .probe-table td:nth-child(1),
+  #examples .probe-table th:nth-child(2),
+  #examples .probe-table td:nth-child(2) {
+    width: 33.333%;
+  }
+  #examples .probe-table th:nth-child(3),
+  #examples .probe-table td:nth-child(3),
+  #examples .probe-table th:nth-child(4),
+  #examples .probe-table td:nth-child(4) {
+    width: 16.667%;
+  }
+  .skill-detail-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: var(--space-stack, 16px);
+  }
+  .skill-detail-actions a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 88px;
+    padding: 8px 16px;
+    border-radius: 6px;
+    border: 1px solid #d0d5dd;
+    background: #fff;
+    color: var(--color-text);
+    font-size: 13px;
+    font-weight: 650;
+    line-height: 20px;
+    text-decoration: none;
+    box-sizing: border-box;
+  }
+  .skill-detail-actions a:hover {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+  }
+  .skill-detail-actions a.is-primary {
+    border-color: var(--color-primary);
+    background: var(--color-primary);
+    color: #fff;
+  }
+  .skill-detail-actions a.is-primary:hover {
+    opacity: 0.92;
+    color: #fff;
+  }
+  .skill-demo-shot {
+    margin: var(--space-stack, 16px) 0 0;
+    padding: 0;
+    border: 1px solid #e8eef5;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #fff;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.06);
+  }
+  .skill-demo-shot a {
+    display: block;
+    line-height: 0;
+  }
+  .skill-demo-shot img {
+    display: block;
+    width: 100%;
+    height: 561px;
+    object-fit: cover;
+    object-position: top center;
+  }
+  body.inner-page[data-page="skill-detail"] .main-content > .crumb {
+    position: sticky;
+    top: var(--header-height, 56px);
+    z-index: 150;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    box-sizing: border-box;
+    padding: 10px max(clamp(16px, 2.5vw, 24px), calc((100% - var(--content-max-width, 1000px)) / 2));
+    font-size: 13px;
+    line-height: 20px;
+    color: var(--color-text-secondary);
+    background: #fff;
+    border-bottom: 1px solid transparent;
+  }
+  .crumb.is-stuck {
+    border-bottom-color: #e8eef5;
+  }
+  .crumb a {
+    color: var(--color-primary);
+    text-decoration: none;
+  }
+  .crumb a:hover { text-decoration: underline; }
+  .prompt-card {
+    margin: 12px 0 16px;
+    padding: 14px 16px;
+    background: #f5f6f8;
+    border: 1px solid #e8eef5;
+    border-radius: 8px;
+    box-sizing: border-box;
+  }
+  .prompt-card-label {
+    margin: 0 0 8px;
+    font-size: 12px;
+    font-weight: 650;
+    line-height: 18px;
+    color: var(--color-text-secondary);
+  }
+  .prompt-card ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+  }
+  .prompt-card li {
+    margin: 0;
+    font-size: 14px;
+    line-height: 22px;
+    color: var(--color-text);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .prompt-card .slash-tag {
+    display: inline-block;
+    margin-right: 6px;
+    padding: 0 6px;
+    border-radius: 4px;
+    background: #ffedd5;
+    color: #9a3412;
+    font-size: 13px;
+    font-weight: 650;
+    line-height: 20px;
+    vertical-align: baseline;
+  }
+</style>
+</head>
+<body class="inner-page" data-page="skill-detail" data-no-surface-tabs>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html"><span>AI 亲和原则</span></a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="index.html">首页</a>
+      <a href="mintlify.html">友商对照</a>
+      <a href="reachability.html">社区诊断</a>
+      <a href="principles-overview.html">亲和原则</a>
+      <a href="community-ui.html">组件亲和</a>
+      <a href="skills.html" class="active">Skill 目录</a>
+    </nav>
+  </div>
+</div>
+
+<div class="page-wrapper">
+  <main class="main-content">
+    <p class="crumb"><a href="skills.html">Skill 目录</a> / 判断页面知识形态</p>
+    <div class="page-header">
+      <h1>判断页面知识形态</h1>
+    </div>
+    <p class="page-meta">
+      Skill ID：<code>/page-content-route</code>
+    </p>
+
+    <section class="section" id="overview">
+      <h2>这个 Skill 做什么</h2>
+      <p class="page-lead"><strong>面向用户：</strong>GEO、网站运营、内容运营、体验团队、文档作者、前端研发。</p>
+      <p class="page-lead">给一页人读 URL 或本地成稿，只敲 <code>/page-content-route</code>。先判断是成篇、入口/卡片还是本地稿，给出建议走哪条及原因，等你核对后再执行对应 Skill 出报告。不必再敲分项斜杠。本包不出自己的诊断报告。登录壳等无知识页经确认后停止。站点根走<a href="skill-geo-checklist-audit.html">全站亲和 Checklist</a>。</p>
+      <h3 class="section-subh">按什么走哪条</h3>
+      <table class="probe-table">
+        <thead>
+          <tr>
+            <th>用户给的</th>
+            <th>知识形态</th>
+            <th>调用</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>本地 <code>.md</code> / <code>.html</code> 或文档目录</td>
+            <td>已经写成的稿</td>
+            <td>检测文档稿面易理解性</td>
+          </tr>
+          <tr>
+            <td>人读页 URL</td>
+            <td>成篇（产品说明、规格、指南、教程）</td>
+            <td>核验并生成平行 Markdown</td>
+          </tr>
+          <tr>
+            <td>人读页 URL</td>
+            <td>不成篇（文档中心、门户、列表、卡片）</td>
+            <td>实测页面亲和度</td>
+          </tr>
+          <tr>
+            <td>人读页 URL</td>
+            <td>登录壳、购物车、纯氛围页</td>
+            <td>停止，三条都不跑</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="skill-detail-actions">
+        <a class="is-primary" href="exports/page-content-route.zip" download="page-content-route.zip">下载 Skill</a>
+      </div>
+    </section>
+
+    <section class="section" id="lead">
+      <h2>它怎么带其它 Skill</h2>
+      <p class="page-lead">把它当作单页入口：只敲 <code>/page-content-route</code>，后面接 URL 或本地稿。先判断形态并建议分项，你核对后再执行。本包已含三个分项；只要其中一条时，可直接用对应 Skill。</p>
+      <table class="probe-table">
+        <thead>
+          <tr>
+            <th>输入</th>
+            <th>怎么接力</th>
+            <th>输出</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>成篇人读页 URL</td>
+            <td>读包内 <a href="skill-md-discoverability.html">核验并生成平行 Markdown</a> <code>/md-discoverability</code></td>
+            <td>声明核验；缺声明一套 HTML 声明稿；无正文一套抽出稿。已有正文不重抽</td>
+          </tr>
+          <tr>
+            <td>入口/卡片人读页 URL</td>
+            <td>读包内 <a href="skill-page-affinity-probe.html">实测页面亲和度</a> <code>/page-affinity-probe</code></td>
+            <td>首包 HTML 亲和报告。不值得源码亲和则停；值得只出一套整改工单</td>
+          </tr>
+          <tr>
+            <td>本地 <code>.md</code> / <code>.html</code></td>
+            <td>读包内 <a href="skill-doc-ai-affinity-check.html">检测文档稿面易理解性</a> <code>/doc-ai-affinity-check</code></td>
+            <td>稿面问题清单。不生成可部署改稿，不抓线上人读页</td>
+          </tr>
+          <tr>
+            <td>登录壳、购物车、纯氛围页</td>
+            <td>停止</td>
+            <td>无报告</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="section" id="examples">
+      <h2>示例报告</h2>
+      <p class="page-lead">领队本身不出报告。下面是接力后分项报告的样子。</p>
+      <table class="probe-table">
+        <thead>
+          <tr>
+            <th>页面</th>
+            <th>调用</th>
+            <th>基线日期</th>
+            <th>诊断报告</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><a href="https://agentorchard.huaweicloud.com/agentarts.html" target="_blank" rel="noopener">AgentArts 产品页</a></td>
+            <td>核验并生成平行 Markdown</td>
+            <td>2026-11-26</td>
+            <td><a href="md-discover-agentarts.html">查看报告</a></td>
+          </tr>
+          <tr>
+            <td><a href="https://www.hiascend.com/zh/document" target="_blank" rel="noopener">昇腾文档中心</a></td>
+            <td>实测页面亲和度</td>
+            <td>2026-11-26</td>
+            <td><a href="page-probe-hiascend-document.html">查看报告</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="section" id="usage">
+      <h2>如何使用</h2>
+      <ol class="bg-list">
+        <li>下载 Skill 包，放入 Agent 可读取的 Skills 目录，例如 <code>.cursor/skills/page-content-route/</code>。本包已内置三个分项说明，不必先单独安装它们。</li>
+        <li>在对话中输入 <code>/page-content-route</code>，并提供人读页 URL 或本地路径。未提供时 Agent 会先询问。</li>
+      </ol>
+      <div class="prompt-card" aria-label="用户输入示例">
+        <p class="prompt-card-label">输入示例</p>
+        <ul>
+          <li><span class="slash-tag">/page-content-route</span>https://www.hiascend.com/zh/document</li>
+          <li><span class="slash-tag">/page-content-route</span>https://agentorchard.huaweicloud.com/agentarts.html</li>
+          <li><span class="slash-tag">/page-content-route</span>检测 ./docs/install.md</li>
+        </ul>
+      </div>
+      <ol class="bg-list" start="3">
+        <li>Agent 先说明建议走哪条及原因，等你确认或改选后，再按该分项包内规则出报告。默认不改生产。</li>
+      </ol>
+    </section>
+  </main>
+</div>
+
+<script src="assets/js/site-config.js"></script>
+<script src="assets/js/site-init.js?v=20261120c"></script>
+</body>
+</html>

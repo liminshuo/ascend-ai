@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>提供 Markdown 正文 · Skill · AI 亲和原则</title>
+  <title>提供 Markdown 正文（已合入入口可发现） · Skill · AI 亲和原则</title>
   <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/skill-entry-type.css">
 <style>
   .topbar {
     position: fixed; top: 0; left: 0; right: 0; z-index: 200;
@@ -119,6 +120,7 @@
   .bg-list strong { font-weight: 650; }
   #overview > h2,
   #overview .page-lead,
+  #examples > h2,
   #usage > h2 {
     text-align: left;
   }
@@ -154,7 +156,8 @@
   .probe-table td:first-child { border-left: 1px solid #e8eef5; }
   .probe-table th { background: #f5f6f8; font-weight: 650; width: 22%; }
   .probe-table code { font-size: 12px; }
-  #usage .probe-table {
+  #usage .probe-table,
+  #examples .probe-table {
     border-collapse: separate;
     border-spacing: 0;
     overflow: hidden;
@@ -162,19 +165,29 @@
     border: 1px solid #e8eef5;
   }
   #usage .probe-table th,
-  #usage .probe-table td {
+  #usage .probe-table td,
+  #examples .probe-table th,
+  #examples .probe-table td {
     border-right: 1px solid #e8eef5;
     border-bottom: 1px solid #e8eef5;
     border-top: none;
     border-left: none;
   }
   #usage .probe-table th:last-child,
-  #usage .probe-table td:last-child { border-right: none; }
+  #usage .probe-table td:last-child,
+  #examples .probe-table th:last-child,
+  #examples .probe-table td:last-child { border-right: none; }
   #usage .probe-table tbody tr:last-child > th,
-  #usage .probe-table tbody tr:last-child > td { border-bottom: none; }
-  #usage .probe-table thead tr:first-child > th { border-top: none; }
+  #usage .probe-table tbody tr:last-child > td,
+  #examples .probe-table tbody tr:last-child > th,
+  #examples .probe-table tbody tr:last-child > td { border-bottom: none; }
+  #usage .probe-table thead tr:first-child > th,
+  #examples .probe-table thead tr:first-child > th { border-top: none; }
   #usage .probe-table th:first-child,
-  #usage .probe-table td:first-child { border-left: none; }
+  #usage .probe-table td:first-child,
+  #examples .probe-table th:first-child,
+  #examples .probe-table td:first-child { border-left: none; }
+  #examples .probe-table th { width: auto; }
   .skill-detail-actions {
     display: flex;
     flex-wrap: wrap;
@@ -319,51 +332,17 @@
       <h1>提供 Markdown 正文</h1>
     </div>
     <p class="page-meta">
-      Skill ID：<code>/html-to-md</code>
+      已合入 <code>/md-discoverability</code>
     </p>
 
     <section class="section" id="overview">
       <h2>这个 Skill 做什么</h2>
-      <p class="page-lead">这是一份用于把网页 HTML 转成 Agent 可读 Markdown 的 Skill 说明。它适合营销页噪声高、需要精简正文时使用：先清洗页面，再输出对照报告，并给出可下载的 Markdown 文件。不编造正文，不把全站导航写进稿子。依据见<a href="principles-format.html">Markdown 正文可直取</a>。与 <a href="skill-md-discoverability.html">Markdown 正文可发现</a> 成对：本 Skill 生成 Markdown，后者核验人读页能否发现平行稿。</p>
-      <ol class="bg-list">
-        <li>清洗：去掉导航、页脚等壳层，合并重复段落，保留带链接的按钮文案。</li>
-        <li>报告：生成独立 HTML 对照报告（Part1 转换说明）；顶栏可导出 PDF，没有站点侧栏。</li>
-        <li>产出：在报告中附建议稿 Markdown（文首只声明站点根 <code>llms.txt</code> 与对应网页地址），顶栏可单独下载。</li>
-      </ol>
+      <p class="page-lead">本包已并入 <a href="skill-md-discoverability.html">核验并生成平行 Markdown</a>。从人读页抽出高质量 Markdown、补 HTML 声明，都用 <code>/md-discoverability</code>。</p>
+      <p class="page-lead">目录中不再单独列出。若仍输入 <code>/html-to-md</code>，Agent 应改走入口可发现包，不再生成独立对照报告。</p>
       <div class="skill-detail-actions">
-        <a class="is-primary" href="exports/html-to-md.zip" download="html-to-md.zip">下载 Skill</a>
-        <a href="html-to-md-agentarts.html">查看示例报告</a>
+        <a class="is-primary" href="skill-md-discoverability.html">前往核验并生成平行 Markdown</a>
+        <a href="exports/md-discoverability.zip" download="md-discoverability.zip">下载 Skill</a>
       </div>
-      <figure class="skill-demo-shot">
-        <a href="html-to-md-agentarts.html">
-          <img src="assets/skills/html-to-md-agentarts-preview.png" alt="AgentArts HTML 转化成 Markdown 示例报告截图" width="998" height="561">
-        </a>
-      </figure>
-    </section>
-
-    <section class="section" id="usage">
-      <h2>如何触发</h2>
-      <ol class="bg-list">
-        <li>下载 Skill 包，放到 Agent 可读取的 skills 目录（如 <code>.cursor/skills/html-to-md/</code>）。</li>
-        <li>在对话中用 <code>/html-to-md</code> 唤起；斜杠后写页面 URL。没有地址时，Agent 会先追问。页面抓不全时再交本地 HTML 或粘贴片段。</li>
-      </ol>
-      <table class="probe-table" style="margin-top:12px;margin-bottom:16px;width:100%">
-        <thead><tr><th>字段</th><th>必填</th><th>说明</th></tr></thead>
-        <tbody>
-          <tr><td>斜杠命令</td><td>是</td><td>用 <code>/html-to-md</code> 明确唤起这个 Skill</td></tr>
-          <tr><td>页面 URL</td><td>是</td><td>如 <code>https://agentorchard.huaweicloud.com/agentarts.html</code></td></tr>
-          <tr><td>本地 HTML / 片段</td><td>可选</td><td>抓不全时再给。不交也能跑</td></tr>
-        </tbody>
-      </table>
-      <div class="prompt-card" aria-label="用户输入示例">
-        <p class="prompt-card-label">用户可以这样输入</p>
-        <ul>
-          <li><span class="slash-tag">/html-to-md</span>转换 https://agentorchard.huaweicloud.com/agentarts.html</li>
-        </ul>
-      </div>
-      <ol class="bg-list" start="3">
-        <li>生成结果是一份独立 HTML（Part1 转换说明 + Part2 可下载 Markdown）。可对照 <a href="html-to-md-agentarts.html">智果 AgentArts 示例</a>。</li>
-      </ol>
     </section>
   </main>
 </div>

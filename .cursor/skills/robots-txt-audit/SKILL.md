@@ -3,8 +3,8 @@ name: robots-txt-audit
 description: >-
   斜杠唤起。仅当用户输入 /robots-txt-audit 时使用。后面可接站点根或 robots URL。
   按 AI 亲和「配置 robots.txt 许可声明」原则诊断站点 robots.txt：核验入口可达、Allow/Disallow、
-  Sitemap 绝对 URL 声明、可选 LLMs.txt 声明，输出与示例报告同构的 HTML（Part1 当前配置分析 +
-  Part2 优化建议，含顶栏导出 PDF）。
+  Sitemap 绝对 URL 声明、机器索引入口（GEO 扩展项，非 RFC 9309），输出与示例报告同构的 HTML
+  （诊断结论 + 问题说明 + 修改建议，含顶栏导出 PDF）。
 disable-model-invocation: true
 ---
 
@@ -12,9 +12,38 @@ disable-model-invocation: true
 
 单独斜杠 `/robots-txt-audit` 仍可用。站点根走 `/geo-checklist-audit` 时会读本说明接力出稿，不要再让用户敲本斜杠。
 
+出稿必须复制 [report-template.html](report-template.html)。参考成品：`docs/robots-audit-huaweicloud.html`、`docs/robots-audit-developer-huawei.html`、`docs/robots-audit-openeuler.html`、`docs/robots-audit-mindspore.html`。
+
+**不要增加新模块。** 固定结构：
+
+**诊断结论 → 问题说明 → 修改建议 → 可以直接修改 → 修改前后对照 → 待确认事项。**
+
+本 Skill 分三层，不要扩成通用爬虫审计：① 诊断原则（RFC / 优化 / 业务策略 / GEO）② 执行规范（核验、状态、优先级、证据）③ 交付规范（模板、标注、对照表、PDF）。出稿前对照 [validation-checklist.md](validation-checklist.md)。
+
+## 核心执行规则
+
+1. **证据优先**：结论必须有实测依据，不得按常见写法推断站点有问题。
+2. **标准与扩展分离**：RFC 9309、配置优化、业务开放策略、GEO 扩展分别判断，不得混成「不合规」。
+3. **状态与优先级分离**：核验状态描述配置情况；P0/P1/P2 描述处理优先级，二者不要混用。
+4. **缺失不等于错误**：可选配置未出现时记未配置或待确认，不得自动判为不合规。
+5. **建议必须可执行**：只有核验过的规则、路径、资源地址才能写入确定性建议；未确认策略用注释占位。
+6. **原始证据不可改写**：标注稿保留实际内容、顺序和换行，不得拼接、补写或改原文。
+7. **核验范围受控**：只查 robots.txt 许可声明及约定 GEO 入口；不评价 Sitemap 清单质量，不做全站内容审计。
+8. **报告结构固定**：只用 `report-template.html` 与示例的结构、状态体系和视觉规范。同构的是结构与字段，不是示例站点的诊断内容。禁止加章节、改五项顺序、改状态名、加百分比、照搬示例结论。
+9. **许可不等于可读取**：Allow / Disallow 只表达爬取许可，不代表页面实际可访问、可索引或能被 Agent 正确读取。不得仅凭 robots 推断页面访问结果；Sitemap 已声明不代表其中 URL 都有效；llms.txt 可读不代表其引用页都可读。
+
 ## 核心命题
 
-`robots.txt` 是 Agent / 爬虫读取的**许可声明**。诊断只回答：规则是否可获取、开放/禁止范围是否写清、发现入口（Sitemap / 可选 llms）是否在文件内声明。
+`robots.txt` 是 Agent / 爬虫读取的**许可声明**。诊断只回答：规则是否可获取、开放/禁止范围是否写清、发现入口是否在文件内声明。
+
+必须把三类判断分开，禁止混写成「不合规」：
+
+| 层 | 含义 | 报告里怎么写 |
+|----|------|----------------|
+| **标准要求** | RFC 9309（语法、默认允许、Sitemap 字段等） | 核验状态：满足 / 不满足 |
+| **优化建议** | 可读性、格式统一，不是实现条件 | 满足（可优化）；进「可以直接修改」；不要 P0/P1 |
+| **业务策略** | 哪些目录对外开放、Content-Signal 取值 | 待确认；由业务方决定 |
+| **GEO 扩展项** | 约定路径 llms.txt 实测状态与正文是否可读 | **不是** RFC 9309。不要求 robots 声明 `LLMs.txt:`。404→未配置；403→不满足（记录无法读取正文，**不推断文件实际存在**）。二者都**不能**单独把整体档位降为不完整 |
 
 ## 范围（必守）
 
@@ -22,57 +51,57 @@ disable-model-invocation: true
 
 | 检查项 | 通过标准 |
 |--------|----------|
-| 入口可达 | `https://{域名}/robots.txt` GET → 200，正文可解析 |
-| Allow | 有显式 `Allow:`（建议至少 `Allow: /`），或记录「仅默认放行」为问题 |
-| Disallow | 列出全部路径；标记疑似误屏蔽的公开/知识向路径 |
-| Sitemap 声明 | 文件内有 `Sitemap:` / `sitemap:` **绝对 URL**（有即不算 P0；小写可记 P2） |
-| LLMs.txt 声明 | 默认探测 `/llms.txt`：文件内有 `LLMs.txt:` 则核对可达；写成 `LLM-Policy:` 等非约定名记 P1；无声明则记待确认。不要向人另要材料 |
+| 文件可达 | `https://{域名}/robots.txt` GET → 200，正文可解析 |
+| 放行规则 | 有显式 `Allow:` → 「满足」。无显式 `Allow:` **不要判不满足**：RFC 9309 §2.2.2，未匹配任何 Disallow 的 URL 默认允许 → 「满足（可优化）」 |
+| 禁止规则 | **只讨论禁止范围是否符合开放策略**（知识类目录是否应被抓取）。冒号后无空格（`Disallow:/path/`、`User-agent:*`）按 RFC 9309 `*WS`（零个或多个空格）**有效**，Google 也写明空格可选。**禁止**写成「个别实现可能漏读」，**禁止**占禁止规则的 P2。只进「可以直接修改」作格式规范 |
+| Sitemap 声明 | 只核验**是否声明绝对 URL**，以及对**已声明或候选地址**做一次 GET（200/非 200）。**不**评价清单完整性、重复率、页面质量和索引效果，**不**展开数万条 URL。未声明 → 「不满足」P1（≠ 站点无法被发现）。**禁止假设** `/sitemap.xml`。建议稿只写已核验可访问的绝对 URL |
+| 机器索引入口（GEO 扩展项） | 探测 `https://{域名}/llms.txt`（含 301）。200 且正文有效 → 满足；确认 404 → 未配置 P2；403 → 不满足 P2（写明无法读取正文，不推断文件存在）；超时 / 5xx / 工具失败 → 待确认。不要求 robots 写 `LLMs.txt:`。不对 llms 内链做全量审计 |
 
 **不要查 / 不要当成亲和失败**
 
-- Sitemap **文件本体**质量（lastmod、http/https、条数、是否过期）——只确认「有没有在 robots 里声明绝对 URL」
+- Sitemap **文件本体**质量：本 Skill 只核验声明情况及已知入口的基础可访问性，不评价内部 URL 完整性、重复率、页面质量和索引效果
 - 全站内容审计、WAF 策略深挖、训练合规法务结论（可进「待确认」一句带过）
-- 未按爬虫名单逐条写 `User-agent:`：`User-agent: *` + `Allow: /` 即覆盖常见爬虫，不必再要求白名单
-- `Disallow: /*//` 一类拦截异常双斜杠的规则：不当作 P0/P1，写入待确认即可
+- 未按爬虫名单逐条写 `User-agent:`：`User-agent: *` 即覆盖常见爬虫
+- `Disallow: /*//` 一类拦截异常双斜杠：不当作 P0/P1，写入待确认即可
 
 ## 诊断工作流
 
 ```
 Step 0  输入
         · 站点根域名（或完整 robots URL）。不要追问「是否 AI Agent 场景」。
-        · 默认轻量探测 /llms.txt 是否可达；文件未声明且探测不到则记待确认，勿当作用户还要另交材料
+        · 默认探测 /llms.txt（含跳转）：200 有效正文→满足；确认 404→未配置；403→不满足（不推断文件存在）；超时/5xx→待确认
 
 Step 1  拉取 robots.txt
         · GET https://{域名}/robots.txt（需网络权限）
-        · 解析：User-agent 组、Allow[]、Disallow[]、Sitemap[]、LLMs.txt[]、Content-Signal
-        · 记录状态码与字节数
+        · 解析：User-agent 组、Allow[]、Disallow[]、Sitemap[]、LLMs.txt / LLM-Policy、Content-Signal
+        · 记录状态码与字节数；标注稿必须保留真实换行，每条指令独立成行
 
 Step 2  轻量核验（数字写进问题，不要单独成表）
         · Allow / Sitemap 声明条数（来自解析，不是猜）
         · HEAD/GET /llms.txt（若相关）
-        · GET 候选 Sitemap 路径仅用于「能否作为声明候选」（200/非 200），不评价清单质量
-        · 对疑似知识向 Disallow 路径抽 1～2 条，供待确认
+        · GET 候选 Sitemap 仅确认「能否作为声明候选」（200/非 200）。200 才写入建议稿；非 200 用注释占位
+        · 对疑似知识向 Disallow 抽 1～2 条，供业务确认
 
-Step 3  对照原则出问题判定
-        · 读下方「问题判定」；标题一行 + 证据一行（含状态码/条数）
-        · 严重度：P0 发现入口缺失 → P1 放行/屏蔽/索引声明 → P2 写法/可维护性
+Step 3  对照五项写问题说明
+        · 读下方口径；核验结果必须含状态码/条数
+        · P0 仅核心入口失效；本轮没有 P0 必须写「本轮未发现 P0 级问题」
+        · 冒号后空格、未显式 Allow 都不是 P0/P1
         · **不要**单独写「当日拉取结果 / 关联探测」表
 
-Step 4  生成建议稿 robots.txt
+Step 4  生成建议稿
         · 保留明确噪声 Disallow（.keep）
         · 知识向路径改为注释 + .ask，并进待确认
-        · 补 Allow、Sitemap；LLMs.txt 仅在可访问或业务确认后取消注释
-        · Content-Signal 可选；ai-train 取值进待确认，不当作已裁决
+        · 顺序：User-agent 组（Content-Signal / Allow / Disallow）在前，Sitemap / LLMs.txt 在后
+        · Sitemap 仅已核验 URL；Allow 为可读性可选；LLMs.txt 仅可访问或业务确认后取消注释
+        · Content-Signal 可选；取值进待确认
 
-Step 5  输出 HTML 报告
-        · 复制 [report-template.html](report-template.html)，填占位符
-        · 若在 GEO 仓库：写入 docs/ 与 report-serve/ 双份
-        · 必须遵守下方「壳层与布局」和「报告结构」
-        · 参考成品：docs/robots-audit-openeuler.html、docs/robots-audit-huaweicloud.html、docs/robots-audit-developer-huawei.html
+Step 5  输出 HTML
+        · 复制 report-template.html，填占位符
+        · GEO 仓库：docs/ 与 report-serve/ 双写
+        · 遵守「壳层与布局」「报告结构」「字号」；对照表无改动行不呈现；P 徽章与核验结果 dt 居中
 
 Step 6  导出 PDF（可选）
-        · 顶栏右侧「导出 PDF」→ 浏览器打印 →「存储为 PDF」
-        · 模板已含 @media print（隐藏顶栏/按钮；A4；保留代码块底色）
+        · 顶栏「导出 PDF」→ 浏览器打印 →「存储为 PDF」
         · 勿删 #btn-export-pdf 与 print 样式
 ```
 
@@ -81,12 +110,14 @@ Step 6  导出 PDF（可选）
 | 规则 | 要求 |
 |------|------|
 | 侧栏 | **不要** `#module-sidebar` |
-| 顶栏 | 仅品牌 + 导出按钮；**不要**站点导航（首页 / 友商对照 / 社区诊断等） |
-| 品牌 | 文案「AI 亲和原则」；链接 `https://liminshuo.github.io/ascend-ai/principles-overview.html`（`target="_blank"`） |
-| 导出按钮 | `#btn-export-pdf` 放在 `.topbar-inner` **右侧**（`justify-content: space-between`） |
-| 顶栏对齐 | `.topbar-inner` 与正文同宽：`min(1000px, 100% - 2*gutter)` + `margin: 0 auto`；品牌左对齐标题，按钮右对齐内容栏 |
-| 正文间距 | `.page-wrapper` `padding-top: var(--header-height, 56px)`；`.main-content` `padding-top: 16px`；主区白底 |
+| 顶栏 | 仅品牌 + 导出按钮；**不要**站点导航 |
+| 品牌 | 「AI 亲和原则」→ `https://liminshuo.github.io/ascend-ai/principles-overview.html` |
+| 导出 | `#btn-export-pdf` 在 `.topbar-inner` 右侧 |
+| 顶栏对齐 | `.topbar-inner` 与正文同宽：`min(1000px, 100% - 2*gutter)` |
+| 正文 | `.page-wrapper` `padding-top: 56px`；`.main-content` `padding-top: 16px`；主区白底 |
 | 内容宽度 | `.page-header` / `.page-meta` / `.section` 最大 1000px 居中 |
+| 依据链接 | 只用公开原则页 `https://liminshuo.github.io/ascend-ai/principles-robots.html`。**禁止** `127.0.0.1` / localhost |
+| 实测日期 | `{YYYY-MM-DD}（本轮基线核验；整改后需复测并更新日期）` |
 
 顶栏 HTML 固定形态：
 
@@ -99,35 +130,175 @@ Step 6  导出 PDF（可选）
 </div>
 ```
 
+### 字号（模板已写死，不要改回）
+
+| 位置 | 字号 |
+|------|------|
+| 正文、卡片 `dd`、行内 `code`（问题说明）、「可以直接修改」`.draft-legend` | **14px** / 22px |
+| 优先级图例 `.prio-legend`、卡片 `dt`（核验结果等）、标注稿 `<pre>`、右侧 `anno-name`、P 徽章 `.sev` | **12px** |
+| 右侧标注主标题 `.anno-cap`、H3 `.aj-caption` | **14px** |
+| 诊断表表头 | **12px**；表体 **14px** |
+
+徽章「满足（可优化）」「未按约定配置」用 `width: auto; min-width: 64px`，不要死锁 64px。
+
+卡片内 **P 徽章与「核验结果」`dt` 垂直居中**：`ol.bg-list li` 用 `align-items: start`；`.prob-hd .sev` 固定 `height: 22px` 且 `inline-flex` + `align-items: center`（与 `dt` 行高一致，不要相对整张卡或折行后的整段 `dd` 居中）。`.prob-facts` 用 `display: contents`。`dt` 与 `dd` 按**第一行**对齐：`.prob-facts > div` 用 `align-items: start`。不要给 `.prob-facts` 加 `margin-top`。`dt` / `dd` 行高同为 22px。
+
 ## 问题判定（速查）
 
-| 严重度 | 何时记入问题列表 |
-|--------|------------------|
-| **P0** | 无任何 `Sitemap:` / `sitemap:` 绝对 URL |
-| **P1** | 无任何 `Allow:`；或无约定名 `LLMs.txt:`（含写成 `LLM-Policy:` 等）；或 Disallow 含疑似公开知识路径 |
-| **P2** | `Disallow:/path` / `User-agent:*` 冒号后无空格；或 `sitemap:` 小写等写法不统一（多数解析器仍可用） |
+### 四档整体结论
 
-问题必须**上下排**：徽章+标题一行，证据另起一行，左对齐 `#problems`。坏写法用 `tag-bad`，建议写法用 `tag-ok`。
+以标准配置和重要发现入口为主。**GEO 扩展项未配置或不可访问，不得单独将整体档位判定为不完整。** 缺少 `Allow: /` 同理。禁止范围仅待确认、未证实误屏蔽 → 通常「基本完整」。
 
-`prob-bd` 用**书面技术表述**（不要口语，如「要靠猜」「进不了发现流程」），固定两层：
+| 档位 | class | 判定条件 |
+|------|--------|----------|
+| **完整** | `sev-ok` | 核心配置齐全，未发现重要风险或必须处理的事项。以标准配置和重要发现入口为主 |
+| **基本完整** | `sev-fair` | 核心配置基本正常，存在少量优化项、GEO 扩展待完善，或禁止范围待业务确认 |
+| **不完整** | `sev-p1` | 重要声明缺失（如未声明 Sitemap）或存在已证实的规则风险 |
+| **不可用** | `sev-p0` | robots.txt 无法获取或无法解析，且问题可复现。单次失败、工具异常、安全验证拦截先复测，记待确认 |
 
-1. **现状**：现网指令/可达性，可含 HTTP 状态，但须说明含义（例如「301 重定向至…，目标可访问」），禁止只写「301 后 200」。
-2. **影响**：不修正时对 Agent / 抓取覆盖 / 索引发现的后果。
+### 五项核验状态
+
+| 状态 | 使用条件 | 典型映射 |
+|------|----------|----------|
+| **满足** | 已核验，符合该项要求 | 文件 200；已声明可访问 Sitemap；约定路径 llms 可读 |
+| **满足（可优化）** | 已符合要求，仅有非必要优化空间。**不显示 P 徽章** | 缺 `Allow: /` |
+| **不满足** | 有明确证据证明该项未达到要求 | 未声明 Sitemap；约定路径返回 403（无法读取正文，**不推断文件存在**） |
+| **待确认** | 业务策略、证据不足，或超时 / 5xx / 工具失败 | 知识目录是否应 Disallow；网络异常 |
+| **未配置** | 已核验约定路径返回 404，确认该路径未配置。403、超时、5xx、工具失败都**不得**记未配置 | `/llms.txt` HTTP 404 |
+
+### 优先级（与状态分开）
+
+| 优先级 | 适用情形 | 示例 | 不要用于 |
+|--------|----------|------|----------|
+| **P0** | 核心功能失效，且可复现为**站点本身**问题 | robots 持续无法获取、空文件、整站 `Disallow: /` | 单次失败、工具故障、特定 UA 被拦、安全验证页 |
+| **P1** | 重要配置缺失，存在明确发现或访问风险 | Sitemap 未声明 | GEO 未配置；满足（可优化） |
+| **P2** | 需要业务确认的规则风险，以及 GEO 扩展项未配置或请求被拒绝等非核心问题 | 知识目录是否开放；GEO 404（未配置）或 403（不满足，不证明文件存在） | 满足项；超时 / 5xx / 工具失败（待确认，**不自动赋 P**）；法务/运营等非本 Skill 问题 |
+
+无 P0 必须写「本轮未发现 P0 级问题」。满足、满足（可优化）**不要** P 标签。GEO 404 / 403 **默认 P2**。超时、5xx、工具失败不自动赋予优先级。P0 必须有可复现实测。
+
+五项依次、各一张 `article.dim-card`（颜色跟诊断表：`dim-ok` 绿 / `dim-fail` 暖 / `dim-ask` 紫）：
+
+1. 文件可达  
+2. 放行规则（可优化时标题写成 **放行规则｜可读性优化**）  
+3. 禁止规则（只谈开放策略）  
+4. Sitemap 声明  
+5. 机器索引入口（GEO 扩展项）
+
+核验状态只用上表五种。不要把档位「不完整」写进表格。不要自造「未按约定配置」。
+
+H2「问题说明」：先标注稿，再 `p.prio-legend`（P0/P1/P2 释义 + 无 P0 时「本轮未发现 P0 级问题」），再五张卡。第一张卡 `id="problems"`。
+
+| 核验状态 | 卡片固定字段（不要增减、不要改名） |
+|----------|--------------------------------------|
+| **满足** | 核验结果 |
+| **满足（可优化）** | 核验结果、判断依据、优化建议（无 P 徽章） |
+| **不满足** | 核验结果、发现问题、影响判断 |
+| **待确认** | 核验结果、发现问题、影响判断、处理建议 |
+| **未配置** | 核验结果、影响判断 |
+
+卡片里的「处理建议」解释为何要确认；底部「待确认事项」**只留决策问句**，不重复卡片里的技术分析。
+
+坏写法 `tag-bad`，建议写法 `tag-ok`。书面技术表述，禁止口语。满足卡不要多写「影响判断」。格式问题不要塞进满足卡，只进「可以直接修改」。
+
+满足（1 条）：
+
+```html
+<dl class="prob-facts">
+  <div><dt>核验结果</dt><dd>{现状，如 HTTP 200 / 已声明 Sitemap}</dd></div>
+</dl>
+```
+
+满足（可优化）（无 P 徽章）：
+
+```html
+<dl class="prob-facts">
+  <div><dt>核验结果</dt><dd>{N 条 Disallow，未显式 Allow: /}</dd></div>
+  <div><dt>判断依据</dt><dd>RFC 9309 默认允许未匹配 Disallow 的 URL。</dd></div>
+  <div><dt>优化建议</dt><dd>可读性可选 Allow: /，不是默认允许的必要条件。</dd></div>
+</dl>
+```
+
+不满足（3 条，挂 P）：
 
 ```html
 <li>
-  <span class="prob-hd"><span class="sev sev-p1">P1</span><strong>{一句话问题}。</strong></span>
-  <span class="prob-bd">{现状}。<code class="tag-bad">{现网写法}</code>。{若不修正的影响}。规范写法为 <code class="tag-ok">{建议写法}</code>。</span>
+  <span class="prob-hd"><span class="sev sev-p1">P1</span></span>
+  <dl class="prob-facts">
+    <div><dt>核验结果</dt><dd>{现网指令/可达性}</dd></div>
+    <div><dt>发现问题</dt><dd>{为何算问题}</dd></div>
+    <div><dt>影响判断</dt><dd>{对发现入口的后果}。声明 Sitemap / llms.txt 不等于其中链接一定可被读取。</dd></div>
+  </dl>
 </li>
 ```
 
-口径示例（Allow / LLMs）：
+未配置（2 条，GEO 默认 P2）：
 
-- 未声明 `Allow:`：未禁止路径仍可按默认策略抓取；若不补充 `Allow: /`，许可边界未显式给出，部分 Agent 可能将站点视为未开放，从而降低抓取覆盖。
-- 无 `LLMs.txt:` 但入口可重定向访问：若不在 robots 中声明，仅按约定字段发现索引的 Agent 将无法定位该目录。
-- `sitemap:` 小写：多数解析器可兼容；少数实现仅识别 `Sitemap:`，可能导致清单未被读取。
+```html
+<li>
+  <span class="prob-hd"><span class="sev sev-p2">P2</span></span>
+  <dl class="prob-facts">
+    <div><dt>核验结果</dt><dd>约定路径 /llms.txt 确认 HTTP 404。</dd></div>
+    <div><dt>影响判断</dt><dd>按约定路径发现索引的 Agent 当前拿不到文件。缺少它不违反 RFC 9309。</dd></div>
+  </dl>
+</li>
+```
 
-禁止把标题和证据挤在同一行，禁止用编号列表的默认缩进（模板已 `padding: 0`）。
+待确认（业务规则风险挂 P2；超时 / 5xx 不挂 P）：
+
+```html
+<li>
+  <span class="prob-hd"><span class="sev sev-p2">P2</span></span>
+  <dl class="prob-facts">
+    <div><dt>核验结果</dt><dd>{被 Disallow 的路径}</dd></div>
+    <div><dt>发现问题</dt><dd>{疑似公开知识目录被禁止}</dd></div>
+    <div><dt>影响判断</dt><dd>{若希望被发现，当前规则可能限制抓取}</dd></div>
+    <div><dt>处理建议</dt><dd>{由您确认开放策略后再决定是否取消 Disallow}</dd></div>
+  </dl>
+</li>
+```
+
+### 口径（必须按此写）
+
+**放行规则｜满足（可优化）**（无 P 徽章）
+
+- 核验结果：当前配置包含 N 条 Disallow，未显式声明 `Allow: /`。
+- 判断依据：根据 RFC 9309，未匹配任何 Disallow 的 URL 默认允许访问，缺少 `Allow: /` 不代表默认禁止。
+- 优化建议：如需增强可读性，可考虑显式声明 `Allow: /`，但不是实现全站默认允许的必要条件。
+
+**禁止规则｜待确认**（有疑似公开知识目录时）
+
+- 核验结果：列出被 Disallow 的路径。
+- 发现问题：疑似公开知识内容目录被禁止。
+- 影响判断：若上述目录包含希望被搜索引擎及 AI Agent 发现的公开内容，当前规则可能限制其抓取。
+- 处理建议：由业务方确认目录开放策略，再决定是否取消对应 Disallow。
+- **不要**把冒号后无空格写进这一项。
+
+**Sitemap 声明**
+
+- 无行：P1 不满足。声明缺失 ≠ 站点无法被发现。
+- 建议稿：已 GET 200 的绝对 URL 才写成 `.add` 行；否则：
+
+```
+# 待确认实际 Sitemap 地址后添加
+# Sitemap: https://{域名}/实际站点地图地址.xml
+```
+
+**机器索引入口（GEO 扩展项）**（不要求 robots 声明 `LLMs.txt:`）
+
+- 200 且正文有效 → 「满足」，只写核验结果。若 robots 未声明 `LLMs.txt:`，标注稿仍须呈现 `# （无 LLMs.txt: 行）`；可把该项写成「满足（可优化）」并给判断依据 / 优化建议。
+- 确认 404 → 「未配置」P2：核验结果 + 影响判断。
+- 403 → 「不满足」P2。核验结果写「请求路径返回 HTTP 403，当前无法读取有效正文，文件实际状态待进一步确认」。不要写「入口存在但不可访问」。
+- 超时 / 5xx / 工具失败 → 「待确认」，不得写成站点配置错误。
+- robots 里的 `LLM-Policy:` 等字段名不改变上述状态。
+- Content-Signal：扩展策略，待确认，不要与 Allow / Disallow 混判。
+
+**格式规范（只进「可以直接修改」）**
+
+> 为保持配置格式统一、提高人工阅读与维护效率，建议统一采用 `Disallow: /path/`（或 `User-agent: *`）。RFC 9309 允许冒号后零个或多个空格，无空格不是规则风险。
+
+`sitemap:` 小写：多数解析器可兼容；少数仅识别 `Sitemap:`。可作格式规范，不要升级成 P0。
+
+禁止把标题和证据挤在同一行。
 
 ## 报告结构（必须同构）
 
@@ -135,98 +306,86 @@ Step 6  导出 PDF（可选）
 顶栏  品牌（左） · 导出 PDF（右）
 
 H1  robots.txt 配置诊断 · {站点简称}
-page-meta  示例站点 · 实测日期 · 依据（原则页链接，若有）
+page-meta  示例站点 · 实测日期（基线核验） · 依据（公开原则页）
 
-Part1. 当前配置分析                    ← H2
-  当前 robots.txt（带标注）            ← H3.aj-caption
-    figure.file-sample--robots-full
-    标注块为兄弟 llms-sec，勿嵌套：
-      文件头 | Sitemap | LLMs.txt | 放行规则 | 禁止规则
-  问题判定                             ← H3#problems
-    ol.bg-list：每条 prob-hd + prob-bd；证据写进每条，不要另做拉取结果表
+诊断结论                               ← H2#verdict
+  档位句 + p.verdict-lead
+  灰色卡片表：诊断要素 / 核验状态
+    文件可达 | 放行规则 | 禁止规则 | Sitemap 声明 | 机器索引入口（GEO 扩展项）
 
-Part2. robots.txt 的优化建议           ← H2
-  （不要 page-lead）
-  建议模板                             ← H3.aj-caption
-    浅色 file-sample；行内 .add / .keep / .ask
-  ul.draft-legend                      ← figure **外面**，不要放进 figure
-    绿点补齐/修改 · 紫点保留 · 黄点待确认
-    每条写全「动作 + 说明」，不要收成短标签；不要再写 h3#changelog「修改说明」
-  待确认事项                           ← H3#tbd
-    徽章「待确认」+ span 问句；与 h3 左对齐
+问题说明                               ← H2#current-config
+  当前 robots.txt（带标注）            ← 先于图例
+  p.prio-legend
+  五项 article.dim-card
+    满足＝核验结果；满足（可优化）＝核验结果/判断依据/优化建议；不满足＝核验结果/发现问题/影响判断；待确认＝四字段；未配置＝核验结果/影响判断
+
+修改建议                               ← H2#optimized
+  建议稿 + p.draft-caveat
+  可以直接修改                         ← ul.draft-legend（add/keep；含格式规范与原样保留）
+  修改前后对照（三列；只列有改动或待确认，不要「建议保留」行）
+  待确认事项                           ← H3#tbd（与「可以直接修改」平级）
+    p.tbd-note 固定面向读者：
+    「以下事项需要您确认内容开放范围或实际资源地址后，再更新到正式配置。」
+    禁止「不能写成已确定的技术整改要求」等对内写作提醒
 ```
+
+### 诊断结论文案
+
+档位句：`当前 robots.txt 作为发现入口{完整/基本完整/不完整/不可用}。`
+
+`p.verdict-lead` 必须区分标准 / 优化 / 策略 / GEO。无 P0 时点明。示例（华为云类：文件可达、缺 Sitemap、知识目录待确认）：
+
+> 当前 robots.txt 文件可正常访问，基础爬取规则符合默认允许逻辑，但仍存在知识类目录开放策略待确认、Sitemap 声明缺失及机器索引入口不可用等问题。本轮未发现 P0 级问题，主要整改事项集中在发现入口补齐与业务开放策略确认。
+
+四档判定见上方「问题判定」。GEO 扩展项未配置或不可访问，不得单独将整体档位判定为不完整。
+
+对照表三列：配置项 / 当前配置 / 建议配置。建议配置文首标明「建议增加：」或「待业务确认：」。**无改动的配置项不要占行**（不要写「建议保留」）。原样保留的内容只写在「可以直接修改」的 keep 项。
 
 ### 标注块规则
 
+- 每条 robots 指令**独立成行**。禁止把注释、`User-agent`、`Disallow` 拼在一行。缺失字段用 `# （无 Sitemap: 行）` 这类注释行展示。
 - Sitemap、LLMs.txt、Allow、Disallow **各自一个** `span.llms-sec`，互为兄弟，禁止嵌套
-- pin 主标题：Allow 写 **放行规则**，Disallow 写 **禁止规则**（不要只写英文字段名当标题）
-- `anno-name` 是**辅助说明**（条数、有无、现状），不是问题判定；每条 pin 都要有辅助文字
-- 不要把右侧标注写成 P0/P1 结论；结论只出现在「问题判定」列表
-- 缺失字段用注释行展示，例如 `# （无 Sitemap: 行）`，右侧 pin 写清状态
-- 与原则页 NVIDIA 示例同构的是**分块结构**，不是「发现入口黄、规则紫」那套上色
+- pin：Allow → **放行规则**，Disallow → **禁止规则**
+- `anno-name` 只说明现状（条数、有无），不是问题判定
+- 不要把右侧标注写成 P0/P1；总判断只在「诊断结论」
 
-**Part1 有问题才着色（整块，不逐行）：**
+**现网稿着色（不要为了好看给所有块上色）：**
 
-| 对象 | 做法 |
+| 样式 | 用途 |
 |------|------|
-| 整块有问题 | 该 `span.llms-sec` 加 `hl-1`（淡黄色块底 `rgba(250, 204, 21, 0.12)`） |
-| 块内只有部分行有问题 | 无问题的行裸放；有问题的一组包在 `span.llms-issue` 里（同样淡黄底） |
-| 右侧标注 | 模板已把 `.llms-sec.hl-1 .anno-cap` / `.anno-name` 做成橙色字；`.anno-name` 另有浅橙底 `#ffedd5`、字色 `#9a3412`（与 `tag-bad` 同色） |
-| 无问题的块 | **不要**加 `hl-1`，不要 `<mark>` |
-| 禁止 | 不要逐行 `<mark class="hl-1">`；不要用 `hl-2` / `hl-3` 区分 Sitemap vs Disallow |
+| `hl-1` | 整块存在配置风险或重要缺失（如无 Sitemap 行） |
+| `llms-issue` | **仅**标注 GEO 扩展项相关问题（现网已有的 `LLMs.txt:` 等行）。不用于普通格式优化。若 robots **未声明** `LLMs.txt:`，标注稿仍须在「当前 robots.txt」中用注释行呈现：`# （无 LLMs.txt: 行）`，可用 `hl-1`；**不得省略该块**，也**不得虚构**一条原始 `LLMs.txt:` 指令。约定路径可读时本项仍为满足，缺少声明可作满足（可优化） |
+| 无高亮 | 正常配置、格式优化、纯说明性注释 |
 
-有问题的整块示例：
+禁止逐行 `<mark>`；禁止用 `hl-2` / `hl-3`。冒号后无空格**不要**着色。
 
-```html
-<span class="llms-sec hl-1">
-  <span class="llms-mod">索引目录</span>
-  <span class="llms-row">
-    <span class="llms-pin llms-pin--right" aria-hidden="true">
-      <span class="anno-cap">LLMs.txt<span class="anno-name">未声明；/llms.txt 301 后可达</span></span>
-      <span class="anno-leader"></span><span class="anno-tip"></span>
-    </span>
-    <span class="cmt"># （无 LLMs.txt: 行）</span>
-  </span>
-</span>
-```
+现网淡黄块 ≠ 建议稿绿 / 紫 / 黄。两套不要混用。
 
-同一禁止块里只标疑似误屏蔽：
+### 建议稿
 
-```html
-<span class="llms-sec">
-  …噪声 Disallow 行，不加色…
-  <span class="llms-issue">
-    <span class="llms-row">Disallow:/zhishi/</span>
-  </span>
-</span>
-```
+`p.draft-caveat` 固定说明：建议配置需业务确认后再上生产；Content-Signal 不是 RFC 9309 的 Allow / Disallow。
 
-Part1 的淡黄块 ≠ Part2 建议稿里的绿 / 紫 / 黄行色。两套不要混用。
-
-### 建议稿着色
-
-按**行**着色，并与图例颜色对应：
+按**行**着色：
 
 | class | 图例圆点 | 含义 |
 |-------|----------|------|
-| `.add` | 绿 `.dot.add` | 建议新增或规范化的行 |
-| `.keep` | 紫 `.dot.keep` | 建议原样保留的行（含噪声 Disallow、已正确的 Sitemap / Allow） |
-| `.ask` | 黄 `.dot.ask` | 待确认（可先注释） |
+| `.add` | 绿 | 建议新增或规范化（含已核验 Sitemap、可选 `Allow: /`） |
+| `.keep` | 紫 | 建议原样保留 |
+| `.ask` | 黄 | 待确认（可先注释） |
 
-不要给整份文件套一层 `.add` / `.keep`。长文类建议稿（Markdown）只标改过的字，不在本 Skill 使用。
+「可以直接修改」用 `ul.draft-legend`（只含 add/keep，**不要** ask）。格式规范、可选 Allow、已核验 Sitemap、保留噪声路径写在这里。知识目录、Content-Signal、llms 是否上线写在待确认。
 
-### 图例（取代「修改说明」）
-
-- 放在建议稿 `figure` **下面、外面**，class `draft-legend`
-- **禁止**再输出 `h3#changelog` / 「修改说明」列表（与图例重复）
-- **禁止**把多条改动收成两三条短标签。原先「修改说明」有几条实质改动，图例就写几条，每条保留原因
-- 句式：`补齐 …：…` / `修改 …：…` / `保留 …：…` / `待确认 …`
-
-```html
-<li><span class="dot add" aria-hidden="true"></span><span>补齐 <code>Allow: /</code>：显式声明放行范围，再与 Disallow 对照。</span></li>
-```
+不要再输出 `h3#changelog` / 「修改说明」。
 
 ### 待确认文案
+
+引导句面向报告读者（站点负责人），不要写成给撰写者的内部提醒。固定用：
+
+```html
+<p class="tbd-note">以下事项需要您确认内容开放范围或实际资源地址后，再更新到正式配置。</p>
+```
+
+条目：
 
 ```html
 <li>
@@ -235,9 +394,7 @@ Part1 的淡黄块 ≠ Part2 建议稿里的绿 / 紫 / 黄行色。两套不要
 </li>
 ```
 
-- 徽章固定为「待确认」
-- 正文必须包在 `<span>` 里（模板用两列 grid，左对齐 `#tbd`）
-- 只写决策问句，不复述长篇诊断过程
+只写问句，不要在此重复技术原因。例如：`/zhishi/`、`/guide/` 等目录是否需要对搜索引擎及 AI Agent 开放？是否计划提供可公开访问的 llms.txt？是否采用 Content-Signal，取值是什么？已核验的 Sitemap URL 不要再放进待确认。
 
 ## 建议稿骨架
 
@@ -248,16 +405,17 @@ Part1 的淡黄块 ≠ Part2 建议稿里的绿 / 紫 / 黄行色。两套不要
 User-agent: *
 # Content-Signal: search=yes, ai-input=yes, ai-train=no   ← 可选；取值进待确认
 
-Allow: /
+Allow: /          ← 可读性可选，不是默认允许的必要条件
 
-Disallow: {噪声路径…}
+Disallow: {噪声路径…}     ← 统一 Disallow: /path/（冒号后空格仅为格式）
 
 # 待确认公开内容路径（确认前保持注释）
 # Disallow: {疑似知识路径…}
 
-Sitemap: https://{域名}/sitemap.xml
+# 仅写入已核验可访问的绝对 URL；未核验则保持注释
+# Sitemap: https://{域名}/实际站点地图地址.xml
 
-# LLMs.txt: https://{域名}/llms.txt   ← 可访问后再启用
+# LLMs.txt: https://{域名}/llms.txt   ← GEO 扩展；可访问后再启用
 ```
 
 ## 输出落盘（GEO）
@@ -266,21 +424,22 @@ Sitemap: https://{域名}/sitemap.xml
 |------|------|
 | `docs/robots-audit-{slug}.html` | 主报告 |
 | `report-serve/robots-audit-{slug}.html` | 同步副本 |
-| 原则页入口（可选） | `principles-robots.html` `#references` 下加链接 |
 
-复用站点 `assets/css/style.css` + 模板内联样式（见 [report-template.html](report-template.html)）。
+复用 `assets/css/style.css` + 模板内联样式。不要改字号表。
 
 ## 可调整说明
 
-本 Skill 可随时改：编辑仓库 `.cursor/skills/robots-txt-audit/` 里的 `SKILL.md` / `report-template.html`，并同步目录页与 zip。
+编辑仓库 `.cursor/skills/robots-txt-audit/` 的 `SKILL.md` / `report-template.html` / `validation-checklist.md`，并同步目录页与 zip。
 
-**不要**再复制一份到 `~/.cursor/skills/robots-txt-audit/`。个人目录和仓库目录同时存在时，斜杠菜单会列出两条同名 Skill。本仓库以项目内这一份为准。
+**不要**再复制到 `~/.cursor/skills/robots-txt-audit/`。
 
 - 目录页：`docs/skill-robots-txt-audit.html` 与 `report-serve/` 副本
 - 下载包：`docs/exports/robots-txt-audit.zip`（及 report-serve 同名 zip）
 
 ## 附加资源
 
-- 可填壳模板：[report-template.html](report-template.html)
-- 原则依据：GEO `docs/principles-robots.html`
-- 示例报告：`docs/robots-audit-openeuler.html`、`docs/robots-audit-huaweicloud.html`、`docs/robots-audit-developer-huawei.html`
+- 出稿自检：[validation-checklist.md](validation-checklist.md)
+- 模板：[report-template.html](report-template.html)
+- 原则：`https://liminshuo.github.io/ascend-ai/principles-robots.html`
+- 示例报告（Skill 目录页表格）：华为云（不完整，2026-10-13）、华为开发者（基本完整，2026-11-26）、openEuler（完整，2026-11-24）、MindSpore（完整，2026-11-25）
+- 示例 HTML：`docs/robots-audit-huaweicloud.html`、`docs/robots-audit-developer-huawei.html`、`docs/robots-audit-openeuler.html`、`docs/robots-audit-mindspore.html`

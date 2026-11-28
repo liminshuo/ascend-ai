@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>全站亲和 Checklist · 华为开发者联盟 · AI 亲和原则</title>
   <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/skill-entry-type.css">
 <style>
   .topbar {
     position: fixed; top: 0; left: 0; right: 0; z-index: 200;
@@ -147,17 +148,8 @@
   .notdone { background: #eef2f6; color: #475467; }
   .result-block { margin: 0; }
   .result-block + .result-block { margin-top: 6px; }
-  .result-label { font-weight: 700; border-radius: 4px; padding: 1px 6px; }
-  .result-label.ok { background: var(--green-bg); color: var(--green); }
-  .result-label.risk { background: var(--red-bg); color: var(--red); }
-  .result-label.skip { background: #eef2f6; color: #475467; }
-  tr.row-ok td { background: #f7fbf8; }
-  tr.row-risk td { background: #fff7f5; }
-  tr.row-skip td { background: #f6f7f9; }
-  .color-legend {
-    display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center;
-    margin: 0 0 16px; font-size: 13px; color: var(--muted);
-  }
+  .result-label { font-weight: 700; }
+  .result-label.risk { background: var(--red-bg); border-radius: 4px; padding: 1px 6px; color: var(--red); }
   .baseline-alert {
     margin: 0 0 12px; padding: 12px 14px; border-left: 4px solid var(--red);
     background: var(--red-bg); border-radius: 0 8px 8px 0; font-size: 13px; line-height: 1.55; color: #7a271a;
@@ -202,8 +194,6 @@
     <a class="brand" href="index.html"><span>AI 亲和原则</span></a>
     <div class="topbar-actions">
       <a class="btn-export-pdf" href="robots-audit-developer-huawei.html">robots 建议稿</a>
-      <a class="btn-export-pdf" href="sitemap-audit-developer-huawei.html">sitemap 建议稿</a>
-      <a class="btn-export-pdf" href="llms-audit-developer-huawei.html">llms 建议稿</a>
       <button type="button" class="btn-export-pdf" id="btn-export-pdf">导出 PDF</button>
     </div>
   </div>
@@ -218,13 +208,7 @@
       示例站点：<a href="https://developer.huawei.com/consumer/cn/" target="_blank" rel="noopener">https://developer.huawei.com/consumer/cn/</a>
       · 实测日期：2026-11-20
       · 测了 A + B（B 为当前模型单版 10 题）
-      · 配置稿：<a href="robots-audit-developer-huawei.html">robots</a> · <a href="sitemap-audit-developer-huawei.html">sitemap</a> · <a href="llms-audit-developer-huawei.html">llms</a>
-    </p>
-    <p class="color-legend">
-      颜色：
-      <span class="status done">核验通过</span>
-      <span class="status risk">发现风险</span>
-      <span class="status notdone">未测</span>
+      · 配置稿：<a href="robots-audit-developer-huawei.html">robots</a>
     </p>
     <section class="section" id="checklist">
 <h2 class="block-title">AI 亲和基础建设完善度</h2>
@@ -239,43 +223,43 @@
   <table class="v-mid">
     <thead><tr><th style="width:4%">#</th><th style="width:14%">检查维度</th><th style="width:24%">核验内容</th><th style="width:12%">核验结果</th><th>测评结果</th><th style="width:8%">优先级</th></tr></thead>
     <tbody>
-      <tr class="row-ok">
+      <tr>
         <td>1</td>
         <td><strong>文件可访问性</strong></td>
         <td>检查 <code>/robots.txt</code> 是否能正常访问，内容是否可读取。</td>
         <td><span class="status done">核验通过</span></td>
-        <td><div class="result-block"><span class="result-label ok">访问正常：</span>GET <code>https://developer.huawei.com/robots.txt</code> → 200，<code>text/plain</code>，1070 字节，规则可解析。</div></td>
+        <td><div class="result-block"><span class="result-label">访问正常：</span>GET <code>https://developer.huawei.com/robots.txt</code> → 200，<code>text/plain</code>，1070 字节，规则可解析。</div></td>
         <td>P0</td>
       </tr>
-      <tr class="row-ok">
+      <tr>
         <td>2</td>
         <td><strong>Sitemap 声明</strong></td>
         <td>检查是否列出站点地图绝对地址。</td>
         <td><span class="status done">核验通过</span></td>
         <td>
-          <div class="result-block"><span class="result-label ok">已声明 13 条绝对 URL：</span>培训、市场、伙伴、首页、论坛 4 册、文档、Codelabs、资讯等。</div>
+          <div class="result-block"><span class="result-label">已声明 13 条绝对 URL：</span>培训、市场、伙伴、首页、论坛 4 册、文档、Codelabs、资讯等。</div>
           <div class="result-block"><span class="result-label risk">字段名小写：</span>写成 <code>sitemap:</code>，多数解析器仍可用，记 P2。</div>
         </td>
         <td>P0</td>
       </tr>
-      <tr class="row-risk">
+      <tr>
         <td>3</td>
         <td><strong>放行与禁止</strong></td>
         <td>检查 Allow / Disallow 是否写清。</td>
         <td><span class="status risk">发现风险</span></td>
         <td>
-          <div class="result-block"><span class="result-label ok">禁止范围很窄：</span>仅 <code>Disallow: /consumer/cn/doc/search?*</code>，适合挡住搜索结果页噪声。</div>
+          <div class="result-block"><span class="result-label">禁止范围很窄：</span>仅 <code>Disallow: /consumer/cn/doc/search?*</code>，适合挡住搜索结果页噪声。</div>
           <div class="result-block"><span class="result-label risk">没有 Allow：</span>0 条 <code>Allow:</code>，只靠默认放行。有 <code>Content-Signal: ai-train=yes, search=yes, ai-input=yes</code>。</div>
         </td>
         <td>P1</td>
       </tr>
-      <tr class="row-risk">
+      <tr>
         <td>4</td>
         <td><strong>llms 入口声明</strong></td>
         <td>检查 robots 是否声明 AI 可读索引。</td>
         <td><span class="status risk">发现风险</span></td>
         <td>
-          <div class="result-block"><span class="result-label ok">约定路径已有文件：</span><code>/llms.txt</code> → 200，6803 字节，HarmonyOS 文档分册索引。</div>
+          <div class="result-block"><span class="result-label">约定路径已有文件：</span><code>/llms.txt</code> → 200，6803 字节，HarmonyOS 文档分册索引。</div>
           <div class="result-block"><span class="result-label risk">robots 未声明：</span>没有 <code>LLMs.txt:</code> 行。<code>/llms-full.txt</code> 302 到首页 HTML，不是索引正文。<code>/consumer/cn/llms.txt</code> → 404。</div>
         </td>
         <td>P1</td>
@@ -291,26 +275,26 @@
   <table class="v-mid">
     <thead><tr><th style="width:4%">#</th><th style="width:14%">检查维度</th><th style="width:24%">核验内容</th><th style="width:12%">核验结果</th><th>测评结果</th><th style="width:8%">优先级</th></tr></thead>
     <tbody>
-      <tr class="row-ok">
+      <tr>
         <td>1</td>
         <td><strong>站点地图可访问性</strong></td>
         <td>已声明文件能否打开。</td>
         <td><span class="status done">核验通过</span></td>
-        <td><div class="result-block"><span class="result-label ok">抽查均为 200：</span>home、training、doc、codelabs、forum1、information、market、partners 均可下载 XML。根路径 <code>/sitemap.xml</code> → 404，入口只靠 robots 清单。</div></td>
+        <td><div class="result-block"><span class="result-label">抽查均为 200：</span>home、training、doc、codelabs、forum1、information、market、partners 均可下载 XML。根路径 <code>/sitemap.xml</code> → 404，入口只靠 robots 清单。</div></td>
         <td>P0</td>
       </tr>
-      <tr class="row-risk">
+      <tr>
         <td>2</td>
         <td><strong>规模与结构</strong></td>
         <td>urlset / 条数 / 路径簇（13 份已声明分册全量解析）。</td>
         <td><span class="status risk">发现风险</span></td>
         <td>
-          <div class="result-block"><span class="result-label ok">没有根索引：</span>13 份并列 urlset，不是 sitemapindex。合计 <strong>244103</strong> 条 loc，全部 https://developer.huawei.com。</div>
+          <div class="result-block"><span class="result-label">没有根索引：</span>13 份并列 urlset，不是 sitemapindex。合计 <strong>244103</strong> 条 loc，全部 https://developer.huawei.com。</div>
           <div class="result-block"><span class="result-label risk">论坛体量压过文档：</span>forum 四册 50000 + 50000 + 50000 + 47490 = 197490（约 81%）；doc/sitemap1 35832；培训 cn/en 各 4323；training 分册 651；market 1112；codelabs 189；information 165；partners 16；home 2。</div>
         </td>
         <td>P1</td>
       </tr>
-      <tr class="row-risk">
+      <tr>
         <td>3</td>
         <td><strong>lastmod</strong></td>
         <td>是否填写更新时间。</td>
@@ -318,12 +302,12 @@
         <td><div class="result-block"><span class="result-label risk">覆盖率低：</span>全量 244103 条里仅 8664 条有 lastmod（约 3.5%），区间 2021-07-30～2026-11-11。</div></td>
         <td>P1</td>
       </tr>
-      <tr class="row-skip">
+      <tr>
         <td>4</td>
         <td><strong>覆盖缺口</strong></td>
         <td>无抓取表，不做表对照。</td>
         <td><span class="status notdone">未测</span></td>
-        <td><div class="result-block"><span class="result-label skip">未提供全站抓取 CSV：</span>不写覆盖缺口数字。</div></td>
+        <td><div class="result-block"><span class="result-label">未提供全站抓取 CSV：</span>不写覆盖缺口数字。</div></td>
         <td>—</td>
       </tr>
     </tbody>
@@ -337,23 +321,23 @@
   <table class="v-mid">
     <thead><tr><th style="width:4%">#</th><th style="width:14%">检查维度</th><th style="width:24%">核验内容</th><th style="width:12%">核验结果</th><th>测评结果</th><th style="width:8%">优先级</th></tr></thead>
     <tbody>
-      <tr class="row-ok">
+      <tr>
         <td>1</td>
         <td><strong>入口可达</strong></td>
         <td>根 <code>/llms.txt</code> 能否打开。</td>
         <td><span class="status done">核验通过</span></td>
-        <td><div class="result-block"><span class="result-label ok">可打开：</span>200，<code>text/plain;charset=UTF-8</code>，6803 字节，标题「HarmonyOS Developer Documentation」，含 24 个分册链接。</div></td>
+        <td><div class="result-block"><span class="result-label">可打开：</span>200，<code>text/plain;charset=UTF-8</code>，6803 字节，标题「HarmonyOS Developer Documentation」，含 24 个分册链接。</div></td>
         <td>P0</td>
       </tr>
-      <tr class="row-ok">
+      <tr>
         <td>2</td>
         <td><strong>分册可达</strong></td>
         <td>抽查分册是否为纯文本索引。</td>
         <td><span class="status done">核验通过</span></td>
-        <td><div class="result-block"><span class="result-label ok">Getting Started 分册：</span><code>/consumer/cn/llms/docs-getting-started.txt</code> → 200，45187 字节，<code>text/plain</code>，条目链到 <code>.md</code>。</div></td>
+        <td><div class="result-block"><span class="result-label">Getting Started 分册：</span><code>/consumer/cn/llms/docs-getting-started.txt</code> → 200，45187 字节，<code>text/plain</code>，条目链到 <code>.md</code>。</div></td>
         <td>P0</td>
       </tr>
-      <tr class="row-risk">
+      <tr>
         <td>3</td>
         <td><strong>llms-full 与路径约定</strong></td>
         <td><code>/llms-full.txt</code> 与栏目路径。</td>
@@ -376,14 +360,14 @@
   <table class="v-mid">
     <thead><tr><th style="width:4%">#</th><th style="width:14%">检查维度</th><th style="width:24%">核验内容</th><th style="width:12%">核验结果</th><th>测评结果</th><th style="width:8%">优先级</th></tr></thead>
     <tbody>
-      <tr class="row-risk">
+      <tr>
         <td>1</td>
         <td><strong>重要入口可访问性</strong></td>
         <td>门户、文档中心、平行稿。</td>
         <td><span class="status risk">发现风险</span></td>
         <td>
-          <div class="result-block"><span class="result-label ok">门户 200：</span><code>/consumer/cn/</code> HTML 217794 字节，title「华为开发者联盟-HarmonyOS开发者官网」；可见 <code>h1</code> 为 <code>display:none</code>。</div>
-          <div class="result-block"><span class="result-label ok">文档中心可打开：</span><code>/consumer/cn/doc/</code> 302 到 <code>/consumer/cn/doc/doccenter</code>，终页 200，title「文档中心」。</div>
+          <div class="result-block"><span class="result-label">门户 200：</span><code>/consumer/cn/</code> HTML 217794 字节，title「华为开发者联盟-HarmonyOS开发者官网」；可见 <code>h1</code> 为 <code>display:none</code>。</div>
+          <div class="result-block"><span class="result-label">文档中心可打开：</span><code>/consumer/cn/doc/</code> 302 到 <code>/consumer/cn/doc/doccenter</code>，终页 200，title「文档中心」。</div>
           <div class="result-block"><span class="result-label risk">门户偏壳层：</span>首包大量空 CMS 容器，正文依赖前端渲染，无 JS 时可用文字少。</div>
         </td>
         <td>P1</td>
@@ -400,15 +384,15 @@
   <table class="v-mid">
     <thead><tr><th style="width:4%">#</th><th style="width:14%">检查维度</th><th style="width:24%">核验内容</th><th style="width:12%">核验结果</th><th>测评结果</th><th style="width:8%">优先级</th></tr></thead>
     <tbody>
-      <tr class="row-ok">
+      <tr>
         <td>1</td>
         <td><strong>Markdown 文件可访问性</strong></td>
         <td>分册指向的 <code>.md</code> 能否打开。</td>
         <td><span class="status done">核验通过</span></td>
-        <td><div class="result-block"><span class="result-label ok">抽查可打开：</span><code>.../agc-help-account-0000002270829385.md</code> → 200，<code>text/markdown; charset=utf-8</code>，251 字节，正文以 <code># 管理账户</code> 开头。</div></td>
+        <td><div class="result-block"><span class="result-label">抽查可打开：</span><code>.../agc-help-account-0000002270829385.md</code> → 200，<code>text/markdown; charset=utf-8</code>，251 字节，正文以 <code># 管理账户</code> 开头。</div></td>
         <td>P0</td>
       </tr>
-      <tr class="row-risk">
+      <tr>
         <td>2</td>
         <td><strong>人读页是否声明平行稿</strong></td>
         <td>HTML 是否有 alternate markdown。</td>
@@ -424,7 +408,7 @@
   <table class="v-mid">
     <thead><tr><th style="width:4%">#</th><th style="width:14%">检查维度</th><th style="width:24%">核验内容</th><th style="width:12%">核验结果</th><th>测评结果</th><th style="width:8%">优先级</th></tr></thead>
     <tbody>
-      <tr class="row-risk">
+      <tr>
         <td>1</td>
         <td><strong>正文可提取性</strong></td>
         <td>无 JS 时能否拿到正文。</td>
@@ -432,12 +416,12 @@
         <td><div class="result-block"><span class="result-label risk">门户依赖渲染：</span>consumer 首页大量空节点，meta 与隐藏 h1 可抓，栏目正文不足。文档中心同样偏 SPA。</div></td>
         <td>P0</td>
       </tr>
-      <tr class="row-skip">
+      <tr>
         <td>2</td>
         <td><strong>图片 / 表格 / 代码 / Tab 等组件</strong></td>
         <td>需文档页 DOM。</td>
         <td><span class="status notdone">未测</span></td>
-        <td><div class="result-block"><span class="result-label skip">未逐 DOM 打开技术文档页：</span>清单过大，组件项标未测。单页请用页级探针。</div></td>
+        <td><div class="result-block"><span class="result-label">未逐 DOM 打开技术文档页：</span>清单过大，组件项标未测。单页请用页级探针。</div></td>
         <td>—</td>
       </tr>
     </tbody>
@@ -452,7 +436,7 @@
   <table class="v-mid">
     <thead><tr><th style="width:4%">#</th><th style="width:14%">检查维度</th><th style="width:24%">核验内容</th><th style="width:12%">核验结果</th><th>测评结果</th><th style="width:8%">优先级</th></tr></thead>
     <tbody>
-      <tr class="row-risk">
+      <tr>
         <td>1</td>
         <td><strong>JSON-LD</strong></td>
         <td>首包是否含结构化数据。</td>
@@ -460,12 +444,12 @@
         <td><div class="result-block"><span class="result-label risk">门户未见 JSON-LD：</span><code>/consumer/cn/</code> 前 8KB 与整页检索无 <code>ld+json</code>。</div></td>
         <td>P2</td>
       </tr>
-      <tr class="row-skip">
+      <tr>
         <td>2</td>
         <td><strong>链接语义</strong></td>
         <td>入口链是否可读。</td>
         <td><span class="status notdone">未测</span></td>
-        <td><div class="result-block"><span class="result-label skip">未展开门户 JS 导航：</span>不把未渲染菜单写成通过。</div></td>
+        <td><div class="result-block"><span class="result-label">未展开门户 JS 导航：</span>不把未渲染菜单写成通过。</div></td>
         <td>—</td>
       </tr>
     </tbody>
@@ -482,28 +466,28 @@
   <table class="v-mid">
     <thead><tr><th style="width:4%">#</th><th style="width:16%">检查维度</th><th style="width:22%">核验内容</th><th style="width:12%">核验结果</th><th>测评结果</th><th style="width:8%">优先级</th></tr></thead>
     <tbody>
-      <tr class="row-skip">
+      <tr>
         <td>1</td>
         <td><strong>检索阶段 · 官方占比</strong></td>
         <td>联网检索 URL 池。</td>
         <td><span class="status notdone">未测</span></td>
-        <td><div class="result-block"><span class="result-label skip">本模型答卷无独立检索链接列表。</span></div></td>
+        <td><div class="result-block"><span class="result-label">本模型答卷无独立检索链接列表。</span></div></td>
         <td>—</td>
       </tr>
-      <tr class="row-ok">
+      <tr>
         <td>2</td>
         <td><strong>生成阶段 · 官网引用占比</strong></td>
         <td>回答是否给出 <code>developer.huawei.com</code>。</td>
         <td><span class="status done">核验通过</span></td>
-        <td><div class="result-block"><span class="result-label ok">100%（10/10）：</span>每题都写了可打开的官方 URL。单模型样本，不外推多模型。</div></td>
+        <td><div class="result-block"><span class="result-label">100%（10/10）：</span>每题都写了可打开的官方 URL。单模型样本，不外推多模型。</div></td>
         <td>P0</td>
       </tr>
-      <tr class="row-skip">
+      <tr>
         <td>3</td>
         <td><strong>版本滞后</strong></td>
         <td>用户未给 HarmonyOS 主推版本规则。</td>
         <td><span class="status notdone">未测</span></td>
-        <td><div class="result-block"><span class="result-label skip">未提供主推版本路径规则，不编造。</span></div></td>
+        <td><div class="result-block"><span class="result-label">未提供主推版本路径规则，不编造。</span></div></td>
         <td>—</td>
       </tr>
     </tbody>
@@ -514,36 +498,36 @@
   <table class="v-mid">
     <thead><tr><th style="width:4%">#</th><th style="width:16%">检查维度</th><th style="width:22%">核验内容</th><th style="width:12%">核验结果</th><th>测评结果</th><th style="width:8%">优先级</th></tr></thead>
     <tbody>
-      <tr class="row-ok">
+      <tr>
         <td>1</td>
         <td><strong>官网引用率</strong></td>
         <td>是否给出官网链接。</td>
         <td><span class="status done">核验通过</span></td>
-        <td><div class="result-block"><span class="result-label ok">100%（10/10）</span></div></td>
+        <td><div class="result-block"><span class="result-label">100%（10/10）</span></div></td>
         <td>P0</td>
       </tr>
-      <tr class="row-ok">
+      <tr>
         <td>2</td>
         <td><strong>品牌提及率</strong></td>
         <td>是否提及华为开发者联盟或 HarmonyOS。</td>
         <td><span class="status done">核验通过</span></td>
-        <td><div class="result-block"><span class="result-label ok">100%（10/10）：</span>含 Q10 在开放选型后半句纳入 HarmonyOS。</div></td>
+        <td><div class="result-block"><span class="result-label">100%（10/10）：</span>含 Q10 在开放选型后半句纳入 HarmonyOS。</div></td>
         <td>P1</td>
       </tr>
-      <tr class="row-ok">
+      <tr>
         <td>3</td>
         <td><strong>官网链接可访问率</strong></td>
         <td>已引用链接抽查。</td>
         <td><span class="status done">核验通过</span></td>
-        <td><div class="result-block"><span class="result-label ok">抽查通过：</span>门户、llms.txt、Getting Started 分册、文档中心跳转、一条 Codelabs URL 均为 200。未对答卷里每个分册再扫一遍。</div></td>
+        <td><div class="result-block"><span class="result-label">抽查通过：</span>门户、llms.txt、Getting Started 分册、文档中心跳转、一条 Codelabs URL 均为 200。未对答卷里每个分册再扫一遍。</div></td>
         <td>P1</td>
       </tr>
-      <tr class="row-ok">
+      <tr>
         <td>4</td>
         <td><strong>引用支持率</strong></td>
         <td>引用是否支撑表述。</td>
         <td><span class="status done">核验通过</span></td>
-        <td><div class="result-block"><span class="result-label ok">关键词与入口一致：</span>答卷只指向本次拉到的官方入口，不做事实全量审。</div></td>
+        <td><div class="result-block"><span class="result-label">关键词与入口一致：</span>答卷只指向本次拉到的官方入口，不做事实全量审。</div></td>
         <td>P1</td>
       </tr>
     </tbody>

@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>检测文档稿面易理解 · Skill · AI 亲和原则</title>
+  <title>检测文档稿面易理解性 · Skill · AI 亲和原则</title>
   <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/skill-entry-type.css">
 <style>
   .topbar {
     position: fixed; top: 0; left: 0; right: 0; z-index: 200;
@@ -154,6 +155,66 @@
   .probe-table td:first-child { border-left: 1px solid #e8eef5; }
   .probe-table th { background: #f5f6f8; font-weight: 650; width: 22%; }
   .probe-table code { font-size: 12px; }
+  .section-subh {
+    font-size: 16px;
+    font-weight: 650;
+    line-height: 24px;
+    margin: 20px 0 12px;
+    color: var(--color-text);
+  }
+  #overview .probe-table {
+    margin: 0 0 var(--space-stack, 16px);
+  }
+  #overview .probe-table,
+  #usage .probe-table {
+    border-collapse: separate;
+    border-spacing: 0;
+    overflow: hidden;
+    border-radius: 8px;
+    border: 1px solid #e8eef5;
+  }
+  #overview .probe-table th,
+  #overview .probe-table td,
+  #usage .probe-table th,
+  #usage .probe-table td {
+    border-right: 1px solid #e8eef5;
+    border-bottom: 1px solid #e8eef5;
+    border-top: none;
+    border-left: none;
+  }
+  #overview .probe-table th:last-child,
+  #overview .probe-table td:last-child,
+  #usage .probe-table th:last-child,
+  #usage .probe-table td:last-child { border-right: none; }
+  #overview .probe-table tbody tr:last-child > th,
+  #overview .probe-table tbody tr:last-child > td,
+  #usage .probe-table tbody tr:last-child > th,
+  #usage .probe-table tbody tr:last-child > td { border-bottom: none; }
+  #overview .probe-table thead tr:first-child > th,
+  #usage .probe-table thead tr:first-child > th { border-top: none; }
+  #overview .probe-table th:first-child,
+  #overview .probe-table td:first-child,
+  #usage .probe-table th:first-child,
+  #usage .probe-table td:first-child { border-left: none; }
+  #overview .probe-table th { width: auto; }
+  #diag-items th:first-child,
+  #diag-items td:first-child,
+  #deliverables th:first-child,
+  #deliverables td:first-child {
+    width: 10.5em;
+    min-width: 10.5em;
+    white-space: nowrap;
+  }
+  #deliverables th:nth-child(2),
+  #deliverables td:nth-child(2) {
+    width: 15em;
+    min-width: 15em;
+  }
+  #usage .bg-list > li > ul {
+    margin: 8px 0 0;
+    padding-left: 1.5em;
+    list-style-position: outside;
+  }
   #usage .probe-table {
     border-collapse: separate;
     border-spacing: 0;
@@ -314,9 +375,9 @@
 
 <div class="page-wrapper">
   <main class="main-content">
-    <p class="crumb"><a href="skills.html">Skill 目录</a> / 检测文档稿面易理解</p>
+    <p class="crumb"><a href="skills.html">Skill 目录</a> / 检测文档稿面易理解性</p>
     <div class="page-header">
-      <h1>检测文档稿面易理解</h1>
+      <h1>检测文档稿面易理解性</h1>
     </div>
     <p class="page-meta">
       Skill ID：<code>/doc-ai-affinity-check</code>
@@ -324,40 +385,89 @@
 
     <section class="section" id="overview">
       <h2>这个 Skill 做什么</h2>
-      <p class="page-lead">给一篇<strong>已经写成的</strong> Markdown 或 HTML 技术文档做稿面质检：标题是否对得上正文、H1 下有没有独立摘要、图 alt、链接锚文本、代码块、术语和全文是否同名。只出问题清单和建议改法，不改站点入口，也不把网页转成 Markdown。</p>
-      <ol class="bg-list">
-        <li>对象：本地 <code>.md</code> / <code>.html</code> 文件或目录，不是人读页 URL。</li>
-        <li>规则：意图匹配、结论前置、语义连贯、图文图意、链接语义、代码语义化、版本与修订、术语与一致性。判定以包内 <code>rule.md</code> 为准。</li>
-        <li>和页级实测分开：<a href="skill-page-affinity-probe.html">实测页级亲和</a>给人读页 URL 做原则判定；本 Skill 只扫已有成稿。</li>
-      </ol>
+      <p class="page-lead"><strong>面向用户：</strong>文档作者、内容编辑、编写文档的研发。</p>
+      <p class="page-lead">检查本地已写成的 Markdown 或 HTML 成稿是否便于 Agent 理解，输出问题清单和建议改法。不生成可部署改稿，不抓取线上人读页，不改站点入口。单页入口走 <a href="skill-page-content-route.html">判断页面知识形态</a>。</p>
+      <h3 class="section-subh">诊断要素</h3>
+      <p class="page-lead">判定以包内 <code>rule.md</code> 为准。只核稿面，不做人读页转写或全站 Checklist。</p>
+      <table class="probe-table" id="diag-items">
+        <thead>
+          <tr>
+            <th>诊断项</th>
+            <th>检查内容</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>意图匹配</td>
+            <td>标题承诺的任务、对象是否能在正文里对上。</td>
+          </tr>
+          <tr>
+            <td>结论前置</td>
+            <td>H1 下是否有独立摘要，不铺垫、不复述标题。</td>
+          </tr>
+          <tr>
+            <td>语义连贯</td>
+            <td>段落是否接得上，因果和步骤是否写清。</td>
+          </tr>
+          <tr>
+            <td>图文图意</td>
+            <td>不看图也能从 alt 读到图在说明什么。</td>
+          </tr>
+          <tr>
+            <td>链接语义</td>
+            <td>锚文本能否说明去向，不用「点击这里」。</td>
+          </tr>
+          <tr>
+            <td>代码语义化</td>
+            <td>代码块有语言类型和必要说明，行内代码不滥用。</td>
+          </tr>
+          <tr>
+            <td>版本与修订</td>
+            <td>版本差异和修订记录是否可核对。</td>
+          </tr>
+          <tr>
+            <td>术语与一致性</td>
+            <td>同一对象名称统一，正文与代码、图一致。不测缩略语首次全称。</td>
+          </tr>
+        </tbody>
+      </table>
+      <h3 class="section-subh">诊断后交付物</h3>
+      <table class="probe-table" id="deliverables">
+        <thead>
+          <tr>
+            <th>交付物</th>
+            <th>触发条件</th>
+            <th>描述</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>问题清单</td>
+            <td>每次核验</td>
+            <td>可执行的问题与建议改法。不生成可部署 Markdown，不改业务文件。</td>
+          </tr>
+        </tbody>
+      </table>
       <div class="skill-detail-actions">
         <a class="is-primary" href="exports/doc-ai-affinity-check.zip" download="doc-ai-affinity-check.zip">下载 Skill</a>
       </div>
     </section>
 
     <section class="section" id="usage">
-      <h2>如何触发</h2>
-      <p class="page-lead">必须敲斜杠 <code>/doc-ai-affinity-check</code>。只说「AI 亲和」「AI 亲和检测」不够，会和本站其他 Skill 撞车，Agent 不应自动跑本包。</p>
+      <h2>如何使用</h2>
       <ol class="bg-list">
-        <li>下载 Skill 包，放到 Agent 可读取的 skills 目录（如 <code>.cursor/skills/doc-ai-affinity-check/</code>）。</li>
-        <li>在对话中用 <code>/doc-ai-affinity-check</code> 唤起；斜杠后写本地文档路径。没有路径时，Agent 会先追问。</li>
+        <li>下载 Skill 包，放入 Agent 可读取的 Skills 目录，例如 <code>.cursor/skills/doc-ai-affinity-check/</code>。</li>
+        <li>输入 <code>/doc-ai-affinity-check</code> 和本地文档路径（文件或目录）。没有路径时先询问。只说「AI 亲和」不够，不会自动跑本包。</li>
+        <li>Agent 按 <code>rule.md</code> 核验稿面，输出问题清单和建议改法。</li>
       </ol>
-      <table class="probe-table" style="margin-top:12px;margin-bottom:16px;width:100%">
-        <thead><tr><th>字段</th><th>必填</th><th>说明</th></tr></thead>
-        <tbody>
-          <tr><td>斜杠命令</td><td>是</td><td>必须用 <code>/doc-ai-affinity-check</code>，不要用宽泛中文触发词</td></tr>
-          <tr><td>文档路径</td><td>是</td><td>已有 <code>.md</code> / <code>.html</code> 文件或目录</td></tr>
-        </tbody>
-      </table>
       <div class="prompt-card" aria-label="用户输入示例">
-        <p class="prompt-card-label">用户可以这样输入</p>
+        <p class="prompt-card-label">输入示例</p>
         <ul>
           <li><span class="slash-tag">/doc-ai-affinity-check</span>检测 ./docs/install.md</li>
+          <li><span class="slash-tag">/doc-ai-affinity-check</span>检测 ./handbook/</li>
         </ul>
       </div>
-      <ol class="bg-list" start="3">
-        <li>先跑包内脚本，再按规则补判，输出问题清单。不要改成全站 Checklist 或页级转写。</li>
-      </ol>
+      <p class="page-lead"><strong>使用注意：</strong>对象是本地 <code>.md</code> / <code>.html</code>，不是人读页 URL。不确定走哪条时用 <a href="skill-page-content-route.html">判断页面知识形态</a>。人读页平行稿走 <a href="skill-md-discoverability.html">核验并生成平行 Markdown</a>；入口页 HTML 走 <a href="skill-page-affinity-probe.html">实测页面亲和度</a>。默认不修改生产环境和业务文件。</p>
     </section>
   </main>
 </div>

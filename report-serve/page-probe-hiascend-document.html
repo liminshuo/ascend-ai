@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<!--
+本文件是当前示例报告壳，给离线安装使用。
+生成新报告时：保留 <style> 与顶栏结构，替换 H1 / page-meta / Part1 / Part2 正文。
+不要改内容栏 1000px、不要加侧栏或站点导航。
+-->
+
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>页级亲和探针 · 昇腾文档中心 · AI 亲和原则</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/skill-entry-type.css">
+<style>
+  .topbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+    height: 56px; min-height: 56px; max-height: 56px;
+    box-sizing: border-box;
+    background: #fff;
+    border-bottom: 1px solid var(--color-border);
+    overflow: visible;
+  }
+  .topbar-inner {
+    width: min(var(--content-max-width, 1000px), calc(100% - 2 * clamp(16px, 2.5vw, 24px)));
+    max-width: var(--content-max-width, 1000px);
+    margin: 0 auto;
+    padding: 0;
+    box-sizing: border-box;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .topbar .brand {
+    font-weight: 700; font-size: 15px; letter-spacing: -0.01em;
+    color: var(--color-text); text-decoration: none; white-space: nowrap;
+  }
+  .topbar .brand span { color: var(--color-primary); }
+  .topbar .brand:hover { text-decoration: none; opacity: 0.9; }
+  body.inner-page .page-wrapper { min-height: 100vh; }
+
+  .page-header {
+    border-bottom: none;
+    padding-bottom: 0;
+    margin-bottom: var(--space-stack, 16px);
+  }
+  .page-header > h1 {
+    font-family: var(--font);
+    font-size: var(--text-h1);
+    font-weight: var(--text-h1-weight, 600);
+    line-height: var(--text-h1-lh);
+    letter-spacing: -0.02em;
+    margin: 0;
+    padding-top: var(--space-h1-pad-y, 32px);
+    padding-bottom: var(--space-h1-pad-y, 32px);
+    color: var(--color-text);
+  }
+  .page-meta {
+    margin: 0 0 var(--space-stack, 16px);
+    font-size: var(--text-body);
+    line-height: var(--text-body-lh, 22px);
+    color: var(--color-text-secondary);
+  }
+  .page-meta a { color: var(--color-primary); text-decoration: none; }
+  .page-meta a:hover { text-decoration: underline; }
+
+  body.inner-page.agent-entry-page .page-wrapper {
+    background: #fff;
+    padding-top: var(--header-height, 56px);
+  }
+  body.inner-page.agent-entry-page .main-content {
+    padding-top: 16px;
+    padding-bottom: 32px;
+    padding-left: 0;
+    padding-right: 0;
+    background: #fff;
+    min-height: calc(100vh - var(--header-height, 56px));
+  }
+  body.inner-page.agent-entry-page .main-content > .page-header,
+  body.inner-page.agent-entry-page .main-content > .page-meta,
+  body.inner-page.agent-entry-page .main-content > .section {
+    width: min(var(--content-max-width, 1000px), calc(100% - 2 * clamp(16px, 2.5vw, 24px)));
+    max-width: var(--content-max-width, 1000px);
+    margin-inline: auto;
+    padding-left: 0;
+    padding-right: 0;
+    box-sizing: border-box;
+  }
+  body.inner-page.agent-entry-page .main-content .section > h2 {
+    font-size: var(--text-h2, 24px);
+    font-weight: 700;
+    line-height: var(--text-h2-lh, 36px);
+    letter-spacing: -0.01em;
+    margin-top: 0 !important;
+    margin-bottom: var(--space-stack, 16px) !important;
+    padding-top: var(--space-h2-pad-y, 16px) !important;
+    padding-bottom: var(--space-h2-pad-y, 16px) !important;
+    border-bottom: none;
+    color: var(--color-text);
+  }
+  body.inner-page.agent-entry-page .main-content #optimized > h2 {
+    margin-bottom: 0 !important;
+  }
+  body.inner-page.agent-entry-page .main-content #optimized > h2 + .page-lead {
+    margin-top: 16px;
+  }
+  body.inner-page.agent-entry-page .main-content .section > h3 {
+    font-size: var(--text-h3, 18px);
+    font-weight: var(--text-h3-weight, 650);
+    line-height: var(--text-h3-lh, 28px);
+    letter-spacing: -0.01em;
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+    padding-top: var(--space-h3-pad-y, 16px) !important;
+    padding-bottom: var(--space-h3-pad-y, 16px) !important;
+    border-bottom: none;
+    color: var(--color-text);
+  }
+  body.inner-page.agent-entry-page .main-content > .section:first-of-type > h2 {
+    margin-top: 0;
+  }
+  body.inner-page.agent-entry-page .main-content > .section {
+    margin-bottom: var(--space-stack, 16px) !important;
+  }
+  body.inner-page.agent-entry-page .main-content .section > h3.aj-caption,
+  body.inner-page.agent-entry-page .main-content .section > p.aj-caption {
+    caption-side: top;
+    text-align: left;
+    font-size: 14px !important;
+    line-height: 22px !important;
+    font-weight: 650 !important;
+    padding: 0 0 16px !important;
+    margin: 0 !important;
+    color: var(--color-text);
+  }
+  body.inner-page.agent-entry-page .main-content .section > h2 + h3.aj-caption,
+  body.inner-page.agent-entry-page .main-content .section > h2 + p.aj-caption,
+  body.inner-page.agent-entry-page .main-content .section > h2 + p.page-lead {
+    margin-top: 0 !important;
+  }
+  .page-lead {
+    margin: 0 0 var(--space-stack, 16px);
+    font-size: var(--text-body);
+    line-height: var(--text-body-lh, 22px);
+    color: var(--color-text-secondary);
+  }
+  .page-lead a { color: var(--color-primary); text-decoration: none; }
+  .page-lead a:hover { text-decoration: underline; }
+  .bg-list {
+    margin: 0;
+    padding-left: 1.25em;
+    font-size: var(--text-body);
+    line-height: var(--text-body-lh, 22px);
+    color: var(--color-text);
+  }
+  .bg-list li + li { margin-top: 10px; }
+  .bg-list strong { font-weight: 650; }
+  .sev {
+    display: inline-block;
+    margin-right: 6px;
+    padding: 1px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 650;
+    line-height: 18px;
+    vertical-align: 1px;
+  }
+  .sev-p0 { background: #fee2e2; color: #991b1b; }
+  .sev-p1 { background: #ffedd5; color: #9a3412; }
+  .sev-p2 { background: #fef9c3; color: #854d0e; }
+  .sev-ok { background: #dcfce7; color: #166534; }
+  .sev-fair { background: #dbeafe; color: #1e40af; }
+  .sev-ask { background: #e0e7ff; color: #3730a3; }
+  #verdict .verdict-grade {
+    margin: 0 0 8px;
+    font-size: 18px;
+    line-height: 28px;
+    font-weight: 650;
+    color: var(--color-text);
+  }
+  #verdict .verdict-lead {
+    margin: 0 0 16px;
+    font-size: var(--text-body);
+    line-height: var(--text-body-lh, 22px);
+    font-weight: 400;
+    color: var(--color-text);
+  }
+  #verdict .verdict-mark { font-weight: 700; }
+  #verdict .verdict-mark.sev-p1 { color: #9a3412; }
+  #verdict .verdict-card {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+  }
+  #verdict .verdict-card .probe-table {
+    margin: 0;
+    width: 100%;
+    table-layout: fixed;
+    font-size: 14px;
+    line-height: 22px;
+  }
+  #verdict .verdict-card .probe-table th,
+  #verdict .verdict-card .probe-table td {
+    border: none;
+    border-bottom: 1px solid #eef1f4;
+    padding: 14px 24px;
+    vertical-align: top;
+    background: transparent;
+  }
+  #verdict .verdict-card .probe-table thead tr:first-child > th {
+    border-top: none;
+    border-bottom: 1px solid #e5e7eb;
+    background: #f8fafc;
+    font-size: 12px;
+    line-height: 18px;
+    font-weight: 650;
+    letter-spacing: 0.02em;
+    color: #667085;
+    width: auto;
+  }
+  #verdict .verdict-card .probe-table th:first-child,
+  #verdict .verdict-card .probe-table td:first-child {
+    border-left: none;
+    width: 40%;
+    white-space: nowrap;
+    font-weight: 650;
+    color: var(--color-text);
+  }
+  #verdict .verdict-card .probe-table td:nth-child(2) {
+    width: 60%;
+    white-space: nowrap;
+  }
+  #verdict .verdict-card .probe-table td:nth-child(2) .sev {
+    box-sizing: border-box;
+    width: auto;
+    min-width: 64px;
+    margin-right: 0;
+    padding: 1px 8px;
+    text-align: center;
+    white-space: nowrap;
+  }
+  #verdict .verdict-card .probe-table th:last-child,
+  #verdict .verdict-card .probe-table td:last-child { border-right: none; }
+  #verdict .verdict-card .probe-table tbody tr:last-child > td { border-bottom: none; }
+  #verdict .verdict-card .probe-table tbody tr:nth-child(even) td { background: #fafbfc; }
+  #verdict .reach-flow-block { margin: 8px 0 0; }
+  #verdict .probe-flow {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: auto;
+    column-gap: 40px;
+    padding: 28px 4px 40px;
+    box-sizing: border-box;
+    align-items: stretch;
+  }
+  #verdict .probe-flow .rc-wires {
+    position: absolute;
+    left: 0; top: 0; width: 100%; height: 100%;
+    overflow: visible;
+    pointer-events: none;
+    z-index: 2;
+  }
+  #verdict .probe-flow [data-rc="gate"] { grid-column: 1; }
+  #verdict .probe-flow [data-rc="md"] { grid-column: 2; }
+  #verdict .probe-flow [data-rc="draft"] { grid-column: 3; }
+  #verdict .probe-flow [data-rc="html"] { grid-column: 4; }
+  #verdict .probe-flow .rc-node {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    min-height: 132px;
+    padding: 0;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #e8e8e8;
+    border-radius: 12px;
+    text-align: left;
+  }
+  #verdict .probe-flow .rc-node.is-on {
+    z-index: 2;
+    border: 1.5px solid var(--color-primary, #1476FF);
+    box-shadow: 0 4px 14px rgba(20, 118, 255, 0.18);
+  }
+  #verdict .probe-flow .rc-node.is-skip { opacity: 0.4; }
+  #verdict .probe-flow .rc-head {
+    margin: 0;
+    padding: 10px 12px;
+    font-size: 15px;
+    line-height: 22px;
+    font-weight: 650;
+    color: var(--color-text);
+    background: #e8edfb;
+  }
+  #verdict .probe-flow .rc-head code {
+    margin-left: 6px;
+    font-size: 12px;
+    font-weight: 650;
+    color: var(--color-text-secondary);
+    background: none;
+  }
+  #verdict .probe-flow .rc-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 14px 14px;
+    background: #fff;
+  }
+  #verdict .probe-flow .rc-act {
+    margin: 0;
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--color-text);
+  }
+  #verdict .probe-flow .rc-kv {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin: 0;
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--color-text);
+  }
+  #verdict .probe-flow .rc-kv span {
+    flex: 0 0 32px;
+    color: var(--color-text-secondary);
+    font-weight: 650;
+  }
+  #verdict .probe-flow .rc-kv a {
+    color: var(--color-primary);
+    text-decoration: none;
+    font-weight: 650;
+  }
+  #verdict .probe-flow .rc-kv a:hover { text-decoration: underline; }
+  #verdict .probe-flow .rc-chip {
+    position: absolute;
+    z-index: 3;
+    margin: 0;
+    padding: 1px 6px;
+    border-radius: 999px;
+    font-size: 11px;
+    line-height: 16px;
+    font-weight: 650;
+    white-space: nowrap;
+    background: #eef4ff;
+    color: var(--color-primary);
+    pointer-events: none;
+  }
+  #verdict .probe-flow .rc-chip-yes { background: #e8f6ee; color: #0f7b4a; }
+  #verdict .probe-flow .rc-chip-no { background: #f4f4f5; color: #525252; }
+  #verdict .probe-flow .rc-chip-next { background: #eef4ff; color: var(--color-primary, #1476FF); }
+  @media (max-width: 820px) {
+    #verdict .probe-flow {
+      grid-template-columns: 1fr;
+      column-gap: 0;
+      row-gap: 12px;
+      padding: 8px 0;
+    }
+    #verdict .probe-flow [data-rc="gate"],
+    #verdict .probe-flow [data-rc="md"],
+    #verdict .probe-flow [data-rc="draft"],
+    #verdict .probe-flow [data-rc="html"] { grid-column: 1; }
+    #verdict .probe-flow .rc-wires,
+    #verdict .probe-flow .rc-chip { display: none; }
+  }
+  #current-config ol.bg-list {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+  #current-config .dim-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 16px;
+  }
+  #current-config .dim-card {
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+  }
+  #current-config .prio-legend + .dim-card,
+  #current-config .prio-legend + .dim-stack { margin-top: 16px; }
+  #current-config .dim-head {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 16px;
+    padding: 6px 16px;
+  }
+  #current-config .dim-card.dim-ok .dim-head { background: rgba(220, 252, 231, 0.5); }
+  #current-config .dim-card.dim-fail .dim-head { background: rgba(255, 237, 213, 0.5); }
+  #current-config .dim-card.dim-ask .dim-head { background: rgba(224, 231, 255, 0.5); }
+  body.inner-page.agent-entry-page .main-content #current-config .dim-card > .dim-head > h3.aj-caption {
+    margin: 0 !important;
+    padding: 0 !important;
+    font-size: var(--text-body) !important;
+    font-weight: 650 !important;
+    line-height: 22px !important;
+    color: var(--color-text) !important;
+    background: none;
+    border-radius: 0;
+  }
+  #current-config .dim-head .sev {
+    box-sizing: border-box;
+    width: auto;
+    min-width: 64px;
+    margin-left: auto;
+    margin-right: 0;
+    padding: 1px 8px;
+    text-align: center;
+    white-space: nowrap;
+  }
+  #current-config .dim-card > ol.bg-list { padding: 14px 16px 16px; }
+  #current-config ol.bg-list li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 8px;
+    row-gap: 4px;
+    align-items: start;
+  }
+  #current-config ol.bg-list li:not(:has(.sev)) {
+    grid-template-columns: 1fr;
+  }
+  #current-config ol.bg-list .prob-hd { display: contents; }
+  #current-config ol.bg-list .prob-hd .sev {
+    grid-column: 1;
+    grid-row: 1;
+    margin-right: 0;
+    align-self: start;
+    box-sizing: border-box;
+    height: 22px;
+    display: inline-flex;
+    align-items: center;
+    vertical-align: 0;
+  }
+  #current-config .prob-facts { display: contents; }
+  #current-config ol.bg-list .prob-facts > div { grid-column: 2; }
+  #current-config ol.bg-list li:not(:has(.prob-hd .sev)) .prob-facts > div { grid-column: 1; }
+  #current-config .prob-facts > div {
+    display: grid;
+    grid-template-columns: 6.5em 1fr;
+    column-gap: 8px;
+    align-items: start;
+  }
+  #current-config .prob-facts dt {
+    margin: 0;
+    font-size: 12px !important;
+    line-height: 22px;
+    font-weight: 650;
+    color: #667085;
+  }
+  #current-config .prob-facts dd {
+    margin: 0;
+    font-size: var(--text-body);
+    line-height: 22px;
+  }
+  #current-config .prio-legend {
+    margin: 16px 0 0;
+    font-size: 12px;
+    line-height: 20px;
+    color: var(--color-text-secondary, #667085);
+  }
+  #current-config .prio-legend .sev { margin-right: 4px; }
+  .draft-legend {
+    margin: 0 0 var(--space-stack, 16px);
+    padding: 0;
+    list-style: none;
+  }
+  .draft-legend li + li { margin-top: 10px; }
+  #optimized > h3 + .fix-block,
+  #optimized > h3 + .diff-card,
+  #optimized > h3 + .tbd-note { margin-top: 16px; }
+  #optimized .diff-card {
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0 0 16px;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+  }
+  #optimized .diff-card .probe-table {
+    margin: 0;
+    width: 100%;
+  }
+  #optimized .diff-card .probe-table th,
+  #optimized .diff-card .probe-table td {
+    padding: 12px 16px;
+    vertical-align: top;
+  }
+  #optimized ol.bg-list {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+  #optimized ol.bg-list li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 8px;
+    align-items: start;
+  }
+  #optimized ol.bg-list li .sev { margin-right: 0; }
+  #optimized .tbd-note {
+    margin: 0 0 12px;
+    font-size: var(--text-body);
+    line-height: 22px;
+    color: var(--color-text-secondary, #667085);
+  }
+  .fix-block { margin: 0 0 16px; }
+  .fix-block .fix-meta {
+    margin: 0 0 16px;
+    font-size: var(--text-body);
+    line-height: var(--text-body-lh, 22px);
+    color: var(--color-text-secondary, #667085);
+  }
+  .fix-block .file-sample { margin-bottom: 0; }
+
+  .file-sample {
+    margin: 0 0 var(--space-stack, 16px);
+    padding: 0;
+    background: #1e1e1e;
+    border: 1px solid #111;
+    border-radius: 16px;
+    overflow: hidden;
+    color-scheme: dark;
+    scrollbar-color: #5c5c5c #1e1e1e;
+  }
+  .file-sample figcaption {
+    margin: 0;
+    padding: 12px 14px;
+    font-size: 14px;
+    font-weight: 650;
+    line-height: 22px;
+    color: #a3a3a3;
+    border-bottom: 1px solid #333;
+  }
+  .file-sample figcaption code {
+    font-size: inherit;
+    color: #e8e8e8;
+    background: none;
+  }
+  .file-sample figcaption a {
+    color: #e8e8e8;
+    text-decoration: none;
+  }
+  .file-sample figcaption a:hover { text-decoration: underline; }
+  .file-sample pre {
+    margin: 0;
+    padding: 12px 14px 14px;
+    font-family: var(--font-mono, "SF Mono", ui-monospace, monospace);
+    font-size: 12px;
+    line-height: 20px;
+    color: #e8e8e8;
+    background: transparent;
+    white-space: pre;
+    overflow-x: auto;
+  }
+  .file-sample pre code {
+    display: block;
+    padding: 0;
+    margin: 0;
+    background: transparent;
+    color: inherit;
+    font-size: inherit;
+    line-height: inherit;
+    font-family: inherit;
+    white-space: inherit;
+  }
+  .file-sample .cmt { color: #737373; }
+
+  #optimized .file-sample {
+    background: #fafafa;
+    border: 1px solid #e5e5e5;
+    border-radius: 16px;
+    color-scheme: light;
+    scrollbar-color: #c4c4c4 #fafafa;
+  }
+  #optimized .file-sample figcaption {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+    color: #525252;
+    background: #fafafa;
+    border-bottom-color: #e5e5e5;
+  }
+  #optimized .file-sample .btn-copy-url {
+    appearance: none;
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    margin: 0;
+    padding: 0;
+    border: 1px solid #d0d5dd;
+    border-radius: 6px;
+    background: #fff;
+    color: #525252;
+    cursor: pointer;
+  }
+  #optimized .file-sample .btn-copy-url svg {
+    width: 16px;
+    height: 16px;
+    display: block;
+  }
+  #optimized .file-sample .btn-copy-url .icon-check { display: none; }
+  #optimized .file-sample .btn-copy-url.is-copied .icon-copy { display: none; }
+  #optimized .file-sample .btn-copy-url.is-copied .icon-check { display: block; }
+  #optimized .file-sample .btn-copy-url:hover {
+    border-color: var(--color-primary, #1476ff);
+    color: var(--color-primary, #1476ff);
+  }
+  #optimized .file-sample figcaption code { color: #191919; }
+  #optimized .file-sample pre,
+  #optimized .file-sample pre code {
+    color: #191919;
+    background: #fafafa;
+    font-size: 12px;
+    line-height: 16px;
+  }
+  #optimized .file-sample pre {
+    padding: 10px 14px 12px;
+  }
+  #optimized .file-sample[aria-label="目录对照"] pre {
+    max-height: none;
+    overflow: visible;
+  }
+  #optimized .file-sample .cmt { color: #737373; }
+  #optimized .file-sample .now {
+    background: rgba(239, 68, 68, 0.22);
+    border-radius: 2px;
+    padding: 0 3px;
+    color: #991b1b;
+  }
+  #optimized .file-sample .add { background: rgba(34, 197, 94, 0.18); border-radius: 2px; padding: 0 3px; }
+  #optimized .file-sample .keep { background: none; border-radius: 0; padding: 0; }
+  #optimized .file-sample .ask { background: rgba(224, 231, 255, 0.85); border-radius: 2px; padding: 0 3px; }
+
+  .probe-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    margin: 0 0 var(--space-stack, 16px);
+    font-size: var(--text-body);
+    line-height: var(--text-body-lh);
+  }
+  .probe-table th,
+  .probe-table td {
+    border: 1px solid #e8eef5;
+    border-top: none;
+    border-left: none;
+    vertical-align: top;
+    padding: 10px 12px;
+    text-align: left;
+  }
+  .probe-table thead tr:first-child > th { border-top: 1px solid #e8eef5; }
+  .probe-table th:first-child,
+  .probe-table td:first-child { border-left: 1px solid #e8eef5; }
+  .probe-table th { background: #f5f6f8; font-weight: 650; }
+  .probe-table code { font-size: 12px; }
+  .probe-table td a { word-break: break-all; }
+
+  .topbar .btn-export-pdf,
+  .btn-export-pdf,
+  .btn-download-llms {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #d0d5dd;
+    background: #fff;
+    color: var(--color-text, #191919);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 650;
+    line-height: 20px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    text-decoration: none;
+    box-sizing: border-box;
+  }
+  .topbar .btn-export-pdf:hover,
+  .btn-export-pdf:hover,
+  .btn-download-llms:hover {
+    border-color: var(--color-primary, #1476ff);
+    color: var(--color-primary, #1476ff);
+    text-decoration: none;
+  }
+  .btn-download-llms.is-primary {
+    border-color: var(--color-primary, #1476ff);
+    background: var(--color-primary, #1476ff);
+    color: #fff;
+  }
+  .btn-download-llms.is-primary:hover {
+    opacity: 0.92;
+    color: #fff;
+  }
+  .download-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 var(--space-stack, 16px);
+  }
+
+  .source-shot {
+    margin: 0 0 var(--space-stack, 16px);
+    padding: 0;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+    overflow: hidden;
+    background: #fff;
+  }
+  .source-shot a.shot-link {
+    display: block;
+    line-height: 0;
+  }
+  .source-shot img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1920 / 1080;
+    object-fit: cover;
+    object-position: top center;
+    vertical-align: top;
+  }
+
+  @media print {
+    @page { size: A4; margin: 14mm 12mm; }
+    html, body {
+      background: #fff !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .topbar,
+    .download-row,
+    .btn-export-pdf,
+    .btn-download-llms,
+    .btn-copy-url,
+    #module-sidebar,
+    .sidebar { display: none !important; }
+    body.inner-page .page-wrapper,
+    body.inner-page.agent-entry-page .page-wrapper,
+    body.inner-page.agent-entry-page .main-content {
+      padding: 0 !important;
+      margin: 0 !important;
+      background: #fff !important;
+      min-height: 0 !important;
+      border: none !important;
+    }
+    body.inner-page.agent-entry-page .main-content > .page-header,
+    body.inner-page.agent-entry-page .main-content > .page-meta,
+    body.inner-page.agent-entry-page .main-content > .section {
+      width: 100% !important;
+      max-width: none !important;
+      margin-inline: 0 !important;
+    }
+    .file-sample,
+    .source-shot,
+    .probe-table,
+    .bg-list { break-inside: avoid; }
+    a[href]::after { content: none !important; }
+  }
+
+  .badge-ok { display:inline-block; padding:1px 8px; border-radius:4px; font-size:12px; font-weight:650; background:#dcfce7; color:#166534; }
+  .badge-mid { display:inline-block; padding:1px 8px; border-radius:4px; font-size:12px; font-weight:650; background:#fef9c3; color:#854d0e; }
+  .badge-bad { display:inline-block; padding:1px 8px; border-radius:4px; font-size:12px; font-weight:650; background:#fee2e2; color:#991b1b; }
+  .badge-na { display:inline-block; padding:1px 8px; border-radius:4px; font-size:12px; font-weight:650; background:#f3f4f6; color:#4b5563; }
+  .probe-q { margin:0 0 12px; padding:12px 14px; background:#f5f8fc; border-left:3px solid #1476ff; }
+</style>
+</head>
+<body class="inner-page agent-entry-page" data-module="principles" data-page="page-probe-hiascend-document" data-no-surface-tabs>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="https://liminshuo.github.io/ascend-ai/principles-overview.html" target="_blank" rel="noopener"><span>AI 亲和原则</span></a>
+    <button type="button" class="btn-export-pdf" id="btn-export-pdf">导出 PDF</button>
+  </div>
+</div>
+
+<div class="page-wrapper">
+  <main class="main-content">
+    <div class="page-header">
+      <h1>页级亲和探针 · 昇腾文档中心</h1>
+    </div>
+    <p class="page-meta">
+      示例页面：<a href="https://www.hiascend.com/document" target="_blank" rel="noopener">https://www.hiascend.com/document</a>（默认「产品」页签）
+      · 实测日期：2026-11-26（本轮基线核验；整改后需复测并更新日期）
+      · 依据：<a href="https://liminshuo.github.io/ascend-ai/principles-full-catalog.html" target="_blank" rel="noopener">全量原则</a>
+    </p>
+
+    <section class="section" id="verdict">
+      <h2>诊断结论</h2>
+      <p class="verdict-grade">当前页面作为入口页亲和<span class="verdict-mark sev-p1">尚不完整</span>。</p>
+      <p class="verdict-lead">值得做源码亲和。标题与元数据已满足。文档目录首包为空，资源卡片缺真链。本轮未发现 P0 级问题。</p>
+      <div class="verdict-card">
+        <table class="probe-table">
+          <thead>
+            <tr>
+              <th>诊断要素</th>
+              <th>核验状态</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>页面标题可识别</td>
+              <td><span class="sev sev-ok">已满足</span></td>
+            </tr>
+            <tr>
+              <td>元数据</td>
+              <td><span class="sev sev-ok">已满足</span></td>
+            </tr>
+            <tr>
+              <td>真链与锚文本</td>
+              <td><span class="sev sev-p1">不满足</span></td>
+            </tr>
+            <tr>
+              <td>卡片与入口文案</td>
+              <td><span class="sev sev-p1">不满足</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="page-under-test">
+      <h2>检测页面</h2>
+      <p class="page-lead"><a href="https://www.hiascend.com/document" target="_blank" rel="noopener">https://www.hiascend.com/document</a>，默认打开「产品」页签，与 <a href="https://www.hiascend.com/document?tab=product" target="_blank" rel="noopener">?tab=product</a> 同构。本报告只核这一侧。「全部文档」（<a href="https://www.hiascend.com/document?tab=document" target="_blank" rel="noopener">?tab=document</a>）是另一套列表，另出报告。</p>
+      <figure class="source-shot" aria-label="昇腾文档中心现网截图">
+        <a class="shot-link" href="https://www.hiascend.com/document?tab=product" target="_blank" rel="noopener">
+          <img src="assets/page-probe/hiascend-document-source.png?v=20261127c" alt="昇腾文档中心现网截图（对照，不作源码证据）" width="1920" height="1080">
+        </a>
+      </figure>
+      <p class="page-lead">现网截图只作对照。结论以首包 HTML 为准，不以渲染后的目录为准。</p>
+    </section>
+
+    <section class="section" id="current-config">
+      <h2>问题说明</h2>
+      <p class="prio-legend"><span class="sev sev-p1">P1</span>关键目录、卡片或跳转缺失。本轮未发现 P0 级问题。</p>
+      <div class="dim-stack">
+      <article class="dim-card dim-ok" id="problems">
+        <header class="dim-head">
+          <h3 class="aj-caption">页面标题可识别</h3>
+          <span class="sev sev-ok">已满足</span>
+        </header>
+        <ol class="bg-list">
+          <li>
+            <dl class="prob-facts">
+              <div><dt>核验结果</dt><dd>横幅可见文字「昇腾文档」，与 <code>&lt;title&gt;</code>「昇腾文档-昇腾社区」一致。Agent 能看出本页是文档中心。</dd></div>
+            </dl>
+          </li>
+        </ol>
+      </article>
+
+      <article class="dim-card dim-ok">
+        <header class="dim-head">
+          <h3 class="aj-caption">元数据</h3>
+          <span class="sev sev-ok">已满足</span>
+        </header>
+        <ol class="bg-list">
+          <li>
+            <dl class="prob-facts">
+              <div><dt>核验结果</dt><dd><code>&lt;title&gt;</code> 与 <code>og:title</code> 为「昇腾文档-昇腾社区」。<code>meta name="description"</code> / <code>og:description</code> 为「帮助开发者了解华为昇腾系列AI处理器软硬件，进行人工智能应用的开发」。与本页文档中心身份一致。</dd></div>
+            </dl>
+          </li>
+        </ol>
+      </article>
+
+      <article class="dim-card dim-fail">
+        <header class="dim-head">
+          <h3 class="aj-caption">真链与锚文本</h3>
+          <span class="sev sev-p1">不满足</span>
+        </header>
+        <ol class="bg-list">
+          <li>
+            <span class="prob-hd"><span class="sev sev-p1">P1</span></span>
+            <dl class="prob-facts">
+              <div><dt>核验结果</dt><dd>首包共 39 条 <code>a[href]</code>，均为顶栏、页脚和法律链接，锚文本可读（如「文档」「学习」「昇腾论坛」）。主文档目录无链接。「其他资源」四张卡片（昇腾学堂、资源下载中心、固件与驱动、ModelZoo）是 <code>div.card-item</code>，带点击埋点，<strong>没有 href</strong>。</dd></div>
+              <div><dt>发现问题</dt><dd>入口页上最该跟随的资源卡片，在首包里不是真链。</dd></div>
+              <div><dt>影响判断</dt><dd>只读 HTML 的 Agent 无法打开学堂、下载、驱动、ModelZoo。</dd></div>
+              <div><dt>处理建议</dt><dd>见<a href="#fix-links">修改建议 01</a>：四张卡根节点改成带 <code>href</code> 的链接，锚文本沿用现有标题。</dd></div>
+            </dl>
+          </li>
+        </ol>
+      </article>
+
+      <article class="dim-card dim-fail">
+        <header class="dim-head">
+          <h3 class="aj-caption">卡片与入口文案</h3>
+          <span class="sev sev-p1">不满足</span>
+        </header>
+        <ol class="bg-list">
+          <li>
+            <span class="prob-hd"><span class="sev sev-p1">P1</span></span>
+            <dl class="prob-facts">
+              <div><dt>核验结果</dt><dd>「产品」页签对应的 <code>.doc-directory</code> 在首包中为空节点。「其他资源」四张卡片有标题文字。首包 <code>h2</code> 仅「其他资源」。页签导航在首包中无「产品」「全部文档」文案，也不是带 <code>href</code> 的真链。</dd></div>
+              <div><dt>发现问题</dt><dd>文档中心的主体（热门文档、开发场景等）不在首包 HTML 里，依赖客户端填充。</dd></div>
+              <div><dt>影响判断</dt><dd>Agent 读首包时看不到文档卡片在介绍什么，只能看到壳和「其他资源」四词。</dd></div>
+              <div><dt>处理建议</dt><dd>见<a href="#fix-directory">修改建议 02</a>：把热门文档、热门资源、开发场景等区块标题和链接写进首包，不要只在 hydration 后出现。</dd></div>
+            </dl>
+          </li>
+        </ol>
+      </article>
+      </div>
+    </section>
+
+    <section class="section" id="optimized">
+      <h2>修改建议</h2>
+      <p class="page-lead">两条不满足各改一块。红为现网，绿为改完。上线后用源代码验收。</p>
+      <h3>01 · 真链与锚文本：「其他资源」四张卡</h3>
+      <article class="fix-block" id="fix-links">
+        <p class="fix-meta">四张卡根节点改成带 <code>href</code> 的 <code>a</code>。验收：源代码搜「昇腾学堂」，该行有 <code>href</code>。</p>
+        <figure class="file-sample" aria-label="其他资源对照">
+          <figcaption>
+            <span><code>HTML</code>（建议稿）</span>
+            <button type="button" class="btn-copy-url" aria-label="复制">
+              <svg class="icon-copy" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.2"/><path d="M10.5 5.5V4A1.5 1.5 0 0 0 9 2.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5" stroke="currentColor" stroke-width="1.2"/></svg>
+              <svg class="icon-check" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.2 6.4 11l6.1-6.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </figcaption>
+          <pre><code class="language-html"><span class="now">&lt;div class="card-item"&gt;昇腾学堂&lt;/div&gt;</span>
+<span class="add">&lt;a class="card-item" href="https://www.hiascend.com/developer/Ascend-School"&gt;昇腾学堂&lt;/a&gt;</span>
+
+<span class="now">&lt;div class="card-item"&gt;资源下载中心&lt;/div&gt;</span>
+<span class="add">&lt;a class="card-item" href="https://www.hiascend.com/developer/download"&gt;资源下载中心&lt;/a&gt;</span>
+
+<span class="now">&lt;div class="card-item"&gt;固件与驱动&lt;/div&gt;</span>
+<span class="add">&lt;a class="card-item" href="https://www.hiascend.com/hardware/firmware-drivers"&gt;固件与驱动&lt;/a&gt;</span>
+
+<span class="now">&lt;div class="card-item"&gt;ModelZoo&lt;/div&gt;</span>
+<span class="add">&lt;a class="card-item" href="https://www.hiascend.com/software/modelzoo"&gt;ModelZoo&lt;/a&gt;</span></code></pre>
+        </figure>
+      </article>
+      <h3>02 · 卡片与入口文案：热门区块与目录</h3>
+      <article class="fix-block" id="fix-directory">
+        <p class="fix-meta">首包写出区块标题和分类链接，不要空壳。验收：源代码有「热门文档」「开发场景」；搜「Ascend C」，该行有 <code>href</code>。</p>
+        <figure class="file-sample" aria-label="目录对照">
+          <figcaption>
+            <span><code>HTML</code>（建议稿）</span>
+            <button type="button" class="btn-copy-url" aria-label="复制">
+              <svg class="icon-copy" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.2"/><path d="M10.5 5.5V4A1.5 1.5 0 0 0 9 2.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5" stroke="currentColor" stroke-width="1.2"/></svg>
+              <svg class="icon-check" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.2 6.4 11l6.1-6.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </figcaption>
+          <pre><code class="language-html"><span class="now">&lt;div class="hot-document"&gt;&lt;/div&gt;
+&lt;div class="hot-resource"&gt;&lt;/div&gt;
+&lt;div class="doc-directory"&gt;&lt;/div&gt;</span>
+<span class="add">&lt;div class="hot-document"&gt;
+  &lt;div class="header-title"&gt;热门文档&lt;/div&gt;
+  &lt;a class="hot-doc-link" href="https://www.hiascend.com/cann/download"&gt;CANN软件快速安装&lt;/a&gt;
+  &lt;a class="hot-doc-link" href="https://www.hiascend.com/document/redirect/CannCommunityOplist"&gt;CANN算子库&lt;/a&gt;
+  &lt;a class="hot-doc-link" href="https://www.hiascend.com/document/redirect/CannCommunityOpdevAscendC"&gt;Ascend C算子开发&lt;/a&gt;
+  &lt;a class="hot-doc-link" href="https://www.hiascend.com/document/redirect/MindSpeedoverview"&gt;MindSpeed是什么&lt;/a&gt;
+  &lt;a class="hot-doc-link" href="https://www.hiascend.com/document/redirect/PyTorchNativeapi"&gt;PyTorch原生API支持度&lt;/a&gt;
+  &lt;a class="hot-doc-link" href="https://www.hiascend.com/document/redirect/GeneralPerformanceIssue"&gt;MindStudio性能问题通用定位&lt;/a&gt;
+  &lt;a class="hot-doc-link" href="https://docs.vllm.ai/projects/vllm-ascend-cn/zh-cn/latest/tutorials/models/Qwen3-Dense.html"&gt;vLLM模型教程&lt;/a&gt;
+  &lt;a class="hot-doc-link" href="https://www.hiascend.com/document/detail/zh/Glossary/productform/hardwaredesc_0001.html"&gt;昇腾产品形态说明&lt;/a&gt;
+&lt;/div&gt;
+
+&lt;div class="hot-resource"&gt;
+  &lt;div class="header-title"&gt;热门资源&lt;/div&gt;
+  &lt;span class="card-title-pc"&gt;入门视频&lt;/span&gt;
+  &lt;span class="card-title-pc"&gt;兼容性查询&lt;/span&gt;
+  &lt;span class="card-title-pc"&gt;昇腾模型查询助手&lt;/span&gt;
+  &lt;span class="card-title-pc"&gt;昇腾镜像仓库&lt;/span&gt;
+  &lt;span class="card-title-pc"&gt;官方技术文章&lt;/span&gt;
+  &lt;span class="card-title-pc"&gt;版本配套查询助手&lt;/span&gt;
+&lt;/div&gt;
+
+&lt;div class="doc-directory"&gt;
+  &lt;div class="first-title"&gt;开发场景&lt;/div&gt;
+  &lt;div class="second-title"&gt;算子开发&lt;/div&gt;
+  &lt;a class="doc-directory-link" href="https://www.hiascend.com/cn/developer/operator?tab=ascendc"&gt;Ascend C算子开发&lt;/a&gt;
+  &lt;a class="doc-directory-link" href="https://www.hiascend.com/cn/developer/operator?tab=catlass"&gt;CATLASS 算子开发&lt;/a&gt;
+  &lt;a class="doc-directory-link" href="https://www.hiascend.com/cn/developer/operator?tab=triton"&gt;Triton 算子开发&lt;/a&gt;
+  &lt;div class="second-title"&gt;训练开发&lt;/div&gt;
+  &lt;a class="doc-directory-link" href="https://www.hiascend.com/cn/developer/training?tab=tab1"&gt;大语言模型训练&lt;/a&gt;
+  &lt;a class="doc-directory-link" href="https://www.hiascend.com/cn/developer/training?tab=tab2"&gt;多模态模型训练&lt;/a&gt;
+  &lt;a class="doc-directory-link" href="https://www.hiascend.com/cn/developer/training?tab=tab3"&gt;强化学习训练&lt;/a&gt;
+  &lt;a class="doc-directory-link" href="https://www.hiascend.com/cn/developer/training?tab=tab4"&gt;分布式训练加速库&lt;/a&gt;
+  &lt;a class="doc-directory-link" href="https://www.hiascend.com/cn/developer/training?tab=tab5"&gt;自动驾驶模型训练&lt;/a&gt;
+  &lt;a class="doc-directory-link" href="https://www.hiascend.com/cn/developer/training?tab=tab6"&gt;传统模型训练&lt;/a&gt;
+  &lt;div class="second-title"&gt;推理开发&lt;/div&gt;
+  &lt;a class="doc-directory-link" href="https://www.hiascend.com/cn/developer/inference?tab=tab1"&gt;vLLM推理开发&lt;/a&gt;
+  &lt;a class="doc-directory-link" href="https://www.hiascend.com/cn/developer/inference?tab=tab2"&gt;SGLang 推理开发&lt;/a&gt;
+  &lt;a class="doc-directory-link" href="https://www.hiascend.com/cn/developer/inference?tab=tab3"&gt;MindIE 推理开发&lt;/a&gt;
+  &lt;div class="second-title"&gt;推荐开发&lt;/div&gt;
+  &lt;a class="doc-directory-link" href="https://www.hiascend.com/cn/developer/recommendation?tab=tab1"&gt;PyTorch场景&lt;/a&gt;
+  &lt;a class="doc-directory-link" href="https://www.hiascend.com/cn/developer/recommendation?tab=tab2"&gt;TensorFlow场景&lt;/a&gt;
+  &lt;a class="doc-directory-link" href="https://www.hiascend.com/cn/developer/recommendation?tab=tab3"&gt;算子开发场景&lt;/a&gt;
+  &lt;div class="first-title"&gt;软件产品&lt;/div&gt;
+  &lt;div class="second-title"&gt;三方资源&lt;/div&gt;
+  &lt;a class="doc-directory-link" href="https://docs.vllm.ai/projects/ascend/en/latest/getting_started/overview.html"&gt;vLLM&lt;/a&gt;
+  &lt;a class="doc-directory-link" href="https://triton-ascend.readthedocs.io/zh-cn/latest/release_note.html"&gt;Triton&lt;/a&gt;
+  &lt;a class="doc-directory-link" href="https://docs.sglang.io/docs/hardware-platforms/ascend-npus/getting-started/quick_start"&gt;SGLang&lt;/a&gt;
+  &lt;div class="second-title"&gt;应用使能&lt;/div&gt;
+  &lt;a class="doc-directory-link" href="https://www.hiascend.com/document/redirect/pytorchmindspeed"&gt;MindSpeed&lt;/a&gt;
+  &lt;a class="doc-directory-link" href="https://www.hiascend.com/document/redirect/mindie-index"&gt;MindIE&lt;/a&gt;
+  &lt;a class="doc-directory-link" href="https://www.hiascend.com/document/redirect/mindxsdk-overview"&gt;MindSDK&lt;/a&gt;
+  &lt;a class="doc-directory-link" href="https://www.hiascend.com/document/redirect/mindxdl"&gt;MindCluster&lt;/a&gt;
+  &lt;a class="doc-directory-link" href="https://www.hiascend.com/document/redirect/mindxedge-overview"&gt;MindEdge&lt;/a&gt;
+  &lt;div class="second-title"&gt;AI框架&lt;/div&gt;
+  &lt;a class="doc-directory-link" href="https://www.hiascend.com/document/redirect/pytorchuserguide"&gt;TorchNPU&lt;/a&gt;
+  &lt;a class="doc-directory-link" href="https://www.hiascend.com/document/redirect/tfcommunityguide"&gt;TensorFlow&lt;/a&gt;
+  &lt;div class="second-title"&gt;全流程开发工具链&lt;/div&gt;
+  &lt;a class="doc-directory-link" href="https://www.hiascend.com/document/redirect/MindStudioUserGuide"&gt;MindStudio&lt;/a&gt;
+  &lt;div class="second-title"&gt;异构计算架构&lt;/div&gt;
+  &lt;a class="doc-directory-link" href="https://www.hiascend.com/document/redirect/canncovervire_community"&gt;CANN&lt;/a&gt;
+  &lt;div class="first-title"&gt;硬件产品&lt;/div&gt;
+  &lt;a class="doc-directory-link" href="https://info.support.huawei.com/computing/enterprise/home"&gt;计算信息中心&lt;/a&gt;
+  &lt;div class="second-title"&gt;加速模块&lt;/div&gt;
+  &lt;a class="doc-directory-link" href="https://www.hiascend.com/document/detail/zh/Atlas%20200I%20A2/260RC1/GrowthMap/index.html"&gt;Atlas 200I A2&lt;/a&gt;
+  &lt;div class="second-title"&gt;加速卡&lt;/div&gt;
+  &lt;a class="doc-directory-link" href="https://support.huawei.com/enterprise/zh/edge-computing-and-server/atlas-350-pid-266151795"&gt;Atlas 350&lt;/a&gt;
+  &lt;a class="doc-directory-link" href="https://support.huawei.com/enterprise/zh/ascend-computing/a300i-a2-pid-260323393"&gt;Atlas 300I A2&lt;/a&gt;
+  &lt;a class="doc-directory-link" href="https://support.huawei.com/enterprise/zh/ascend-computing/atlas-300v-pid-256209253"&gt;Atlas 300V&lt;/a&gt;
+  &lt;a class="doc-directory-link" href="https://support.huawei.com/enterprise/zh/ascend-computing/atlas-300v-pro-pid-253542321"&gt;Atlas 300V Pro&lt;/a&gt;
+  &lt;a class="doc-directory-link" href="https://support.huawei.com/enterprise/zh/ascend-computing/atlas-300i-pro-pid-251052354"&gt;Atlas 300I Pro&lt;/a&gt;
+  &lt;a class="doc-directory-link" href="https://support.huawei.com/enterprise/zh/ascend-computing/atlas-300i-duo-pid-252823107"&gt;Atlas 300I Duo&lt;/a&gt;
+  &lt;div class="second-title"&gt;服务器&lt;/div&gt;
+  &lt;a class="doc-directory-link" href="https://support.huawei.com/enterprise/zh/edge-computing-and-server/atlas-650e-pid-268873481"&gt;Atlas 650E&lt;/a&gt;
+  &lt;a class="doc-directory-link" href="https://support.huawei.com/enterprise/zh/edge-computing-and-server/atlas-650-pid-269176465"&gt;Atlas 650&lt;/a&gt;
+  &lt;a class="doc-directory-link" href="https://support.huawei.com/enterprise/zh/edge-computing-and-server/atlas-800i-a3-server-pid-268645281"&gt;Atlas 800I A3  Server&lt;/a&gt;
+  &lt;a class="doc-directory-link" href="https://support.huawei.com/enterprise/zh/ascend-computing/atlas-800t-a2-pid-254184887"&gt;Atlas 800T A2&lt;/a&gt;
+  &lt;a class="doc-directory-link" href="https://support.huawei.com/enterprise/zh/ascend-computing/atlas-800i-a2-2up-pid-263025375"&gt;Atlas 800I A2 2UP&lt;/a&gt;
+  &lt;a class="doc-directory-link" href="https://support.huawei.com/enterprise/zh/ascend-computing/atlas-800i-a2-pid-261457531"&gt;Atlas 800I A2&lt;/a&gt;
+  &lt;a class="doc-directory-link" href="https://support.huawei.com/enterprise/zh/ascend-computing/a800-3000-pid-250743608"&gt;Atlas 800 3000&lt;/a&gt;
+  &lt;a class="doc-directory-link" href="https://support.huawei.com/enterprise/zh/ascend-computing/a500-pro-3000-pid-251168992"&gt;Atlas 500 Pro&lt;/a&gt;
+  &lt;div class="second-title"&gt;风冷超节点&lt;/div&gt;
+  &lt;a class="doc-directory-link" href="https://support.huawei.com/enterprise/zh/atlas-computing/atlas-850e-pid-265102853"&gt;Atlas 850E&lt;/a&gt;
+  &lt;a class="doc-directory-link" href="https://support.huawei.com/enterprise/zh/atlas-computing/atlas-850-pid-266151853"&gt;Atlas 850&lt;/a&gt;
+  &lt;a class="doc-directory-link" href="https://support.huawei.com/enterprise/zh/atlas-computing/atlas-800t-a3-pid-261716443"&gt;Atlas 800T A3&lt;/a&gt;
+  &lt;a class="doc-directory-link" href="https://support.huawei.com/enterprise/zh/atlas-computing/atlas-800i-a3-pid-264117745"&gt;Atlas 800I A3&lt;/a&gt;
+  &lt;div class="second-title"&gt;液冷超节点&lt;/div&gt;
+  &lt;a class="doc-directory-link" href="https://support.huawei.com/enterprise/zh/atlas-computing/atlas-950-superpod-pid-263550474"&gt;Atlas 950 SuperPoD&lt;/a&gt;
+  &lt;a class="doc-directory-link" href="https://support.huawei.com/enterprise/zh/ascend-computing/atlas-900-a3-superpod-pid-261207247"&gt;Atlas 900 A3 SuperPoD&lt;/a&gt;
+  &lt;a class="doc-directory-link" href="https://support.huawei.com/enterprise/zh/ascend-computing/atlas-900-a2-pod-pid-254184911"&gt;Atlas 900 A2 PoD&lt;/a&gt;
+  &lt;div class="second-title"&gt;HDK&lt;/div&gt;
+  &lt;a class="doc-directory-link" href="https://support.huawei.com/enterprise/zh/atlas-computing/ascend-hdk-pid-252764743"&gt;HDK&lt;/a&gt;
+  &lt;div class="first-title"&gt;解决方案&lt;/div&gt;
+  &lt;a class="doc-directory-link" href="https://support.huawei.com/enterprise/zh/ascend-computing/ascend-training-solution-pid-258915853"&gt;昇腾训练解决方案&lt;/a&gt;
+  &lt;a class="doc-directory-link" href="https://support.huawei.com/enterprise/zh/ascend-computing/ascend-inference-solution-pid-258915651"&gt;昇腾推理解决方案&lt;/a&gt;
+&lt;/div&gt;</span></code></pre>
+        </figure>
+      </article>
+      <h3>修改前后对照</h3>
+      <div class="diff-card">
+        <table class="probe-table">
+          <thead>
+            <tr>
+              <th>配置项</th>
+              <th>当前情况</th>
+              <th>建议处理</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>其他资源四卡</td>
+              <td><code>div.card-item</code>，无 <code>href</code></td>
+              <td>建议增加：根节点改为带实测地址的 <code>a</code></td>
+            </tr>
+            <tr>
+              <td>热门文档 / 热门资源 / 文档目录</td>
+              <td>首包为空节点</td>
+              <td>建议增加：首包写出区块标题和可点链接（示意见上，不代替全站清单）</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <h3 id="tbd">待确认事项</h3>
+      <p class="tbd-note">以下事项需要您确认入口范围或实际跳转地址后，再更新到正式配置。</p>
+      <ol class="bg-list">
+        <li>
+          <span class="sev sev-ask">待确认</span>
+          <span>「热门资源」六张卡现网无 <code>href</code>，建议稿仍为文案占位。点开后的正式地址是什么？</span>
+        </li>
+        <li>
+          <span class="sev sev-ask">待确认</span>
+          <span>目录分类名与链接来自截图对照，是否与当前运营主推一致？未核验地址不写入确定性配置。</span>
+        </li>
+        <li>
+          <span class="sev sev-ask">待确认</span>
+          <span>「全部文档」页签是否另出报告？本页只核默认「产品」侧。</span>
+        </li>
+      </ol>
+    </section>
+  </main>
+</div>
+
+<script>
+(function () {
+  var btn = document.getElementById('btn-export-pdf');
+  if (btn) btn.addEventListener('click', function () { window.print(); });
+  document.querySelectorAll('.btn-copy-url').forEach(function (copyBtn) {
+    copyBtn.addEventListener('click', function () {
+      var text = copyBtn.getAttribute('data-copy') || '';
+      if (!text) {
+        var sample = copyBtn.closest('.file-sample');
+        var pre = sample && sample.querySelector('pre');
+        text = pre ? pre.textContent.replace(/^\n+|\n+$/g, '') : '';
+      }
+      if (!text) return;
+      function done() {
+        copyBtn.classList.add('is-copied');
+        copyBtn.setAttribute('aria-label', '已复制');
+        setTimeout(function () {
+          copyBtn.classList.remove('is-copied');
+          copyBtn.setAttribute('aria-label', '复制');
+        }, 1500);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done);
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        done();
+      }
+    });
+  });
+})();
+</script>
+<script src="assets/js/site-config.js"></script>
+<script src="assets/js/site-init.js?v=20261120c"></script>
+</body>
+</html>

@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>部署 llms.txt 索引目录 · Skill · AI 亲和原则</title>
   <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/skill-entry-type.css">
 <style>
   .topbar {
     position: fixed; top: 0; left: 0; right: 0; z-index: 200;
@@ -117,8 +118,16 @@
   }
   .bg-list li + li { margin-top: 10px; }
   .bg-list strong { font-weight: 650; }
+  .section-subh {
+    font-size: 16px;
+    font-weight: 650;
+    line-height: 24px;
+    margin: 20px 0 12px;
+    color: var(--color-text);
+  }
   #overview > h2,
   #overview .page-lead,
+  #examples > h2,
   #usage > h2 {
     text-align: left;
   }
@@ -132,6 +141,46 @@
   #overview .bg-list {
     margin-bottom: var(--space-stack, 16px);
   }
+  #examples .probe-table {
+    border-collapse: separate;
+    border-spacing: 0;
+    overflow: hidden;
+    border-radius: 8px;
+    border: 1px solid #e8eef5;
+  }
+  #examples .probe-table th,
+  #examples .probe-table td {
+    border-right: 1px solid #e8eef5;
+    border-bottom: 1px solid #e8eef5;
+    border-top: none;
+    border-left: none;
+  }
+  #examples .probe-table th:last-child,
+  #examples .probe-table td:last-child { border-right: none; }
+  #examples .probe-table tbody tr:last-child > th,
+  #examples .probe-table tbody tr:last-child > td { border-bottom: none; }
+  #examples .probe-table thead tr:first-child > th { border-top: none; }
+  #examples .probe-table th:first-child,
+  #examples .probe-table td:first-child { border-left: none; }
+  #examples .probe-table th { width: auto; }
+  #overview .sev,
+  #examples .sev {
+    display: inline-block;
+    padding: 1px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 650;
+    line-height: 18px;
+  }
+  #overview .sev-p0,
+  #examples .sev-p0 { background: #fee2e2; color: #991b1b; }
+  #overview .sev-p1,
+  #examples .sev-p1 { background: #ffedd5; color: #9a3412; }
+  #overview .sev-fair,
+  #examples .sev-fair { background: #dbeafe; color: #1e40af; }
+  #overview .sev-ok,
+  #examples .sev-ok { background: #dcfce7; color: #166534; }
+  #overview .sev-opt { background: #f0fdf4; color: #166534; }
   .probe-table {
     width: 100%;
     border-collapse: separate;
@@ -154,7 +203,21 @@
   .probe-table td:first-child { border-left: 1px solid #e8eef5; }
   .probe-table th { background: #f5f6f8; font-weight: 650; width: 22%; }
   .probe-table code { font-size: 12px; }
-  #usage .probe-table {
+  #overview .probe-table {
+    margin: 0 0 var(--space-stack, 16px);
+  }
+  #overview .probe-table th { width: auto; }
+  #grade-items,
+  #status-items,
+  #deliverables { table-layout: fixed; }
+  #grade-items th:first-child,
+  #grade-items td:first-child,
+  #status-items th:first-child,
+  #status-items td:first-child,
+  #deliverables th:first-child,
+  #deliverables td:first-child { width: 191px; }
+  #usage .probe-table,
+  #overview .probe-table {
     border-collapse: separate;
     border-spacing: 0;
     overflow: hidden;
@@ -162,19 +225,28 @@
     border: 1px solid #e8eef5;
   }
   #usage .probe-table th,
-  #usage .probe-table td {
+  #usage .probe-table td,
+  #overview .probe-table th,
+  #overview .probe-table td {
     border-right: 1px solid #e8eef5;
     border-bottom: 1px solid #e8eef5;
     border-top: none;
     border-left: none;
   }
   #usage .probe-table th:last-child,
-  #usage .probe-table td:last-child { border-right: none; }
+  #usage .probe-table td:last-child,
+  #overview .probe-table th:last-child,
+  #overview .probe-table td:last-child { border-right: none; }
   #usage .probe-table tbody tr:last-child > th,
-  #usage .probe-table tbody tr:last-child > td { border-bottom: none; }
-  #usage .probe-table thead tr:first-child > th { border-top: none; }
+  #usage .probe-table tbody tr:last-child > td,
+  #overview .probe-table tbody tr:last-child > th,
+  #overview .probe-table tbody tr:last-child > td { border-bottom: none; }
+  #usage .probe-table thead tr:first-child > th,
+  #overview .probe-table thead tr:first-child > th { border-top: none; }
   #usage .probe-table th:first-child,
-  #usage .probe-table td:first-child { border-left: none; }
+  #usage .probe-table td:first-child,
+  #overview .probe-table th:first-child,
+  #overview .probe-table td:first-child { border-left: none; }
   .skill-detail-actions {
     display: flex;
     flex-wrap: wrap;
@@ -209,26 +281,6 @@
   .skill-detail-actions a.is-primary:hover {
     opacity: 0.92;
     color: #fff;
-  }
-  .skill-demo-shot {
-    margin: var(--space-stack, 16px) 0 0;
-    padding: 0;
-    border: 1px solid #e8eef5;
-    border-radius: 8px;
-    overflow: hidden;
-    background: #fff;
-    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.06);
-  }
-  .skill-demo-shot a {
-    display: block;
-    line-height: 0;
-  }
-  .skill-demo-shot img {
-    display: block;
-    width: 100%;
-    height: 561px;
-    object-fit: cover;
-    object-position: top center;
   }
   body.inner-page[data-page="skill-detail"] .main-content > .crumb {
     position: sticky;
@@ -324,46 +376,152 @@
 
     <section class="section" id="overview">
       <h2>这个 Skill 做什么</h2>
-      <p class="page-lead">这是一份用于检查与优化 <code>llms.txt</code> 的 Skill 说明。它适合在站点需要面向大模型 / Agent 提供精选知识入口时使用：先诊断现有入口与候选页面，再输出报告，并给出一份建议版 <code>llms.txt</code>。依据见<a href="principles-llms.html">部署 llms.txt 索引目录</a>。</p>
+      <p class="page-lead"><strong>面向用户：</strong>GEO、内容运营、研发或运维。</p>
+      <p class="page-lead">检查约定路径下的 <code>llms.txt</code>，识别入口不可读、精选形态及声明缺失等问题。核验按分项给出档位并收成总体结论。修改建议分三态：足够优秀则切法不改，可给把问题改掉的文本建议稿；空白只出一套直接方案（禁止「保持」）；不完善则方案一贴近当前、方案二可更优。对照与处理事项随三态变化。配置落地由研发或运维执行。核验依据见<a href="principles-llms.html">部署 llms.txt 索引目录</a>。Sitemap 不能当作精选索引。</p>
+      <h3 class="section-subh">总体诊断档位</h3>
+      <p class="page-lead">针对本次诊断。由分项诊断档位与问题优先级收成一档，对应报告开头结论句。约定路径 404 记未配置，不单独降为尚不完整；403 记不满足，按表收成。</p>
+      <table class="probe-table" id="grade-items">
+        <thead>
+          <tr>
+            <th>档位</th>
+            <th>判定标准</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="sev sev-ok">整体完整</span></td>
+            <td>分项均为「已满足」，且无 P0、P1 级问题。</td>
+          </tr>
+          <tr>
+            <td><span class="sev sev-fair">基本完整</span></td>
+            <td>分项无「不满足」、无 P0 级问题；可有「可优化」「待确认」或 P2 级问题。</td>
+          </tr>
+          <tr>
+            <td><span class="sev sev-p1">尚不完整</span></td>
+            <td>分项有「不满足」，或有 P0、P1 级问题。</td>
+          </tr>
+        </tbody>
+      </table>
+      <h3 class="section-subh">分项诊断要素</h3>
+      <p class="page-lead">分别核验以下五项，与报告结论表一一对应。</p>
       <ol class="bg-list">
-        <li>诊断：检查 <code>/llms.txt</code> 入口是否可发现，现有精选是否合理。</li>
-        <li>报告：生成独立 HTML 报告，说明当前入口、筛选依据与数据缺口；顶栏可导出 PDF，没有站点侧栏。</li>
-        <li>优化稿：在报告中附建议版 <code>llms.txt</code>，顶栏可单独下载。</li>
+        <li><strong>入口可达</strong>：约定路径 <code>/llms.txt</code> 是否可获取、正文是否可读。</li>
+        <li><strong>精选形态</strong>：是否为站点名 + 栏目 + 条目的精选索引，而不是 Sitemap 全量拷贝。</li>
+        <li><strong>robots.txt 声明</strong>：是否以绝对 URL 声明本文件。声明不是文件有效的必要条件。</li>
+        <li><strong>索引边界</strong>：是否把 Sitemap 全量当作精选；条目是否可核验。</li>
+        <li><strong>收录范围</strong>：文档站、分册等是否纳入，需业务确认。</li>
       </ol>
+      <h3 class="section-subh">分项诊断档位</h3>
+      <p class="page-lead">针对每一项诊断要素，对应结论表。</p>
+      <table class="probe-table" id="status-items">
+        <thead>
+          <tr>
+            <th>档位</th>
+            <th>判定标准</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="sev sev-ok">已满足</span></td>
+            <td>该项实测达标。</td>
+          </tr>
+          <tr>
+            <td><span class="sev sev-opt">可优化</span></td>
+            <td>该项已达标，精选或发现入口仍可加强。未声明 <code>LLMs.txt:</code> 不构成文件无效。</td>
+          </tr>
+          <tr>
+            <td><span class="sev sev-fair">待确认</span></td>
+            <td>该项需业务确认策略或路径，不据此判不合规。</td>
+          </tr>
+          <tr>
+            <td><span class="sev sev-p1">不满足</span></td>
+            <td>该项缺失或实测失败。约定路径 403 记不满足，不推断文件实际存在。</td>
+          </tr>
+          <tr>
+            <td><span class="sev sev-miss">未配置</span></td>
+            <td>确认 404，或无正文因而无法核验该项。无正文时精选形态、索引边界记未配置，不得写成已满足。</td>
+          </tr>
+        </tbody>
+      </table>
+      <h3 class="section-subh">诊断后交付物</h3>
+      <table class="probe-table" id="deliverables">
+        <thead>
+          <tr>
+            <th>交付物</th>
+            <th>触发条件</th>
+            <th>描述</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>诊断报告</td>
+            <td>每次核验</td>
+            <td>独立 HTML，包含诊断结论、问题说明、修改建议、配置对照和待确认事项，支持 PDF 导出</td>
+          </tr>
+          <tr>
+            <td>配置建议稿</td>
+            <td>现网不完善，或空白且要给结构方案时</td>
+            <td>足够优秀：切法不改，可给把问题改掉的文本建议稿。空白：只出一套（精选单文件或根门户 + 分册），禁止「保持」。不完善：方案一贴近当前，方案二可更优。对照与处理事项随三态变化。仅已核验绝对 URL，不编造，不把 Sitemap 全量拷入</td>
+          </tr>
+        </tbody>
+      </table>
       <div class="skill-detail-actions">
         <a class="is-primary" href="exports/llms-txt-generate.zip" download="llms-txt-generate.zip">下载 Skill</a>
-        <a href="llms-audit-huaweicloud.html">查看示例报告</a>
       </div>
-      <figure class="skill-demo-shot">
-        <a href="llms-audit-huaweicloud.html">
-          <img src="assets/skills/llms-audit-huaweicloud-preview.png" alt="华为云 llms.txt 配置诊断示例报告截图" width="998" height="561">
-        </a>
-      </figure>
+    </section>
+
+    <section class="section" id="examples">
+      <h2>示例报告</h2>
+      <p class="page-lead">以下示例展示实际诊断报告的结构和呈现方式。各站点的诊断结论均依据实际核验结果生成。</p>
+      <table class="probe-table">
+        <thead>
+          <tr>
+            <th>站点</th>
+            <th>现网 llms.txt</th>
+            <th>诊断档位</th>
+            <th>基线日期</th>
+            <th>诊断报告</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>华为云</td>
+            <td><a href="https://www.huaweicloud.com/llms.txt" target="_blank" rel="noopener">查看 llms.txt</a></td>
+            <td><span class="sev sev-p1">尚不完整</span></td>
+            <td>2026-10-19</td>
+            <td><a href="llms-audit-huaweicloud.html">查看报告</a></td>
+          </tr>
+          <tr>
+            <td>华为云文档</td>
+            <td><a href="https://support.huaweicloud.com/llms.txt" target="_blank" rel="noopener">查看 llms.txt</a></td>
+            <td><span class="sev sev-fair">基本完整</span></td>
+            <td>2026-11-26</td>
+            <td><a href="llms-audit-support-huaweicloud.html">查看报告</a></td>
+          </tr>
+          <tr>
+            <td>openEuler</td>
+            <td><a href="https://www.openeuler.openatom.cn/llms.txt" target="_blank" rel="noopener">查看 llms.txt</a></td>
+            <td><span class="sev sev-fair">基本完整</span></td>
+            <td>2026-11-26</td>
+            <td><a href="llms-audit-openeuler.html">查看报告</a></td>
+          </tr>
+        </tbody>
+      </table>
     </section>
 
     <section class="section" id="usage">
-      <h2>如何触发</h2>
+      <h2>如何使用</h2>
       <ol class="bg-list">
-        <li>下载 Skill 包，放到 Agent 可读取的 skills 目录（如 <code>.cursor/skills/llms-txt-generate/</code>）。</li>
-        <li>在对话中用 <code>/llms-txt-generate</code> 唤起；斜杠后写站点根 URL。没有地址时，Agent 会先追问。Sitemap 由 Skill 从 robots 或 <code>/sitemap.xml</code> 发现，不必另交。</li>
+        <li>下载 Skill 包，放入 Agent 可读取的 Skills 目录，例如 <code>.cursor/skills/llms-txt-generate/</code>。</li>
+        <li>在对话中输入 <code>/llms-txt-generate</code>，并提供站点根地址。未提供地址时，Agent 会先询问。Sitemap 由 Skill 自行发现，不必另交。</li>
+        <li>Agent 完成核验后，生成独立 HTML 诊断报告。建议稿是否出现、出一套还是两套，按现网三态决定。</li>
       </ol>
-      <table class="probe-table" style="margin-top:12px;margin-bottom:16px;width:100%">
-        <thead><tr><th>字段</th><th>必填</th><th>说明</th></tr></thead>
-        <tbody>
-          <tr><td>斜杠命令</td><td>是</td><td>用 <code>/llms-txt-generate</code> 明确唤起这个 Skill</td></tr>
-          <tr><td>站点根 URL</td><td>是</td><td>如 <code>https://www.huaweicloud.com/</code></td></tr>
-          <tr><td>抓取表 CSV</td><td>可选</td><td>有则精选更准。不交也能跑，改用 Sitemap 弱输入，报告会标明质量受限</td></tr>
-        </tbody>
-      </table>
       <div class="prompt-card" aria-label="用户输入示例">
-        <p class="prompt-card-label">用户可以这样输入</p>
+        <p class="prompt-card-label">输入示例</p>
         <ul>
           <li><span class="slash-tag">/llms-txt-generate</span>诊断 https://www.huaweicloud.com/</li>
         </ul>
       </div>
-      <ol class="bg-list" start="3">
-        <li>生成结果是一份独立 HTML（Part1 当前分析 + Part2 可下载优化稿）。可对照 <a href="llms-audit-huaweicloud.html">华为云示例</a>。</li>
-      </ol>
     </section>
   </main>
 </div>

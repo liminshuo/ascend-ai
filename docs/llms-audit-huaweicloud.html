@@ -1,15 +1,11 @@
 <!DOCTYPE html>
-<!--
-  llms-txt-generate report template.
-  Fill placeholders named like SITE_NAME / STATS_ROWS / OPTIMIZED_LLMS_HTML
-  (see SKILL.md). Do not put live placeholder tokens in this comment block.
--->
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>llms.txt 配置诊断 · 华为云 huaweicloud.com · AI 亲和原则</title>
   <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/skill-entry-type.css">
 <style>
   .topbar {
     position: fixed; top: 0; left: 0; right: 0; z-index: 200;
@@ -37,13 +33,6 @@
   }
   .topbar .brand span { color: var(--color-primary); }
   .topbar .brand:hover { text-decoration: none; opacity: 0.9; }
-  .topbar-actions {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-  }
   body.inner-page .page-wrapper { min-height: 100vh; }
 
   .page-header {
@@ -98,22 +87,37 @@
     font-weight: 700;
     line-height: var(--text-h2-lh, 36px);
     letter-spacing: -0.01em;
-    margin-top: 0;
-    margin-bottom: var(--space-stack, 16px);
-    padding-top: var(--space-h2-pad-y, 16px);
-    padding-bottom: 0;
+    margin-top: 0 !important;
+    margin-bottom: var(--space-stack, 16px) !important;
+    padding-top: var(--space-h2-pad-y, 16px) !important;
+    padding-bottom: var(--space-h2-pad-y, 16px) !important;
     border-bottom: none;
     color: var(--color-text);
+  }
+  body.inner-page.agent-entry-page .main-content #optimized > h2 {
+    margin-bottom: 0 !important;
   }
   body.inner-page.agent-entry-page .main-content .section > h3 {
     font-size: var(--text-h3, 18px);
     font-weight: var(--text-h3-weight, 650);
     line-height: var(--text-h3-lh, 28px);
     letter-spacing: -0.01em;
-    margin-top: 0;
-    margin-bottom: var(--space-stack, 16px);
-    padding-top: var(--space-h3-pad-y, 16px);
-    padding-bottom: var(--space-h3-pad-y, 16px);
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+    padding-top: var(--space-h3-pad-y, 16px) !important;
+    padding-bottom: var(--space-h3-pad-y, 16px) !important;
+    border-bottom: none;
+    color: var(--color-text);
+  }
+  body.inner-page.agent-entry-page .main-content #optimized > h4,
+  body.inner-page.agent-entry-page .main-content #optimized > h4.aj-caption {
+    font-size: var(--text-h4, 14px);
+    font-weight: var(--text-h4-weight, 650);
+    line-height: var(--text-h4-lh, 22px);
+    margin-top: 0 !important;
+    margin-bottom: 16px !important;
+    padding-top: var(--space-h4-pad-y, 16px) !important;
+    padding-bottom: 0 !important;
     border-bottom: none;
     color: var(--color-text);
   }
@@ -121,17 +125,22 @@
     margin-top: 0;
   }
   body.inner-page.agent-entry-page .main-content > .section {
-    margin-bottom: 32px;
+    margin-bottom: var(--space-stack, 16px) !important;
   }
-  body.inner-page.agent-entry-page .main-content .section > h3.aj-caption {
-    margin: 0 0 var(--space-stack, 16px);
-    padding-top: 0;
-    padding-bottom: 0;
+  body.inner-page.agent-entry-page .main-content .section > h3.aj-caption,
+  body.inner-page.agent-entry-page .main-content .section > p.aj-caption {
+    caption-side: top;
     text-align: left;
-    font-size: 14px;
-    line-height: 22px;
-    font-weight: 650;
+    font-size: 14px !important;
+    line-height: 22px !important;
+    font-weight: 650 !important;
+    padding: 0 0 16px !important;
+    margin: 0 !important;
     color: var(--color-text);
+  }
+  body.inner-page.agent-entry-page .main-content .section > h2 + h3.aj-caption,
+  body.inner-page.agent-entry-page .main-content .section > h2 + p.aj-caption {
+    margin-top: 0 !important;
   }
   .page-lead {
     margin: 0 0 var(--space-stack, 16px);
@@ -150,6 +159,154 @@
   }
   .bg-list li + li { margin-top: 10px; }
   .bg-list strong { font-weight: 650; }
+  #current-config ol.bg-list {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+  #current-config .dim-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 16px;
+  }
+  #current-config .dim-card {
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+  }
+  #current-config .reach-theme + .dim-card,
+  #current-config > .dim-card#problems,
+  #current-config .prio-legend + .dim-card {
+    margin-top: 16px;
+  }
+  #current-config .dim-head {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 16px;
+    padding: 6px 16px;
+  }
+  #current-config .dim-card.dim-ok .dim-head { background: rgba(220, 252, 231, 0.5); }
+  #current-config .dim-card.dim-fail .dim-head { background: rgba(255, 237, 213, 0.5); }
+  #current-config .dim-card.dim-ask .dim-head { background: rgba(224, 231, 255, 0.5); }
+  body.inner-page.agent-entry-page .main-content #current-config .dim-card > .dim-head > h3.aj-caption {
+    margin: 0 !important;
+    padding: 0 !important;
+    font-size: var(--text-body) !important;
+    font-weight: 650 !important;
+    line-height: 22px !important;
+    color: var(--color-text) !important;
+    background: none;
+    border-radius: 0;
+  }
+  #current-config .dim-head .sev {
+    box-sizing: border-box;
+    width: auto;
+    min-width: 64px;
+    margin-left: auto;
+    margin-right: 0;
+    padding: 1px 8px;
+    text-align: center;
+    white-space: nowrap;
+  }
+  #current-config .dim-card > ol.bg-list {
+    padding: 16px;
+  }
+  #current-config ol.bg-list li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 8px;
+    row-gap: 16px;
+    align-items: start;
+  }
+  #current-config ol.bg-list li:not(:has(.sev)) {
+    grid-template-columns: 1fr;
+  }
+  #current-config ol.bg-list .prob-hd {
+    display: contents;
+  }
+  #current-config ol.bg-list .prob-hd .sev {
+    grid-column: 1;
+    grid-row: 1;
+    margin-right: 0;
+    align-self: start;
+    box-sizing: border-box;
+    height: 22px;
+    display: inline-flex;
+    align-items: center;
+    vertical-align: 0;
+  }
+  #current-config ol.bg-list .prob-hd strong {
+    grid-column: 2;
+  }
+  #current-config ol.bg-list li:not(:has(.sev)) .prob-hd strong,
+  #current-config ol.bg-list li:not(:has(.sev)) .prob-bd {
+    grid-column: 1;
+  }
+  #current-config ol.bg-list .prob-bd {
+    grid-column: 2;
+    display: block;
+    margin: 0;
+  }
+  #current-config .prio-legend {
+    margin: 16px 0 0;
+    font-size: 12px;
+    line-height: 20px;
+    color: var(--color-text-secondary, #667085);
+  }
+  #current-config .prio-legend .sev { margin-right: 4px; }
+  #current-config .prob-facts {
+    display: contents;
+  }
+  #current-config ol.bg-list .prob-facts > div {
+    grid-column: 2;
+  }
+  #current-config ol.bg-list li:not(:has(.prob-hd .sev)) .prob-facts > div {
+    grid-column: 1;
+  }
+  #current-config .prob-facts > div {
+    display: grid;
+    grid-template-columns: 6.5em 1fr;
+    column-gap: 8px;
+    align-items: start;
+  }
+  #current-config .prob-facts dt {
+    margin: 0;
+    font-size: 12px !important;
+    line-height: 22px;
+    font-weight: 650;
+    color: #667085;
+  }
+  #current-config .prob-facts dd {
+    margin: 0;
+    font-size: var(--text-body);
+    line-height: 22px;
+  }
+  #current-config ol.bg-list .prob-bd code.tag-bad,
+  #current-config .prob-facts code.tag-bad {
+    background: #ffedd5;
+    color: #9a3412;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-weight: 650;
+  }
+  #current-config ol.bg-list .prob-bd code.tag-ok,
+  #current-config .prob-facts code.tag-ok {
+    background: #dcfce7;
+    color: #166534;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-weight: 650;
+  }
+  #current-config code {
+    font-size: 14px;
+    line-height: 22px;
+  }
   .sev {
     display: inline-block;
     margin-right: 6px;
@@ -164,7 +321,93 @@
   .sev-p1 { background: #ffedd5; color: #9a3412; }
   .sev-p2 { background: #fef9c3; color: #854d0e; }
   .sev-ok { background: #dcfce7; color: #166534; }
+  .sev-fair { background: #dbeafe; color: #1e40af; }
   .sev-ask { background: #e0e7ff; color: #3730a3; }
+  .sev-miss { background: #f3f4f6; color: #4b5563; }
+  #verdict .verdict-grade {
+    margin: 0 0 8px;
+    font-size: 18px;
+    line-height: 28px;
+    font-weight: 650;
+    color: var(--color-text);
+  }
+  #verdict .verdict-lead {
+    margin: 0 0 16px;
+    font-size: var(--text-body);
+    line-height: var(--text-body-lh, 22px);
+    font-weight: 400;
+    color: var(--color-text);
+  }
+  #verdict .verdict-mark {
+    font-weight: 700;
+  }
+  #verdict .verdict-mark.sev-ok { color: #166534; }
+  #verdict .verdict-mark.sev-fair { color: #1e40af; }
+  #verdict .verdict-mark.sev-p1 { color: #9a3412; }
+  #verdict .verdict-mark.sev-p0 { color: #991b1b; }
+  #verdict .verdict-card {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+  }
+  #verdict .verdict-card .probe-table {
+    margin: 0;
+    width: 100%;
+    table-layout: fixed;
+    font-size: 14px;
+    line-height: 22px;
+  }
+  #verdict .verdict-card .probe-table th,
+  #verdict .verdict-card .probe-table td {
+    border: none;
+    border-bottom: 1px solid #eef1f4;
+    padding: 14px 24px;
+    vertical-align: top;
+    background: transparent;
+  }
+  #verdict .verdict-card .probe-table thead tr:first-child > th {
+    border-top: none;
+    border-bottom: 1px solid #e5e7eb;
+    background: #f8fafc;
+    font-size: 12px;
+    line-height: 18px;
+    font-weight: 650;
+    letter-spacing: 0.02em;
+    color: #667085;
+    width: auto;
+  }
+  #verdict .verdict-card .probe-table th:first-child,
+  #verdict .verdict-card .probe-table td:first-child {
+    border-left: none;
+    width: 40%;
+    white-space: nowrap;
+    font-weight: 650;
+    color: var(--color-text);
+  }
+  #verdict .verdict-card .probe-table td:nth-child(2) {
+    width: 60%;
+    white-space: nowrap;
+  }
+  #verdict .verdict-card .probe-table td:nth-child(2) .sev {
+    box-sizing: border-box;
+    width: auto;
+    min-width: 64px;
+    margin-right: 0;
+    padding: 1px 8px;
+    text-align: center;
+    white-space: nowrap;
+  }
+  #verdict .verdict-card .probe-table th:last-child,
+  #verdict .verdict-card .probe-table td:last-child { border-right: none; }
+  #verdict .verdict-card .probe-table tbody tr:last-child > td { border-bottom: none; }
+  #verdict .verdict-card .probe-table tbody tr:nth-child(even) td { background: #fafbfc; }
 
   .file-sample {
     margin: 0 0 var(--space-stack, 16px);
@@ -218,10 +461,38 @@
     white-space: inherit;
   }
   .file-sample .cmt { color: #737373; }
+  .file-unavailable {
+    min-height: 140px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 8px;
+    padding: 28px 20px;
+    box-sizing: border-box;
+  }
+  .file-unavailable-status {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 28px;
+    letter-spacing: 0.02em;
+    color: #fca5a5;
+  }
+  .file-unavailable-meta {
+    margin: 0;
+    font-family: var(--font-mono, "SF Mono", ui-monospace, monospace);
+    font-size: 13px;
+    line-height: 20px;
+    color: #a3a3a3;
+  }
 
   #current-config .reach-theme {
     overflow: visible;
     margin: 0 0 var(--space-stack, 16px);
+  }
+  #current-config .reach-theme + .dim-card {
+    margin-top: 24px;
   }
   #current-config .llms-anno {
     --vendor-anno-col: 220px;
@@ -253,7 +524,7 @@
     flex-direction: column;
     gap: 8px;
     margin-top: 0;
-    white-space: normal;
+    white-space: pre;
   }
   #current-config .llms-sec {
     position: relative;
@@ -265,19 +536,30 @@
     background: rgba(255, 255, 255, 0.06);
     white-space: normal;
   }
+  #current-config .llms-sec.hl-1,
+  #current-config .llms-issue {
+    background: rgba(250, 204, 21, 0.12);
+  }
+  #current-config .llms-sec.hl-1 .anno-cap {
+    color: #9a3412;
+  }
+  #current-config .llms-sec.hl-1 .anno-name {
+    color: #9a3412;
+    background: #ffedd5;
+    padding: 1px 6px;
+    border-radius: 4px;
+    margin-top: 4px;
+  }
+  #current-config .llms-issue {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 2px -4px 0;
+    padding: 4px 4px;
+    border-radius: 4px;
+  }
   #current-config .llms-mod { display: none; }
   #current-config .llms-sec .llms-row { white-space: pre-wrap; display: block; position: static; }
-  #current-config .llms-row mark {
-    color: inherit;
-    font: inherit;
-    border-radius: 2px;
-    padding: 0 3px;
-    box-decoration-break: clone;
-    -webkit-box-decoration-break: clone;
-  }
-  #current-config .llms-row .hl-1 { background: rgba(250, 204, 21, 0.48); }
-  #current-config .llms-row .hl-2 { background: rgba(248, 113, 113, 0.45); }
-  #current-config .llms-row .hl-3 { background: rgba(167, 139, 250, 0.42); }
   #current-config .llms-pin {
     position: absolute;
     top: 50%;
@@ -335,12 +617,9 @@
     border-radius: 50%;
     background: #191919;
   }
-  @media (max-width: 960px) {
-    #current-config .llms-anno .file-sample { margin-right: 0; }
-    #current-config .llms-pin { display: none; }
-  }
 
   #optimized .file-sample {
+    margin-right: 0;
     background: #fafafa;
     border: 1px solid #e5e5e5;
     border-radius: 16px;
@@ -363,8 +642,102 @@
   }
   #optimized .file-sample .cmt { color: #737373; }
   #optimized .file-sample .add { background: rgba(34, 197, 94, 0.18); border-radius: 2px; padding: 0 3px; }
-  #optimized .file-sample .keep { background: rgba(167, 139, 250, 0.28); border-radius: 2px; padding: 0 3px; }
-  #optimized .file-sample .ask { background: rgba(250, 204, 21, 0.35); border-radius: 2px; padding: 0 3px; }
+  #optimized .file-sample .keep { background: none; border-radius: 0; padding: 0; }
+  #optimized .file-sample .ask { background: rgba(224, 231, 255, 0.85); border-radius: 2px; padding: 0 3px; }
+  #optimized .diff-card {
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0 0 16px;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+  }
+  #optimized .diff-card .probe-table {
+    margin: 0;
+    width: 100%;
+    table-layout: fixed;
+  }
+  #optimized .diff-card .probe-table th,
+  #optimized .diff-card .probe-table td {
+    padding: 12px 16px;
+    vertical-align: top;
+  }
+  #optimized .diff-card .probe-table th {
+    width: auto;
+  }
+  #optimized .diff-card .probe-table th:first-child,
+  #optimized .diff-card .probe-table td:first-child {
+    width: 33.33%;
+  }
+  #optimized > h3 + .draft-legend,
+  #optimized > h3 + .diff-card,
+  #optimized > h3 + .draft-caveat,
+  #optimized > h3 + .tbd-note,
+  #optimized > h3 + .file-sample,
+  #optimized > h4 + .draft-legend,
+  #optimized > h4 + .diff-card,
+  #optimized > h4 + .draft-caveat,
+  #optimized > h4 + .tbd-note,
+  #optimized > h4 + .file-sample {
+    margin-top: 16px;
+  }
+  #optimized .draft-legend {
+    padding: 0;
+    margin: 12px 0 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 14px;
+    line-height: 22px;
+    color: #525252;
+  }
+  #optimized .draft-legend code {
+    font-size: 14px;
+    line-height: 22px;
+  }
+  #optimized .draft-legend li {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  #optimized .draft-legend .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-top: 6px;
+    flex: 0 0 auto;
+  }
+  #optimized .draft-legend .dot.add { background: #4ade80; }
+  #optimized .draft-legend .dot.keep { background: #3b82f6; }
+  #optimized .draft-legend .dot.ask { background: #818cf8; }
+  #optimized ol.bg-list {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+  #optimized > h3#tbd {
+    text-align: left;
+    padding-left: 0;
+    margin-left: 0;
+  }
+  #optimized .draft-caveat,
+  #optimized .tbd-note {
+    margin: 0 0 12px;
+    font-size: var(--text-body);
+    line-height: 22px;
+    color: var(--color-text-secondary, #667085);
+  }
+  #optimized ol.bg-list li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 8px;
+    align-items: start;
+  }
+  #optimized ol.bg-list li .sev {
+    margin-right: 0;
+  }
 
   .probe-table {
     width: 100%;
@@ -386,16 +759,18 @@
   .probe-table thead tr:first-child > th { border-top: 1px solid #e8eef5; }
   .probe-table th:first-child,
   .probe-table td:first-child { border-left: 1px solid #e8eef5; }
-  .probe-table th { background: #f5f6f8; font-weight: 650; }
+  .probe-table th { background: #f5f6f8; font-weight: 650; width: 28%; }
   .probe-table code { font-size: 12px; }
 
+  @media (max-width: 960px) {
+    #current-config .llms-anno .file-sample,
+    #optimized .file-sample { margin-right: 0; }
+    #current-config .llms-pin { display: none; }
+  }
+
   .topbar .btn-export-pdf,
-  .btn-export-pdf,
-  .btn-download-llms {
+  .btn-export-pdf {
     appearance: none;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
     border: 1px solid #d0d5dd;
     background: #fff;
     color: var(--color-text, #191919);
@@ -406,30 +781,11 @@
     padding: 6px 12px;
     border-radius: 6px;
     cursor: pointer;
-    text-decoration: none;
-    box-sizing: border-box;
   }
   .topbar .btn-export-pdf:hover,
-  .btn-export-pdf:hover,
-  .btn-download-llms:hover {
+  .btn-export-pdf:hover {
     border-color: var(--color-primary, #1476ff);
     color: var(--color-primary, #1476ff);
-    text-decoration: none;
-  }
-  .btn-download-llms.is-primary {
-    border-color: var(--color-primary, #1476ff);
-    background: var(--color-primary, #1476ff);
-    color: #fff;
-  }
-  .btn-download-llms.is-primary:hover {
-    opacity: 0.92;
-    color: #fff;
-  }
-  .download-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin: 0 0 var(--space-stack, 16px);
   }
 
   @media print {
@@ -440,9 +796,8 @@
       print-color-adjust: exact;
     }
     .topbar,
-    .download-row,
+    .report-actions,
     .btn-export-pdf,
-    .btn-download-llms,
     #module-sidebar,
     .sidebar { display: none !important; }
     body.inner-page .page-wrapper,
@@ -461,18 +816,82 @@
       max-width: none !important;
       margin-inline: 0 !important;
     }
-    #current-config .llms-anno .file-sample {
+    #current-config .llms-anno .file-sample,
+    #optimized .file-sample {
       margin-right: 0 !important;
       break-inside: avoid;
     }
     #current-config .llms-pin { display: none !important; }
     .file-sample,
     .probe-table,
+    .dim-card,
     .bg-list { break-inside: avoid; }
     a[href]::after { content: none !important; }
   }
+
+  #current-config .llms-row mark {
+    color: inherit;
+    font: inherit;
+    border-radius: 2px;
+    padding: 0 3px;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+  #current-config .llms-row .hl-1 { background: rgba(250, 204, 21, 0.48); }
+  #current-config .llms-row .hl-2 { background: rgba(248, 113, 113, 0.45); }
+  #current-config .llms-sec.hl-2 {
+    background: rgba(248, 113, 113, 0.12);
+  }
+  #current-config .llms-sec.hl-2 .anno-cap { color: #991b1b; }
+  #current-config .llms-sec.hl-2 .anno-name {
+    color: #991b1b;
+    background: #fee2e2;
+    padding: 1px 6px;
+    border-radius: 4px;
+    margin-top: 4px;
+  }
+  .btn-download-llms {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #d0d5dd;
+    background: #fff;
+    color: var(--color-text, #191919);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 650;
+    line-height: 20px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    text-decoration: none;
+    box-sizing: border-box;
+  }
+  .btn-download-llms:hover {
+    border-color: var(--color-primary, #1476ff);
+    color: var(--color-primary, #1476ff);
+    text-decoration: none;
+  }
+  .btn-download-llms.is-primary {
+    border-color: var(--color-primary, #1476ff);
+    background: var(--color-primary, #1476ff);
+    color: #fff;
+  }
+  .btn-download-llms.is-primary:hover { opacity: 0.92; color: #fff; }
+  .download-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 var(--space-stack, 16px);
+  }
+  @media print {
+    .download-row, .btn-download-llms { display: none !important; }
+  }
 </style>
+
 </head>
+
 <body class="inner-page agent-entry-page" data-module="principles" data-page="llms-audit-huaweicloud" data-no-surface-tabs>
 
 <div class="topbar">
@@ -489,140 +908,266 @@
     </div>
     <p class="page-meta">
       示例站点：<a href="https://www.huaweicloud.com/llms.txt" target="_blank" rel="noopener">https://www.huaweicloud.com/llms.txt</a>
-      · 实测日期：2026-10-19
-      · 依据：<a href="principles-llms.html">部署 llms.txt 索引目录</a>
+      · 实测日期：2026-10-19（本轮基线核验；整改后需复测并更新日期）
+      · 依据：<a href="https://liminshuo.github.io/ascend-ai/principles-llms.html" target="_blank" rel="noopener">部署 llms.txt 索引目录</a>
     </p>
 
-    <section class="section" id="current-config">
-      <h2>Part1. 当前配置分析</h2>
-
-      <h3 class="aj-caption">当前 llms.txt（带标注）</h3>
-      <div class="reach-theme">
-        <div class="llms-anno">
-          <figure class="file-sample file-sample--robots-full" aria-label="huaweicloud.com/llms.txt 当前配置">
-            <figcaption><a href="https://www.huaweicloud.com/llms.txt" target="_blank" rel="noopener"><code>https://www.huaweicloud.com/llms.txt</code></a></figcaption>
-            <pre><code class="language-markdown"><span class="llms-secs"><span class="llms-sec"><span class="llms-mod">入口</span><span class="llms-row"><span class="llms-pin llms-pin--right" aria-hidden="true"><span class="anno-cap">入口<span class="anno-name">约定路径打不开</span></span><span class="anno-leader"></span><span class="anno-tip"></span></span><mark class="hl-2">GET /llms.txt → 403</mark></span></span>
-<span class="llms-sec"><span class="llms-mod">声明</span><span class="llms-row"><span class="llms-pin llms-pin--right" aria-hidden="true"><span class="anno-cap">robots<span class="anno-name">未声明绝对地址</span></span><span class="anno-leader"></span><span class="anno-tip"></span></span><span class="cmt"># robots.txt 无 LLMs.txt: 行</span></span></span>
-<span class="llms-sec"><span class="llms-mod">形态</span><span class="llms-row"><span class="llms-pin llms-pin--right" aria-hidden="true"><span class="anno-cap">形态<span class="anno-name">现网没有可给 Agent 读的索引</span></span><span class="anno-leader"></span><span class="anno-tip"></span></span><span class="cmt"># （无 # 站点名 / 无栏目 / 无条目）</span></span></span>
-<span class="llms-sec"><span class="llms-mod">边界</span><span class="llms-row"><span class="llms-pin llms-pin--right" aria-hidden="true"><span class="anno-cap">边界<span class="anno-name">Sitemap 不能当 llms 用</span></span><span class="anno-leader"></span><span class="anno-tip"></span></span><mark class="hl-1">sitemap.xml ≈ 1518 条 · lastmod 2018</mark></span></span></span></code></pre>
-          </figure>
-        </div>
+    <section class="section" id="verdict">
+      <h2>诊断结论</h2>
+      <p class="verdict-grade">当前约定路径下的 llms.txt <span class="verdict-mark sev-p1">尚不完整</span>。</p>
+      <p class="verdict-lead">约定路径 GET 403，无正文。robots 未声明该入口。本轮 P0：约定入口不可读。</p>
+      <div class="verdict-card">
+        <table class="probe-table">
+          <thead>
+            <tr>
+              <th>诊断要素</th>
+              <th>核验状态</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>入口可达</td>
+              <td><span class="sev sev-p0">不满足</span></td>
+            </tr>
+            <tr>
+              <td>精选形态</td>
+              <td><span class="sev sev-miss">未配置</span></td>
+            </tr>
+            <tr>
+              <td>robots.txt 声明</td>
+              <td><span class="sev sev-ask">待确认</span></td>
+            </tr>
+            <tr>
+              <td>索引边界</td>
+              <td><span class="sev sev-miss">未配置</span></td>
+            </tr>
+            <tr>
+              <td>收录范围</td>
+              <td><span class="sev sev-ask">待确认</span></td>
+            </tr>
+          </tbody>
+        </table>
       </div>
+    </section>
 
-      <h3 id="problems">问题判定</h3>
-      <ol class="bg-list">
-        <li>
-          <span class="sev sev-p0">P0</span>
-          <strong>约定入口打不开。</strong>
-          原则要求在网站根提供可访问的 <code>llms.txt</code>；实测 <code>/llms.txt</code> 返回 403，Agent 按约定路径读不到索引。
-        </li>
-        <li>
-          <span class="sev sev-p1">P1</span>
-          <strong>robots 没有声明这条索引。</strong>
-          主站 <code>robots.txt</code> 没有 <code>LLMs.txt:</code> 行，发现入口不完整。
-        </li>
-        <li>
-          <span class="sev sev-p1">P1</span>
-          <strong>没有文档站入口。</strong>
-          抓取表和 Sitemap 都没有 <code>support.*</code>，操作手册无法从这份根索引被发现。
-        </li>
-        <li>
-          <span class="sev sev-p2">P2</span>
-          <strong>不能把 Sitemap 当成 llms.txt。</strong>
-          Sitemap 约 1518 条、日期停在 2018、几乎全是 http；原则要求精选核心入口，不罗列全站。
-        </li>
-        <li>
-          <span class="sev sev-p2">P2</span>
-          <strong>页面标题不齐。</strong>
-          大量页面 H1 为空，条目说明主要来自 Title / Description，内容侧建议补齐。
-        </li>
-      </ol>
+    <section class="section" id="current-config">
+      <h2>问题说明</h2>
+      <h3 class="aj-caption">当前 llms.txt</h3>
+      <figure class="file-sample" aria-label="huaweicloud.com/llms.txt 无法访问">
+        <figcaption><a href="https://www.huaweicloud.com/llms.txt" target="_blank" rel="noopener"><code>https://www.huaweicloud.com/llms.txt</code></a></figcaption>
+        <div class="file-unavailable">
+          <p class="file-unavailable-status">无法访问</p>
+          <p class="file-unavailable-meta">GET → 403 · 无正文</p>
+        </div>
+      </figure>
+
+      <p class="prio-legend"><span class="sev sev-p0">P0</span>核心功能失效或关键入口不可用。<span class="sev sev-p1">P1</span>重要配置缺失，存在明确的发现或访问风险。<span class="sev sev-p2">P2</span>优化项，或需要业务策略进一步确认。本轮 P0：约定入口返回 403。</p>
+
+      <div class="dim-stack">
+      <article class="dim-card dim-fail" id="problems">
+        <header class="dim-head">
+          <h3 class="aj-caption">入口可达</h3>
+          <span class="sev sev-p0">不满足</span>
+        </header>
+        <ol class="bg-list">
+          <li>
+            <span class="prob-hd"><span class="sev sev-p0">P0</span></span>
+            <dl class="prob-facts">
+              <div><dt>核验结果</dt><dd>GET <code class="tag-bad">https://www.huaweicloud.com/llms.txt</code> 返回 HTTP 403，无索引正文。</dd></div>
+              <div><dt>影响</dt><dd>按约定路径读取的 Agent 无法获得精选入口。</dd></div>
+              <div><dt>建议</dt><dd>将可公开的精选索引放到该路径，并对爬虫返回 200 与 <code>text/plain</code>。</dd></div>
+            </dl>
+          </li>
+        </ol>
+      </article>
+      <article class="dim-card dim-fail">
+        <header class="dim-head">
+          <h3 class="aj-caption">精选形态</h3>
+          <span class="sev sev-miss">未配置</span>
+        </header>
+        <ol class="bg-list">
+          <li>
+            <dl class="prob-facts">
+              <div><dt>核验结果</dt><dd>无正文，无法解析站点名、栏目或条目。</dd></div>
+              <div><dt>影响</dt><dd>即使入口随后开放，当前也没有可给 Agent 使用的精选结构。</dd></div>
+            </dl>
+          </li>
+        </ol>
+      </article>
+      <article class="dim-card dim-ask">
+        <header class="dim-head">
+          <h3 class="aj-caption">robots.txt 声明</h3>
+          <span class="sev sev-ask">待确认</span>
+        </header>
+        <ol class="bg-list">
+          <li>
+            <dl class="prob-facts">
+              <div><dt>核验结果</dt><dd>主站 robots.txt 无 <code>LLMs.txt:</code> 行；约定路径仍为 403。</dd></div>
+              <div><dt>影响</dt><dd>入口未通，现在写入声明会指向不可读地址，不能当作已优化。</dd></div>
+              <div><dt>建议</dt><dd>约定路径 200 后再补绝对 URL。</dd></div>
+            </dl>
+          </li>
+        </ol>
+      </article>
+      <article class="dim-card dim-fail">
+        <header class="dim-head">
+          <h3 class="aj-caption">索引边界</h3>
+          <span class="sev sev-miss">未配置</span>
+        </header>
+        <ol class="bg-list">
+          <li>
+            <dl class="prob-facts">
+              <div><dt>核验结果</dt><dd>无 llms 正文，无法核验是否把 Sitemap 当精选。</dd></div>
+              <div><dt>影响</dt><dd>入口未通，不能判定边界已满足。</dd></div>
+            </dl>
+          </li>
+        </ol>
+      </article>
+      <article class="dim-card dim-ask">
+        <header class="dim-head">
+          <h3 class="aj-caption">收录范围</h3>
+          <span class="sev sev-ask">待确认</span>
+        </header>
+        <ol class="bg-list">
+          <li>
+            <span class="prob-hd"><span class="sev sev-p2">P2</span></span>
+            <dl class="prob-facts">
+              <div><dt>核验结果</dt><dd>本轮抓取表与 Sitemap 未见可写入的 <code>support.huaweicloud.com</code> 条目。</dd></div>
+              <div><dt>影响</dt><dd>操作手册等文档站内容无法从这份根索引被发现。</dd></div>
+              <div><dt>建议</dt><dd>由业务确认是否另作分册；未核验地址不编造进建议稿。</dd></div>
+            </dl>
+          </li>
+        </ol>
+      </article>
+      </div>
     </section>
 
     <section class="section" id="optimized">
-      <h2>Part2. llms.txt 的优化建议</h2>
-      <p class="page-lead">原则要求在网站根提供可访问的精选索引：按主题分栏，条目写成「标题 + 地址 + 一句说明」，不要把全站 URL 灌进去。现网入口打不开，下面给一份门户精选建议稿（34 条、单文件即可）。帮助中心等文档站另议。</p>
-      <div class="download-row">
-        <a class="btn-download-llms is-primary" href="exports/llms-huaweicloud.txt" download="llms.txt">下载优化稿 llms.txt</a>
+      <h2>修改建议</h2>
+      <h3 class="aj-caption">建议方案：根门户 + 分册</h3>
+      <p class="draft-caveat">根文件写主站精选；帮助中心与国际站各一份分册。主站 34 条来自抓取表精选，不是 Sitemap 全量。下表条数<strong>不代表类别已获业务确认</strong>。帮助中心与国际站无已核验 URL，分册只占位，不编造条目。页内为示意，全量见下载。</p>
+      <div class="diff-card">
+        <table class="probe-table">
+          <thead>
+            <tr>
+              <th>分册</th>
+              <th>内容范围</th>
+              <th>URL 数量</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>llms.txt</code></td>
+              <td>主站门户精选</td>
+              <td>34</td>
+            </tr>
+            <tr>
+              <td><code>llms-support.txt</code></td>
+              <td><code>support.huaweicloud.com</code> 文档与操作手册</td>
+              <td>待补（0）</td>
+            </tr>
+            <tr>
+              <td><code>llms-intl.txt</code></td>
+              <td><code>/intl/</code> 国际站</td>
+              <td>待补（0）</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
-      <h3 class="aj-caption">建议模板（可直接作为部署基线）</h3>
-      <figure class="file-sample" aria-label="优化后的 llms.txt">
-        <figcaption><code>https://www.huaweicloud.com/llms.txt</code>（建议稿）</figcaption>
-        <pre><code class="language-markdown"># 华为云
-
-&gt; 华为云官方站点精选索引入口，覆盖门户导航、核心云产品、AI 平台、解决方案实践、客户案例与支持服务。本文件基于站内抓取表精选，非全站 URL 枚举；帮助中心/文档站（如 support.huaweicloud.com）未包含在本抓取范围内。
-
-## 门户与导航
-- [华为云官网](https://www.huaweicloud.com/): 华为云提供稳定可靠、安全可信、可持续发展的云服务，致力于让云无处不在，让智能无所不及，共建智能世界云底座。助力企业降本增效，全球300万客户的共同选择。7x24小时专业服…
-- [云产品中心](https://www.huaweicloud.com/product/): 华为云服务官网为客户提供云计算、云存储、云网络、云安全、云数据库、云管理与部署应用等IT基础设施云服务,让客户像用水用电一样使用ICT服务,详情咨询4000-955-988。
-- [解决方案库](https://www.huaweicloud.com/solution/): 面向60+业务领域，提供超百种解决方案，满足您多场景上云需求
-- [行业 AI 梦工厂](https://www.huaweicloud.com/ai/): 行业AI创新与实践的首选平台，为开发者提供坚实而丰沃的创新土壤，赋能开发者，实现AI在行业深度落地。
-- [全球布局](https://www.huaweicloud.com/global/): 全球一张云网，一点触及，全球通达
-
-## 核心云产品
-- [弹性云服务器 ECS](https://www.huaweicloud.com/product/ecs.html): 华为云弹性云服务器(简称ECS)是一种可随时自助获取，可弹性伸缩的云服务器，可帮助您打造可靠、安全、灵活、高效的应用环境，确保服务持久稳定运行，提升运维效率
-- [对象存储服务 OBS](https://www.huaweicloud.com/product/obs.html): 对象存储服务（Object Storage Service，OBS）是一个基于对象的存储服务，为客户提供海量、安全、高可靠、低成本的数据存储能力，使用时无需考虑容量限制，…
-- [虚拟私有云 VPC](https://www.huaweicloud.com/product/vpc.html): 华为云虚拟私有云（Virtual Private Cloud）是用户在华为云上申请的隔离的、私密的虚拟网络环境。用户可以自由配置VPC内的IP地址段、子网、安全组等子服务
-- [弹性公网IP EIP](https://www.huaweicloud.com/product/eip.html): 弹性公网IP（Elastic IP）提供独立的公网IP资源，包括公网IP地址与公网出口带宽服务。可以与弹性云服务器、裸金属服务器、虚拟IP、弹性负载均衡、NAT网关等资源…
-- [弹性负载均衡 ELB](https://www.huaweicloud.com/product/elb.html): 华为云弹性负载均衡（ Elastic Load Balance，简称ELB）将访问流量自动分发到多台云服务器，扩展应用系统对外的服务能力，实现更高水平的应用容错。华为云E…
-- [Flexus云服务器X实例](https://www.huaweicloud.com/product/flexus-x.html): Flexus云服务器X实例（Flexus X）是柔性算力，旗舰体验，覆盖高科技、零售、金融、游戏等行业大多数通用工作负载场景。
-- [云数据库 RDS for MySQL](https://www.huaweicloud.com/product/mysql.html): 云数据库 RDS for MySQL是关系型数据库的一种云端完全托管的云数据库服务，在读写性能、扩容能力、备份恢复功能、故障容忍能力方面有显著优化提升
-- [云数据库 GaussDB](https://www.huaweicloud.com/product/gaussdb.html): 华为自主创新研发的分布式关系型数据库，具备企业级复杂事务混合负载能力，同时支持分布式事务，同城跨AZ部署，数据0丢失，支持1000+的扩展能力，PB级海量存储。
-- [Web 应用防火墙 WAF](https://www.huaweicloud.com/product/waf.html): 华为云Web应用防火墙WAF保护网站等Web应用程序免受常见Web攻击，保障业务持续稳定运行，满足合规和监管要求。对网站业务流量进行多维度检测和防护，避免网站被黑客恶意攻…
-- [函数工作流 FunctionGraph](https://www.huaweicloud.com/product/functiongraph.html): 华为云函数工作流（FunctionGraph）是一项基于事件驱动的函数托管计算服务。通过函数工作流,只需编写业务函数代码并设置运行的条件,无需配置和管理服务器等基础设施,…
-
-## AI 产品与平台
-- [ModelArts AI 开发平台](https://www.huaweicloud.com/product/modelarts.html): ModelArts是面向开发者的一站式AI开发平台，可快速创建和部署模型，管理全周期AI工作流。为机器学习与深度学习提供海量数据预处理及半自动化标注、大规模分布式Trai…
-- [ModelArts Studio（MaaS）](https://www.huaweicloud.com/product/modelarts/studio.html): 面向开发者的模型即服务（MaaS）能力入口。
-- [AgentArts 智能体平台](https://www.huaweicloud.com/product/agentarts.html): AgentArts是一个企业级一站式智能体构建与运营平台，聚焦Agent全生命周期提供能力。它打破了传统开发壁垒，支持研发与业务人员通过可视化、低代码的方式，快速搭建从简…
-- [智能制造专区](https://www.huaweicloud.com/ai/industry.html): 提供开箱即用的本体建模、工业增强知识图谱、多模态数据融合分析等平台能力，加速工业智能体创新和落地
-- [具身智能专区](https://www.huaweicloud.com/ai/cloudrobo.html): 一站式具身智能数据合成、模型开发、仿真验证平台，助力具身智能应用开发
-- [AI 硬件专区](https://www.huaweicloud.com/ai/ai-hardware.html): 提供端云协同、开箱即用的一站式AI硬件解决方案，加速AI模型高效部署与规模化落地
-
-## 解决方案实践
-- [快速搭建Dify-LLM应用开发平台](https://www.huaweicloud.com/solution/implementations/building-a-dify-llm-application-development-platform.html): Dify 是一款开源的大语言模型（LLM）应用开发平台，让开发者乃至非技术用户无需编程即可快速搭建生产级生成式AI应用。基于Dify可构建智能问答助手，无缝连接企业知识库…
-- [快速部署MCP SSE服务器](https://www.huaweicloud.com/solution/implementations/quickly-deploying-an-sse-based-mcp-server.html): 基于华为云Flexus云服务器X实例快速部署MCP SSE服务器
-- [快速部署OpenClaw](https://www.huaweicloud.com/solution/implementations/building-clawdbot-agents.html): 基于华为云Flexus云服务器X实例来部署OpenClaw（原名：Clawdbot）。
-- [数字人交互智能问答解决方案](https://www.huaweicloud.com/solution/implementations/digital-human-interaction-and-intelligent-qa-solution.html): 该解决方案帮助您快速部署开箱即用的数字人交互智能问答平台。
-- [快速体验智能问数](https://www.huaweicloud.com/solution/implementations/getting-started-with-intelligent-data-insight.html): 该解决方案实现从用户自然语言提问到结构化智能数据查询、分析与可视化的工作流系统。
-- [LiteLLM 统一的AI管理网关](https://www.huaweicloud.com/solution/implementations/litellm-unified-ai-management-gateway.html): 该解决方案支持在华为云Flexus X实例上一键部署LiteLLM统一大语言模型API网关。LiteLLM将100多个LLM提供商（包括OpenAI、Anthropic、…
-
-## 客户案例
-- [云上万象中国案例精选](https://www.huaweicloud.com/cases/pioneers100.html): 精选华为云Stack优质案例，了解深度用云先行者故事。
-- [中铝集团案例](https://www.huaweicloud.com/cases/chinalco.html): 中铝集团基于华为云Stack打造坤安大模型，应用于8大业务领域18个场景，借助云与AI技术，攻克氧化铝、电解铝、铝加工等工艺的核心难题，编写智能制造新“铝”程。
-- [丰图科技搭建质检推理平台，可靠性提升至100%](https://www.huaweicloud.com/cases/fengtu.html): 丰图科技携手华为云Serverless，搭建质检推理平台，可靠性提升至100%。
-- [汽车之家构建Serverless化文件系统容灾备份业务，每日千万次图片备份](https://www.huaweicloud.com/cases/autohome.html): 汽车之家构建Serverless化文件系统容灾备份业务，每日千万次图片备份。
-
-## 支持与服务
-- [华为云专业服务](https://www.huaweicloud.com/service/professionalservices.html): 华为云专业服务提供全场景专业服务产品和解决方案，帮助您上好云、用好云、管好云，联合伙伴为您提供卓越的服务体验。专业服务专注为客户提供从上云前方案咨询、上云中的迁移部署、上…
-- [服务保障](https://www.huaweicloud.com/service/protection.html): 华为云服务保障体系：7×24 小时多渠道支持、工单与智能客服、热线与意见反馈等。
-- [联系我们](https://www.huaweicloud.com/service/contact.html): 华为云联系我们为您提供售前服务,技术服务,售后服务,备案服务和投诉服务,可以通过工单,智能客服,自助服务,400热线电话,邮件联系我们.
-</code></pre>
+      <p class="draft-caveat">互斥规则：<code>support.*</code> 只进帮助中心分册，<code>/intl/</code> 只进国际站分册，其余进根门户。根文件与分册须同时部署。下载包含根门户全文及两个占位分册。</p>
+      <div class="download-row">
+        <a class="btn-download-llms is-primary" href="https://liminshuo.github.io/ascend-ai/exports/llms-huaweicloud-scheme2-cankao.zip" download="llms-参考稿.zip">下载参考稿包（根门户 + 分册）</a>
+      </div>
+      <h4 class="aj-caption">根门户示意：llms.txt</h4>
+      <figure class="file-sample" aria-label="根门户示意">
+        <figcaption><code>https://www.huaweicloud.com/llms.txt</code></figcaption>
+        <pre><code class="language-markdown"><span class="keep"># 华为云</span>
+<span class="add">## 分册</span>
+<span class="add">- [帮助中心](https://www.huaweicloud.com/llms-support.txt): 文档与操作手册（待补）</span>
+<span class="add">- [国际站](https://www.huaweicloud.com/llms-intl.txt): /intl/ locale 索引（待补）</span>
+<span class="cmt"># … 主站 34 条仍在根文件，见参考稿包 …</span></code></pre>
       </figure>
-
-      <h3 id="changelog">修改说明</h3>
-      <ol class="bg-list">
-        <li><strong>先补约定入口</strong>：把建议稿放到 <code>https://www.huaweicloud.com/llms.txt</code>，并对爬虫开放（现网 403 需先解开）。</li>
-        <li><strong>精选，不灌全站</strong>：从抓取表 327 行里选出 34 条门户级入口；Sitemap 约 1518 条不写入。</li>
-        <li><strong>按主题分栏</strong>：门户与导航、核心云产品、AI 产品与平台、解决方案实践、客户案例、支持与服务。</li>
-        <li><strong>条目写成可读链接</strong>：<code>- [标题](绝对地址): 一句说明</code>，说明来自 Title / H1 / Description，不编造正文。</li>
-        <li><strong>本版不必分册</strong>：34 条、单 host，Agent 可以一次读完。文档站材料齐了再加分册。</li>
-        <li><strong>在 robots 里声明根索引</strong>：部署并可访问后，增加 <code>LLMs.txt: https://www.huaweicloud.com/llms.txt</code>。</li>
-      </ol>
-
-      <h3 id="tbd">待确认事项</h3>
+      <h4 class="aj-caption">帮助中心分册：llms-support.txt</h4>
+      <figure class="file-sample" aria-label="llms-support.txt 占位">
+        <figcaption><code>llms-support.txt</code>（占位，无编造 URL）</figcaption>
+        <pre><code class="language-markdown"><span class="keep"># 华为云 · 帮助中心</span>
+<span class="keep">&gt; 预留给 support.huaweicloud.com。本轮无已核验条目，不编造 URL。</span></code></pre>
+      </figure>
+      <h4 class="aj-caption">国际站分册：llms-intl.txt</h4>
+      <figure class="file-sample" aria-label="llms-intl.txt 占位">
+        <figcaption><code>llms-intl.txt</code>（占位，无编造 URL）</figcaption>
+        <pre><code class="language-markdown"><span class="keep"># 华为云 · 国际站</span>
+<span class="keep">&gt; 预留给 /intl/。本轮无已核验条目，不编造 URL。</span></code></pre>
+      </figure>
+      <p class="draft-caveat">根文件是门户；分册是主题索引。分册条目须为已核验绝对 URL。是否纳入帮助中心、国际站仍需业务确认，确认前不要把占位文件当作生产配置。</p>
+      <h3 class="aj-caption">修改前后对照</h3>
+      <div class="diff-card">
+        <table class="probe-table">
+          <thead>
+            <tr>
+              <th>配置项</th>
+              <th>当前情况</th>
+              <th>建议处理</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>入口可达</td>
+              <td>GET <code>/llms.txt</code> → 403</td>
+              <td>部署建议稿并对爬虫返回 200</td>
+            </tr>
+            <tr>
+              <td>精选形态</td>
+              <td>无正文</td>
+              <td>根门户 34 条 + 帮助中心/国际站分册（占位）</td>
+            </tr>
+            <tr>
+              <td>robots.txt 声明</td>
+              <td>无 <code>LLMs.txt:</code> 行</td>
+              <td>入口 200 后再写绝对 URL</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <h3 class="aj-caption">建议处理事项</h3>
+      <div class="diff-card">
+        <table class="probe-table">
+          <thead>
+            <tr>
+              <th>类型</th>
+              <th>处理事项</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>可直接增加</td>
+              <td>将根门户放到 <code>https://www.huaweicloud.com/llms.txt</code>，分册一并部署，并对爬虫开放（解开 403）。</td>
+            </tr>
+            <tr>
+              <td>后续优化</td>
+              <td>入口核验为 200 后，在 robots.txt 增加 <code>LLMs.txt: https://www.huaweicloud.com/llms.txt</code>。</td>
+            </tr>
+            <tr>
+              <td>暂不修改</td>
+              <td>不把 Sitemap 全量写入 <code>llms.txt</code>；未核验地址不编造。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <h3 id="tbd" class="aj-caption">待确认事项</h3>
+      <p class="tbd-note">以下事项需进一步核验或由业务方确认：</p>
       <ol class="bg-list">
         <li>
           <span class="sev sev-ask">待确认</span>
-          是否补帮助中心分册（<code>support.huaweicloud.com</code>）？当前抓取表几乎没有文档站地址，先不要编造。
+          <span>是否补帮助中心分册（<code>support.huaweicloud.com</code>）？</span>
         </li>
         <li>
           <span class="sev sev-ask">待确认</span>
-          国际站 <code>/intl/</code> 是否单独做一份 locale 索引？
+          <span>国际站 <code>/intl/</code> 是否单独做一份 locale 索引？</span>
         </li>
         <li>
           <span class="sev sev-ask">待确认</span>
-          ModelArts Studio 的对外一句描述，是否改用正式产品文案。
+          <span>ModelArts Studio 的对外一句描述，是否改用正式产品文案？</span>
         </li>
       </ol>
     </section>
@@ -631,14 +1176,11 @@
 
 <script src="assets/js/site-config.js"></script>
 <script src="assets/js/site-init.js?v=20261105a"></script>
-
 <script>
 (function () {
-  var btn = document.getElementById('btn-export-pdf');
+  var btn = document.getElementById("btn-export-pdf");
   if (!btn) return;
-  btn.addEventListener('click', function () {
-    window.print();
-  });
+  btn.addEventListener("click", function () { window.print(); });
 })();
 </script>
 </body>

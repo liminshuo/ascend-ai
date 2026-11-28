@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>llms.txt 配置诊断 · openEuler openeuler.openatom.cn · AI 亲和原则</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/skill-entry-type.css">
+<style>
+  .topbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+    height: 56px; min-height: 56px; max-height: 56px;
+    box-sizing: border-box;
+    background: #fff;
+    border-bottom: 1px solid var(--color-border);
+    overflow: visible;
+  }
+  .topbar-inner {
+    width: min(var(--content-max-width, 1000px), calc(100% - 2 * clamp(16px, 2.5vw, 24px)));
+    max-width: var(--content-max-width, 1000px);
+    margin: 0 auto;
+    padding: 0;
+    box-sizing: border-box;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .topbar .brand {
+    font-weight: 700; font-size: 15px; letter-spacing: -0.01em;
+    color: var(--color-text); text-decoration: none; white-space: nowrap;
+  }
+  .topbar .brand span { color: var(--color-primary); }
+  .topbar .brand:hover { text-decoration: none; opacity: 0.9; }
+  body.inner-page .page-wrapper { min-height: 100vh; }
+
+  .page-header {
+    border-bottom: none;
+    padding-bottom: 0;
+    margin-bottom: var(--space-stack, 16px);
+  }
+  .page-header > h1 {
+    font-family: var(--font);
+    font-size: var(--text-h1);
+    font-weight: var(--text-h1-weight, 600);
+    line-height: var(--text-h1-lh);
+    letter-spacing: -0.02em;
+    margin: 0;
+    padding-top: var(--space-h1-pad-y, 32px);
+    padding-bottom: var(--space-h1-pad-y, 32px);
+    color: var(--color-text);
+  }
+  .page-meta {
+    margin: 0 0 var(--space-stack, 16px);
+    font-size: var(--text-body);
+    line-height: var(--text-body-lh, 22px);
+    color: var(--color-text-secondary);
+  }
+  .page-meta a { color: var(--color-primary); text-decoration: none; }
+  .page-meta a:hover { text-decoration: underline; }
+
+  body.inner-page.agent-entry-page .page-wrapper {
+    background: #fff;
+    padding-top: var(--header-height, 56px);
+  }
+  body.inner-page.agent-entry-page .main-content {
+    padding-top: 16px;
+    padding-bottom: 32px;
+    padding-left: 0;
+    padding-right: 0;
+    background: #fff;
+    min-height: calc(100vh - var(--header-height, 56px));
+  }
+  body.inner-page.agent-entry-page .main-content > .page-header,
+  body.inner-page.agent-entry-page .main-content > .page-meta,
+  body.inner-page.agent-entry-page .main-content > .section {
+    width: min(var(--content-max-width, 1000px), calc(100% - 2 * clamp(16px, 2.5vw, 24px)));
+    max-width: var(--content-max-width, 1000px);
+    margin-inline: auto;
+    padding-left: 0;
+    padding-right: 0;
+    box-sizing: border-box;
+  }
+  body.inner-page.agent-entry-page .main-content .section > h2 {
+    font-size: var(--text-h2, 24px);
+    font-weight: 700;
+    line-height: var(--text-h2-lh, 36px);
+    letter-spacing: -0.01em;
+    margin-top: 0 !important;
+    margin-bottom: var(--space-stack, 16px) !important;
+    padding-top: var(--space-h2-pad-y, 16px) !important;
+    padding-bottom: var(--space-h2-pad-y, 16px) !important;
+    border-bottom: none;
+    color: var(--color-text);
+  }
+  body.inner-page.agent-entry-page .main-content #optimized > h2 {
+    margin-bottom: 0 !important;
+  }
+  body.inner-page.agent-entry-page .main-content .section > h3 {
+    font-size: var(--text-h3, 18px);
+    font-weight: var(--text-h3-weight, 650);
+    line-height: var(--text-h3-lh, 28px);
+    letter-spacing: -0.01em;
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+    padding-top: var(--space-h3-pad-y, 16px) !important;
+    padding-bottom: var(--space-h3-pad-y, 16px) !important;
+    border-bottom: none;
+    color: var(--color-text);
+  }
+  body.inner-page.agent-entry-page .main-content #optimized > h4,
+  body.inner-page.agent-entry-page .main-content #optimized > h4.aj-caption {
+    font-size: var(--text-h4, 14px);
+    font-weight: var(--text-h4-weight, 650);
+    line-height: var(--text-h4-lh, 22px);
+    margin-top: 0 !important;
+    margin-bottom: 16px !important;
+    padding-top: var(--space-h4-pad-y, 16px) !important;
+    padding-bottom: 0 !important;
+    border-bottom: none;
+    color: var(--color-text);
+  }
+  body.inner-page.agent-entry-page .main-content > .section:first-of-type > h2 {
+    margin-top: 0;
+  }
+  body.inner-page.agent-entry-page .main-content > .section {
+    margin-bottom: var(--space-stack, 16px) !important;
+  }
+  body.inner-page.agent-entry-page .main-content .section > h3.aj-caption,
+  body.inner-page.agent-entry-page .main-content .section > p.aj-caption {
+    caption-side: top;
+    text-align: left;
+    font-size: 14px !important;
+    line-height: 22px !important;
+    font-weight: 650 !important;
+    padding: 0 0 16px !important;
+    margin: 0 !important;
+    color: var(--color-text);
+  }
+  body.inner-page.agent-entry-page .main-content .section > h2 + h3.aj-caption,
+  body.inner-page.agent-entry-page .main-content .section > h2 + p.aj-caption {
+    margin-top: 0 !important;
+  }
+  .page-lead {
+    margin: 0 0 var(--space-stack, 16px);
+    font-size: var(--text-body);
+    line-height: var(--text-body-lh, 22px);
+    color: var(--color-text-secondary);
+  }
+  .page-lead a { color: var(--color-primary); text-decoration: none; }
+  .page-lead a:hover { text-decoration: underline; }
+  .bg-list {
+    margin: 0;
+    padding-left: 1.25em;
+    font-size: var(--text-body);
+    line-height: var(--text-body-lh, 22px);
+    color: var(--color-text);
+  }
+  .bg-list li + li { margin-top: 10px; }
+  .bg-list strong { font-weight: 650; }
+  #current-config ol.bg-list {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+  #current-config .dim-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 16px;
+  }
+  #current-config .dim-card {
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+  }
+  #current-config .reach-theme + .dim-card,
+  #current-config > .dim-card#problems,
+  #current-config .prio-legend + .dim-card {
+    margin-top: 16px;
+  }
+  #current-config .dim-head {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 16px;
+    padding: 6px 16px;
+  }
+  #current-config .dim-card.dim-ok .dim-head { background: rgba(220, 252, 231, 0.5); }
+  #current-config .dim-card.dim-fail .dim-head { background: rgba(255, 237, 213, 0.5); }
+  #current-config .dim-card.dim-ask .dim-head { background: rgba(224, 231, 255, 0.5); }
+  body.inner-page.agent-entry-page .main-content #current-config .dim-card > .dim-head > h3.aj-caption {
+    margin: 0 !important;
+    padding: 0 !important;
+    font-size: var(--text-body) !important;
+    font-weight: 650 !important;
+    line-height: 22px !important;
+    color: var(--color-text) !important;
+    background: none;
+    border-radius: 0;
+  }
+  #current-config .dim-head .sev {
+    box-sizing: border-box;
+    width: auto;
+    min-width: 64px;
+    margin-left: auto;
+    margin-right: 0;
+    padding: 1px 8px;
+    text-align: center;
+    white-space: nowrap;
+  }
+  #current-config .dim-card > ol.bg-list {
+    padding: 16px;
+  }
+  #current-config ol.bg-list li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 8px;
+    row-gap: 16px;
+    align-items: start;
+  }
+  #current-config ol.bg-list li:not(:has(.sev)) {
+    grid-template-columns: 1fr;
+  }
+  #current-config ol.bg-list .prob-hd {
+    display: contents;
+  }
+  #current-config ol.bg-list .prob-hd .sev {
+    grid-column: 1;
+    grid-row: 1;
+    margin-right: 0;
+    align-self: start;
+    box-sizing: border-box;
+    height: 22px;
+    display: inline-flex;
+    align-items: center;
+    vertical-align: 0;
+  }
+  #current-config ol.bg-list .prob-hd strong {
+    grid-column: 2;
+  }
+  #current-config ol.bg-list li:not(:has(.sev)) .prob-hd strong,
+  #current-config ol.bg-list li:not(:has(.sev)) .prob-bd {
+    grid-column: 1;
+  }
+  #current-config ol.bg-list .prob-bd {
+    grid-column: 2;
+    display: block;
+    margin: 0;
+  }
+  #current-config .prio-legend {
+    margin: 16px 0 0;
+    font-size: 12px;
+    line-height: 20px;
+    color: var(--color-text-secondary, #667085);
+  }
+  #current-config .prio-legend .sev { margin-right: 4px; }
+  #current-config .prob-facts {
+    display: contents;
+  }
+  #current-config ol.bg-list .prob-facts > div {
+    grid-column: 2;
+  }
+  #current-config ol.bg-list li:not(:has(.prob-hd .sev)) .prob-facts > div {
+    grid-column: 1;
+  }
+  #current-config .prob-facts > div {
+    display: grid;
+    grid-template-columns: 6.5em 1fr;
+    column-gap: 8px;
+    align-items: start;
+  }
+  #current-config .prob-facts dt {
+    margin: 0;
+    font-size: 12px !important;
+    line-height: 22px;
+    font-weight: 650;
+    color: #667085;
+  }
+  #current-config .prob-facts dd {
+    margin: 0;
+    font-size: var(--text-body);
+    line-height: 22px;
+  }
+  #current-config ol.bg-list .prob-bd code.tag-bad,
+  #current-config .prob-facts code.tag-bad {
+    background: #ffedd5;
+    color: #9a3412;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-weight: 650;
+  }
+  #current-config ol.bg-list .prob-bd code.tag-ok,
+  #current-config .prob-facts code.tag-ok {
+    background: #dcfce7;
+    color: #166534;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-weight: 650;
+  }
+  #current-config code {
+    font-size: 14px;
+    line-height: 22px;
+  }
+  .sev {
+    display: inline-block;
+    margin-right: 6px;
+    padding: 1px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 650;
+    line-height: 18px;
+    vertical-align: 1px;
+  }
+  .sev-p0 { background: #fee2e2; color: #991b1b; }
+  .sev-p1 { background: #ffedd5; color: #9a3412; }
+  .sev-p2 { background: #fef9c3; color: #854d0e; }
+  .sev-ok { background: #dcfce7; color: #166534; }
+  .sev-fair { background: #dbeafe; color: #1e40af; }
+  .sev-ask { background: #e0e7ff; color: #3730a3; }
+  .sev-miss { background: #f3f4f6; color: #4b5563; }
+  #verdict .verdict-grade {
+    margin: 0 0 8px;
+    font-size: 18px;
+    line-height: 28px;
+    font-weight: 650;
+    color: var(--color-text);
+  }
+  #verdict .verdict-lead {
+    margin: 0 0 16px;
+    font-size: var(--text-body);
+    line-height: var(--text-body-lh, 22px);
+    font-weight: 400;
+    color: var(--color-text);
+  }
+  #verdict .verdict-mark {
+    font-weight: 700;
+  }
+  #verdict .verdict-mark.sev-ok { color: #166534; }
+  #verdict .verdict-mark.sev-fair { color: #1e40af; }
+  #verdict .verdict-mark.sev-p1 { color: #9a3412; }
+  #verdict .verdict-mark.sev-p0 { color: #991b1b; }
+  #verdict .verdict-card {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+  }
+  #verdict .verdict-card .probe-table {
+    margin: 0;
+    width: 100%;
+    table-layout: fixed;
+    font-size: 14px;
+    line-height: 22px;
+  }
+  #verdict .verdict-card .probe-table th,
+  #verdict .verdict-card .probe-table td {
+    border: none;
+    border-bottom: 1px solid #eef1f4;
+    padding: 14px 24px;
+    vertical-align: top;
+    background: transparent;
+  }
+  #verdict .verdict-card .probe-table thead tr:first-child > th {
+    border-top: none;
+    border-bottom: 1px solid #e5e7eb;
+    background: #f8fafc;
+    font-size: 12px;
+    line-height: 18px;
+    font-weight: 650;
+    letter-spacing: 0.02em;
+    color: #667085;
+    width: auto;
+  }
+  #verdict .verdict-card .probe-table th:first-child,
+  #verdict .verdict-card .probe-table td:first-child {
+    border-left: none;
+    width: 40%;
+    white-space: nowrap;
+    font-weight: 650;
+    color: var(--color-text);
+  }
+  #verdict .verdict-card .probe-table td:nth-child(2) {
+    width: 60%;
+    white-space: nowrap;
+  }
+  #verdict .verdict-card .probe-table td:nth-child(2) .sev {
+    box-sizing: border-box;
+    width: auto;
+    min-width: 64px;
+    margin-right: 0;
+    padding: 1px 8px;
+    text-align: center;
+    white-space: nowrap;
+  }
+  #verdict .verdict-card .probe-table th:last-child,
+  #verdict .verdict-card .probe-table td:last-child { border-right: none; }
+  #verdict .verdict-card .probe-table tbody tr:last-child > td { border-bottom: none; }
+  #verdict .verdict-card .probe-table tbody tr:nth-child(even) td { background: #fafbfc; }
+
+  .file-sample {
+    margin: 0 0 var(--space-stack, 16px);
+    padding: 0;
+    background: #1e1e1e;
+    border: 1px solid #111;
+    border-radius: 16px;
+    overflow: hidden;
+    color-scheme: dark;
+    scrollbar-color: #5c5c5c #1e1e1e;
+  }
+  .file-sample figcaption {
+    margin: 0;
+    padding: 12px 14px;
+    font-size: 14px;
+    font-weight: 650;
+    line-height: 22px;
+    color: #a3a3a3;
+    border-bottom: 1px solid #333;
+  }
+  .file-sample figcaption code {
+    font-size: inherit;
+    color: #e8e8e8;
+    background: none;
+  }
+  .file-sample figcaption a {
+    color: #e8e8e8;
+    text-decoration: none;
+  }
+  .file-sample figcaption a:hover { text-decoration: underline; }
+  .file-sample pre {
+    margin: 0;
+    padding: 12px 14px 14px;
+    font-family: var(--font-mono, "SF Mono", ui-monospace, monospace);
+    font-size: 12px;
+    line-height: 20px;
+    color: #e8e8e8;
+    background: transparent;
+    white-space: pre;
+    overflow-x: auto;
+  }
+  .file-sample pre code {
+    display: block;
+    padding: 0;
+    margin: 0;
+    background: transparent;
+    color: inherit;
+    font-size: inherit;
+    line-height: inherit;
+    font-family: inherit;
+    white-space: inherit;
+  }
+  .file-sample .cmt { color: #737373; }
+  .file-unavailable {
+    min-height: 140px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 8px;
+    padding: 28px 20px;
+    box-sizing: border-box;
+  }
+  .file-unavailable-status {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 28px;
+    letter-spacing: 0.02em;
+    color: #fca5a5;
+  }
+  .file-unavailable-meta {
+    margin: 0;
+    font-family: var(--font-mono, "SF Mono", ui-monospace, monospace);
+    font-size: 13px;
+    line-height: 20px;
+    color: #a3a3a3;
+  }
+
+  #current-config .reach-theme {
+    overflow: visible;
+    margin: 0 0 var(--space-stack, 16px);
+  }
+  #current-config .reach-theme + .dim-card {
+    margin-top: 24px;
+  }
+  #current-config .llms-anno {
+    --vendor-anno-col: 220px;
+    --vendor-anno-inset: 14px;
+    padding: 0;
+    margin: 0;
+    overflow: visible;
+  }
+  #current-config .llms-anno .file-sample {
+    overflow: visible;
+    margin: 0 var(--vendor-anno-col) 0 0;
+    border-radius: 16px;
+  }
+  #current-config .llms-anno .file-sample figcaption { border-radius: 16px 16px 0 0; }
+  #current-config .llms-anno .file-sample pre {
+    padding-top: 16px;
+    border-radius: 0 0 16px 16px;
+    overflow: visible;
+  }
+  #current-config .llms-anno .file-sample pre,
+  #current-config .llms-anno .file-sample pre code,
+  #current-config .llms-anno .file-sample pre .llms-row {
+    overflow: visible;
+    font-size: 12px;
+    line-height: 20px;
+  }
+  #current-config .llms-secs {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 0;
+    white-space: pre;
+  }
+  #current-config .llms-sec {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 12px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.06);
+    white-space: normal;
+  }
+  #current-config .llms-sec.hl-1,
+  #current-config .llms-issue {
+    background: rgba(250, 204, 21, 0.12);
+  }
+  #current-config .llms-sec.hl-1 .anno-cap {
+    color: #9a3412;
+  }
+  #current-config .llms-sec.hl-1 .anno-name {
+    color: #9a3412;
+    background: #ffedd5;
+    padding: 1px 6px;
+    border-radius: 4px;
+    margin-top: 4px;
+  }
+  #current-config .llms-issue {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 2px -4px 0;
+    padding: 4px 4px;
+    border-radius: 4px;
+  }
+  #current-config .llms-mod { display: none; }
+  #current-config .llms-sec .llms-row { white-space: pre-wrap; display: block; position: static; }
+  #current-config .llms-pin {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    pointer-events: none;
+  }
+  #current-config .llms-pin .anno-cap {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    flex: 0 0 auto;
+    width: max-content;
+    min-width: 0;
+    max-width: 168px;
+    gap: 0;
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: 650;
+    line-height: 20px;
+    color: #191919;
+    white-space: normal;
+    overflow-wrap: break-word;
+    text-align: right;
+  }
+  #current-config .llms-pin .anno-name {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+    margin-top: 2px;
+    color: #737373;
+    text-align: right;
+  }
+  #current-config .llms-pin--right {
+    box-sizing: border-box;
+    left: 100%;
+    width: var(--vendor-anno-col);
+    margin-left: var(--vendor-anno-inset);
+    padding-left: 4px;
+    flex-direction: row-reverse;
+  }
+  #current-config .llms-pin .anno-leader {
+    flex: 1 1 auto;
+    min-width: 16px;
+    height: 1.5px;
+    background: #191919;
+  }
+  #current-config .llms-pin .anno-tip {
+    flex: 0 0 auto;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #191919;
+  }
+
+  #optimized .file-sample {
+    margin-right: 0;
+    background: #fafafa;
+    border: 1px solid #e5e5e5;
+    border-radius: 16px;
+    color-scheme: light;
+    scrollbar-color: #c4c4c4 #fafafa;
+  }
+  #optimized .file-sample figcaption {
+    padding: 12px 14px;
+    color: #525252;
+    background: #fafafa;
+    border-bottom-color: #e5e5e5;
+  }
+  #optimized .file-sample figcaption code { color: #191919; }
+  #optimized .file-sample pre,
+  #optimized .file-sample pre code {
+    color: #191919;
+    background: #fafafa;
+    font-size: 12px;
+    line-height: 20px;
+  }
+  #optimized .file-sample .cmt { color: #737373; }
+  #optimized .file-sample .add { background: rgba(34, 197, 94, 0.18); border-radius: 2px; padding: 0 3px; }
+  #optimized .file-sample .keep { background: none; border-radius: 0; padding: 0; }
+  #optimized .file-sample .ask { background: rgba(224, 231, 255, 0.85); border-radius: 2px; padding: 0 3px; }
+  #optimized .diff-card {
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0 0 16px;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+  }
+  #optimized .diff-card .probe-table {
+    margin: 0;
+    width: 100%;
+    table-layout: fixed;
+  }
+  #optimized .diff-card .probe-table th,
+  #optimized .diff-card .probe-table td {
+    padding: 12px 16px;
+    vertical-align: top;
+  }
+  #optimized .diff-card .probe-table th {
+    width: auto;
+  }
+  #optimized .diff-card .probe-table th:first-child,
+  #optimized .diff-card .probe-table td:first-child {
+    width: 33.33%;
+  }
+  #optimized > h3 + .draft-legend,
+  #optimized > h3 + .diff-card,
+  #optimized > h3 + .draft-caveat,
+  #optimized > h3 + .tbd-note,
+  #optimized > h3 + .file-sample,
+  #optimized > h4 + .draft-legend,
+  #optimized > h4 + .diff-card,
+  #optimized > h4 + .draft-caveat,
+  #optimized > h4 + .tbd-note,
+  #optimized > h4 + .file-sample {
+    margin-top: 16px;
+  }
+  #optimized > h4 + .file-sample {
+    margin-top: 0;
+  }
+  #optimized .draft-legend {
+    padding: 0;
+    margin: 12px 0 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 14px;
+    line-height: 22px;
+    color: #525252;
+  }
+  #optimized .draft-legend code {
+    font-size: 14px;
+    line-height: 22px;
+  }
+  #optimized .draft-legend li {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  #optimized .draft-legend .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-top: 6px;
+    flex: 0 0 auto;
+  }
+  #optimized .draft-legend .dot.add { background: #4ade80; }
+  #optimized .draft-legend .dot.keep { background: #3b82f6; }
+  #optimized .draft-legend .dot.ask { background: #818cf8; }
+  #optimized ol.bg-list {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+  #optimized > h3#tbd {
+    text-align: left;
+    padding-left: 0;
+    margin-left: 0;
+  }
+  #optimized .draft-caveat,
+  #optimized .tbd-note {
+    margin: 0 0 12px;
+    font-size: var(--text-body);
+    line-height: 22px;
+    color: var(--color-text-secondary, #667085);
+  }
+  #optimized ol.bg-list li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 8px;
+    align-items: start;
+  }
+  #optimized ol.bg-list li .sev {
+    margin-right: 0;
+  }
+
+  .probe-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    margin: 0 0 var(--space-stack, 16px);
+    font-size: var(--text-body);
+    line-height: var(--text-body-lh);
+  }
+  .probe-table th,
+  .probe-table td {
+    border: 1px solid #e8eef5;
+    border-top: none;
+    border-left: none;
+    vertical-align: top;
+    padding: 10px 12px;
+    text-align: left;
+  }
+  .probe-table thead tr:first-child > th { border-top: 1px solid #e8eef5; }
+  .probe-table th:first-child,
+  .probe-table td:first-child { border-left: 1px solid #e8eef5; }
+  .probe-table th { background: #f5f6f8; font-weight: 650; width: 28%; }
+  .probe-table code { font-size: 12px; }
+
+  @media (max-width: 960px) {
+    #current-config .llms-anno .file-sample,
+    #optimized .file-sample { margin-right: 0; }
+    #current-config .llms-pin { display: none; }
+  }
+
+  .topbar .btn-export-pdf,
+  .btn-export-pdf {
+    appearance: none;
+    border: 1px solid #d0d5dd;
+    background: #fff;
+    color: var(--color-text, #191919);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 650;
+    line-height: 20px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .topbar .btn-export-pdf:hover,
+  .btn-export-pdf:hover {
+    border-color: var(--color-primary, #1476ff);
+    color: var(--color-primary, #1476ff);
+  }
+
+  @media print {
+    @page { size: A4; margin: 14mm 12mm; }
+    html, body {
+      background: #fff !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .topbar,
+    .report-actions,
+    .btn-export-pdf,
+    #module-sidebar,
+    .sidebar { display: none !important; }
+    body.inner-page .page-wrapper,
+    body.inner-page.agent-entry-page .page-wrapper,
+    body.inner-page.agent-entry-page .main-content {
+      padding: 0 !important;
+      margin: 0 !important;
+      background: #fff !important;
+      min-height: 0 !important;
+      border: none !important;
+    }
+    body.inner-page.agent-entry-page .main-content > .page-header,
+    body.inner-page.agent-entry-page .main-content > .page-meta,
+    body.inner-page.agent-entry-page .main-content > .section {
+      width: 100% !important;
+      max-width: none !important;
+      margin-inline: 0 !important;
+    }
+    #current-config .llms-anno .file-sample,
+    #optimized .file-sample {
+      margin-right: 0 !important;
+      break-inside: avoid;
+    }
+    #current-config .llms-pin { display: none !important; }
+    .file-sample,
+    .probe-table,
+    .dim-card,
+    .bg-list { break-inside: avoid; }
+    a[href]::after { content: none !important; }
+  }
+
+  #current-config .llms-row mark {
+    color: inherit;
+    font: inherit;
+    border-radius: 2px;
+    padding: 0 3px;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+  #current-config .llms-row .hl-1 { background: rgba(250, 204, 21, 0.48); }
+  #current-config .llms-row .hl-2 { background: rgba(248, 113, 113, 0.45); }
+  #current-config .llms-sec.hl-2 {
+    background: rgba(248, 113, 113, 0.12);
+  }
+  #current-config .llms-sec.hl-2 .anno-cap { color: #991b1b; }
+  #current-config .llms-sec.hl-2 .anno-name {
+    color: #991b1b;
+    background: #fee2e2;
+    padding: 1px 6px;
+    border-radius: 4px;
+    margin-top: 4px;
+  }
+  .btn-download-llms {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #d0d5dd;
+    background: #fff;
+    color: var(--color-text, #191919);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 650;
+    line-height: 20px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    text-decoration: none;
+    box-sizing: border-box;
+  }
+  .btn-download-llms:hover {
+    border-color: var(--color-primary, #1476ff);
+    color: var(--color-primary, #1476ff);
+    text-decoration: none;
+  }
+  .btn-download-llms.is-primary {
+    border-color: var(--color-primary, #1476ff);
+    background: var(--color-primary, #1476ff);
+    color: #fff;
+  }
+  .btn-download-llms.is-primary:hover { opacity: 0.92; color: #fff; }
+  .download-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 var(--space-stack, 16px);
+  }
+  @media print {
+    .download-row, .btn-download-llms { display: none !important; }
+  }
+</style>
+
+</head>
+<body class="inner-page agent-entry-page" data-module="principles" data-page="llms-audit-openeuler" data-no-surface-tabs>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="https://liminshuo.github.io/ascend-ai/principles-overview.html" target="_blank" rel="noopener"><span>AI 亲和原则</span></a>
+    <button type="button" class="btn-export-pdf" id="btn-export-pdf">导出 PDF</button>
+  </div>
+</div>
+
+<div class="page-wrapper">
+  <main class="main-content">
+    <div class="page-header">
+      <h1>llms.txt 配置诊断 · openEuler</h1>
+    </div>
+    <p class="page-meta">
+      示例站点：<a href="https://www.openeuler.openatom.cn/llms.txt" target="_blank" rel="noopener">https://www.openeuler.openatom.cn/llms.txt</a>
+      · 实测日期：2026-11-26（本轮基线核验；整改后需复测并更新日期）
+      · 依据：<a href="https://liminshuo.github.io/ascend-ai/principles-llms.html" target="_blank" rel="noopener">部署 llms.txt 索引目录</a>
+    </p>
+
+    <section class="section" id="verdict">
+      <h2>诊断结论</h2>
+      <p class="verdict-grade">当前约定路径下的 llms.txt 清单结构<span class="verdict-mark sev-fair">基本完整</span>。</p>
+      <p class="verdict-lead">约定路径 200。2 栏共 1398 条；1 条 loc 因括号截断。robots 有 <code>LLM-Policy:</code>，无 <code>LLMs.txt:</code>。本轮无 P0。</p>
+      <div class="verdict-card">
+        <table class="probe-table">
+          <thead><tr><th>核验要素</th><th>状态</th></tr></thead>
+          <tbody>
+            <tr><td>入口可达</td><td><span class="sev sev-ok">已满足</span></td></tr>
+            <tr><td>精选形态</td><td><span class="sev sev-ok">可优化</span></td></tr>
+            <tr><td>robots.txt 声明</td><td><span class="sev sev-ok">可优化</span></td></tr>
+            <tr><td>索引边界</td><td><span class="sev sev-ok">已满足</span></td></tr>
+            <tr><td>收录范围</td><td><span class="sev sev-ask">待确认</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="current-config">
+      <h2>问题说明</h2>
+      <h3 class="aj-caption">当前 llms.txt（原始内容节选）</h3>
+      <p class="page-lead">仅调整换行与缩进。节选不等于必须整改。</p>
+      <div class="reach-theme">
+        <div class="llms-anno">
+          <figure class="file-sample" aria-label="openeuler.openatom.cn/llms.txt 节选">
+            <figcaption><a href="https://www.openeuler.openatom.cn/llms.txt" target="_blank" rel="noopener"><code>https://www.openeuler.openatom.cn/llms.txt</code></a></figcaption>
+            <pre><code class="language-markdown"><span class="llms-secs"><span class="llms-sec"><span class="llms-mod">标题</span><span class="llms-row"># openEuler | 开源社区 | openEuler社区官网</span>
+<span class="llms-row">&gt; openEuler是一个开源、免费的 Linux 发行版平台…</span></span>
+<span class="llms-sec hl-1"><span class="llms-mod">规模</span><span class="llms-row"><span class="llms-pin llms-pin--right" aria-hidden="true"><span class="anno-cap">规模<span class="anno-name">2 栏 · 1398 条</span></span><span class="anno-leader"></span><span class="anno-tip"></span></span>## Table of Contents</span>
+<span class="llms-row">- [openEuler 2024 社区年报…](https://www.openeuler.org/zh/annual-report/openEuler-annual-report-2024): …</span></span>
+<span class="llms-sec"><span class="llms-mod">英文</span><span class="llms-row">## English contents</span></span></span></code></pre>
+          </figure>
+        </div>
+      </div>
+      <p class="prio-legend"><span class="sev sev-p0">P0</span>核心功能失效或关键入口不可用。<span class="sev sev-p1">P1</span>重要配置缺失，存在明确的发现或访问风险。<span class="sev sev-p2">P2</span>优化项，或需要业务策略进一步确认。本轮未发现 P0 级问题。</p>
+
+      <div class="dim-stack">
+      <article class="dim-card dim-ok" id="problems">
+        <header class="dim-head"><h3 class="aj-caption">入口可达</h3><span class="sev sev-ok">已满足</span></header>
+        <ol class="bg-list"><li><dl class="prob-facts">
+          <div><dt>核验结果</dt><dd>GET → 200。<code>www.openeuler.org/llms.txt</code> 302 至同一文件。</dd></div>
+        </dl></li></ol>
+      </article>
+      <article class="dim-card dim-ok">
+        <header class="dim-head"><h3 class="aj-caption">精选形态</h3><span class="sev sev-ok">可优化</span></header>
+        <ol class="bg-list"><li><dl class="prob-facts">
+          <div><dt>核验结果</dt><dd>2 栏、1398 条；抽样可达；1 条英文 loc 因括号截断。</dd></div>
+          <div><dt>判断</dt><dd>体量偏大，不因此判入口失效。</dd></div>
+          <div><dt>建议</dt><dd>方案一修截断；方案二按语言分册。</dd></div>
+        </dl></li></ol>
+      </article>
+      <article class="dim-card dim-ok">
+        <header class="dim-head"><h3 class="aj-caption">robots.txt 声明</h3><span class="sev sev-ok">可优化</span></header>
+        <ol class="bg-list"><li><dl class="prob-facts">
+          <div><dt>核验结果</dt><dd>有 <code>LLM-Policy:</code> 绝对 URL；无 <code>LLMs.txt:</code> 行。</dd></div>
+          <div><dt>建议</dt><dd>可补 <code>LLMs.txt:</code> 绝对 URL。</dd></div>
+        </dl></li></ol>
+      </article>
+      <article class="dim-card dim-ok">
+        <header class="dim-head"><h3 class="aj-caption">索引边界</h3><span class="sev sev-ok">已满足</span></header>
+        <ol class="bg-list"><li><dl class="prob-facts">
+          <div><dt>核验结果</dt><dd>独立 llms.txt，未写入 Sitemap。</dd></div>
+        </dl></li></ol>
+      </article>
+      <article class="dim-card dim-ask">
+        <header class="dim-head"><h3 class="aj-caption">收录范围</h3><span class="sev sev-ask">待确认</span></header>
+        <ol class="bg-list"><li>
+          <span class="prob-hd"><span class="sev sev-p2">P2</span></span>
+          <dl class="prob-facts">
+          <div><dt>核验结果</dt><dd>1398 条均为 <code>www.openeuler.org</code>；未纳入其他 host。</dd></div>
+          <div><dt>建议</dt><dd>新闻、文档站是否全量由业务确认；不编造 URL。</dd></div>
+        </dl></li></ol>
+      </article>
+      </div>
+    </section>
+
+    <section class="section" id="optimized">
+      <h2>修改建议</h2>
+      <h3 class="aj-caption">方案一｜贴近现网切法</h3>
+      <p class="draft-caveat"><strong>建议：优先保持现网单文件。</strong>参考稿为现网全文，不改写 loc。页内为示意，全量见下载。</p>
+      <div class="download-row">
+        <a class="btn-download-llms is-primary" href="https://liminshuo.github.io/ascend-ai/exports/llms-openeuler-scheme1-cankao.txt" download="llms-scheme1-参考稿.txt">下载方案一参考稿（单文件 llms.txt）</a>
+      </div>
+      <figure class="file-sample">
+        <figcaption><code>https://www.openeuler.openatom.cn/llms.txt</code>（方案一 · 非全量）</figcaption>
+        <pre><code class="language-markdown"><span class="keep"># openEuler | 开源社区 | openEuler社区官网</span>
+<span class="keep">&gt; openEuler是一个开源、免费的 Linux 发行版平台…</span>
+<span class="keep">## Table of Contents</span>
+<span class="keep">- [openEuler 2024 社区年报：技术突破、生态繁荣与全球协作成果总览 | openEuler社区](https://www.openeuler.org/zh/annual-report/openEuler-annual-report-2024): …</span>
+<span class="cmt"># … 其余条目见全量参考稿 …</span></code></pre>
+      </figure>
+      <h3 class="aj-caption">方案二｜可选分册</h3>
+      <p class="draft-caveat"><strong>适用场景：</strong>单文件超过可读规模、希望中英文分册维护时采用。下表条数来自现网 <code>##</code> 栏目统计，<strong>不代表类别已获业务确认</strong>。不编造 URL。</p>
+      <div class="diff-card">
+        <table class="probe-table">
+          <thead><tr><th>分册</th><th>内容范围</th><th>URL 数量</th></tr></thead>
+          <tbody>
+            <tr><td><code>llms.txt</code></td><td>根门户（分册入口）</td><td>2</td></tr>
+            <tr><td><code>llms-zh.txt</code></td><td>现网 Table of Contents（<code>/zh/</code>）</td><td>1071</td></tr>
+            <tr><td><code>llms-en.txt</code></td><td>现网 English contents（<code>/en/</code>）</td><td>327</td></tr>
+            <tr><td><strong>合计</strong></td><td>与现网条目一致</td><td><strong>1398</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="draft-caveat">互斥规则按现网栏目切分：<code>/zh/</code> 只进中文分册，<code>/en/</code> 只进英文分册。根文件与两个分册须同时部署。</p>
+      <div class="download-row">
+        <a class="btn-download-llms is-primary" href="https://liminshuo.github.io/ascend-ai/exports/llms-openeuler-scheme2-cankao.zip" download="llms-scheme2-参考稿.zip">下载方案二参考稿包（根门户 + 中英文分册）</a>
+      </div>
+      <h4 class="aj-caption">根门户示意：llms.txt</h4>
+      <figure class="file-sample">
+        <figcaption><code>https://www.openeuler.openatom.cn/llms.txt</code></figcaption>
+        <pre><code class="language-markdown"><span class="keep"># openEuler | 开源社区 | openEuler社区官网</span>
+<span class="add">## 分册</span>
+<span class="add">- [中文内容](https://www.openeuler.openatom.cn/llms-zh.txt): 现网「Table of Contents」栏目（1071 条）</span>
+<span class="add">- [English contents](https://www.openeuler.openatom.cn/llms-en.txt): 现网「English contents」栏目（327 条）</span></code></pre>
+      </figure>
+      <h4 class="aj-caption">中文分册：llms-zh.txt</h4>
+      <figure class="file-sample">
+        <figcaption><code>llms-zh.txt</code></figcaption>
+        <pre><code class="language-markdown"><span class="keep"># openEuler · 中文</span>
+<span class="keep">- [openEuler 2024 社区年报…](https://www.openeuler.org/zh/annual-report/openEuler-annual-report-2024): …</span>
+<span class="cmt"># … 全量 1071 条见参考稿包 …</span></code></pre>
+      </figure>
+      <p class="draft-caveat">根文件是门户；分册保留现网 loc，不批量改 host。新闻占比高是否再拆，见待确认。</p>
+      <h3 class="aj-caption">修改前后对照</h3>
+      <div class="diff-card">
+        <table class="probe-table">
+          <thead><tr><th>配置项</th><th>当前情况</th><th>建议处理</th></tr></thead>
+          <tbody>
+            <tr><td>精选形态</td><td>单文件 1398 条；1 条 loc 因括号截断</td><td>修复截断链接（贴近现网切法）</td></tr>
+            <tr><td>robots.txt 声明</td><td>有 <code>LLM-Policy:</code>，无 <code>LLMs.txt:</code></td><td>可增加 <code>LLMs.txt:</code> 绝对 URL</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3 class="aj-caption">建议处理事项</h3>
+      <div class="diff-card">
+        <table class="probe-table">
+          <thead><tr><th>类型</th><th>处理事项</th></tr></thead>
+          <tbody>
+            <tr><td>可直接增加</td><td>在 robots.txt 增加 <code>LLMs.txt: https://www.openeuler.openatom.cn/llms.txt</code>。</td></tr>
+            <tr><td>后续优化</td><td>转义 showcase 中含括号的 loc，避免 Markdown 截断。</td></tr>
+            <tr><td>暂不修改</td><td>保持现网切法；不把 Sitemap XML 写入 llms.txt。</td></tr>
+            <tr><td>可选方案</td><td>按语言分册（方案二）。</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3 id="tbd" class="aj-caption">待确认事项</h3>
+      <p class="tbd-note">以下事项需进一步核验或由业务方确认：</p>
+      <ol class="bg-list">
+        <li><span class="sev sev-ask">待确认</span><span>中文 <code>/zh/news</code> 637 条是否继续留在根索引，或再拆新闻分册？</span></li>
+        <li><span class="sev sev-ask">待确认</span><span>文档站或其他 host 是否纳入本索引？</span></li>
+        <li><span class="sev sev-ask">待确认</span><span>条目 loc 使用 <code>www.openeuler.org</code>、入口在 <code>openatom.cn</code>，是否统一终址 host？</span></li>
+      </ol>
+    </section>
+  </main>
+</div>
+<script src="assets/js/site-config.js"></script>
+<script src="assets/js/site-init.js?v=20261105a"></script>
+<script>
+(function () {
+  var btn = document.getElementById("btn-export-pdf");
+  if (!btn) return;
+  btn.addEventListener("click", function () { window.print(); });
+})();
+</script>
+</body>
+</html>

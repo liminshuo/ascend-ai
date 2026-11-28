@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>全站亲和 Checklist · Skill · AI 亲和原则</title>
   <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/skill-entry-type.css">
 <style>
   .topbar {
     position: fixed; top: 0; left: 0; right: 0; z-index: 200;
@@ -123,6 +124,8 @@
   }
   .page-lead a { color: var(--color-primary); text-decoration: none; }
   .page-lead a:hover { text-decoration: underline; }
+  .probe-table a { color: var(--color-primary); text-decoration: none; }
+  .probe-table a:hover { text-decoration: underline; }
   .bg-list {
     margin: 0;
     padding-left: 1.25em;
@@ -132,14 +135,31 @@
   }
   .bg-list li + li { margin-top: 10px; }
   .bg-list strong { font-weight: 650; }
+  #overview > h2,
+  #overview .page-lead,
+  #examples > h2,
+  #examples .page-lead,
+  #lead > h2,
+  #lead .page-lead,
   #usage > h2 {
     text-align: left;
   }
+  #overview .bg-list,
+  #lead .bg-list,
   #usage .bg-list {
     margin-left: 0;
     padding-left: 0;
     list-style-position: inside;
     text-align: left;
+  }
+  #overview .bg-list,
+  #lead .bg-list {
+    margin-bottom: var(--space-stack, 16px);
+  }
+  #lead .probe-table,
+  #usage .probe-table {
+    margin-top: 12px;
+    margin-bottom: 16px;
   }
   .section ul.plain-list {
     list-style: none;
@@ -175,6 +195,8 @@
     list-style: none;
   }
   .probe-table .opt-stack li + li { margin-top: 8px; }
+  #lead .probe-table,
+  #examples .probe-table,
   #usage .probe-table {
     border-collapse: separate;
     border-spacing: 0;
@@ -182,20 +204,60 @@
     border-radius: 8px;
     border: 1px solid #e8eef5;
   }
+  #lead .probe-table th,
+  #lead .probe-table td,
   #usage .probe-table th,
-  #usage .probe-table td {
+  #usage .probe-table td,
+  #examples .probe-table th,
+  #examples .probe-table td {
     border-right: 1px solid #e8eef5;
     border-bottom: 1px solid #e8eef5;
     border-top: none;
     border-left: none;
   }
+  #lead .probe-table th:last-child,
+  #lead .probe-table td:last-child,
   #usage .probe-table th:last-child,
-  #usage .probe-table td:last-child { border-right: none; }
+  #usage .probe-table td:last-child,
+  #examples .probe-table th:last-child,
+  #examples .probe-table td:last-child { border-right: none; }
+  #lead .probe-table tbody tr:last-child > th,
+  #lead .probe-table tbody tr:last-child > td,
   #usage .probe-table tbody tr:last-child > th,
-  #usage .probe-table tbody tr:last-child > td { border-bottom: none; }
-  #usage .probe-table thead tr:first-child > th { border-top: none; }
+  #usage .probe-table tbody tr:last-child > td,
+  #examples .probe-table tbody tr:last-child > th,
+  #examples .probe-table tbody tr:last-child > td { border-bottom: none; }
+  #lead .probe-table thead tr:first-child > th,
+  #usage .probe-table thead tr:first-child > th,
+  #examples .probe-table thead tr:first-child > th { border-top: none; }
+  #lead .probe-table th:first-child,
+  #lead .probe-table td:first-child,
   #usage .probe-table th:first-child,
-  #usage .probe-table td:first-child { border-left: none; }
+  #usage .probe-table td:first-child,
+  #examples .probe-table th:first-child,
+  #examples .probe-table td:first-child { border-left: none; }
+  #lead .probe-table,
+  #examples .probe-table {
+    table-layout: fixed;
+  }
+  #lead .probe-table th,
+  #lead .probe-table td,
+  #examples .probe-table th,
+  #examples .probe-table td {
+    width: 33.333%;
+    box-sizing: border-box;
+  }
+  #examples .sev {
+    display: inline-block;
+    padding: 1px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 650;
+    line-height: 18px;
+  }
+  #examples .sev-p1 { background: #ffedd5; color: #9a3412; }
+  #examples .sev-fair { background: #dbeafe; color: #1e40af; }
+  #examples .sev-ok { background: #dcfce7; color: #166534; }
   .skill-detail-actions {
     display: flex;
     flex-wrap: wrap;
@@ -345,11 +407,10 @@
 
     <section class="section" id="overview">
       <h2>这个 Skill 做什么</h2>
-      <p class="page-lead">这是<strong>站点根领队</strong>。给一个站点根地址，只敲 <code>/geo-checklist-audit</code>：先做全站亲和 Checklist，看基础建设是否对 Agent 友好（可达 / 可读 / 可理解），也看模型回答里是否会提品牌、引用官网。能测的写证据，缺材料的标「未测」。</p>
-      <p class="page-lead">测完会接着带出 robots、sitemap、llms 三份建议稿，不必再敲分项斜杠。核验表和三份配置稿分开交付。只想改其中一项，目录里的分项仍可单独下载。输入是一页文档时，会先问你查全站还是只改这一页。</p>
+      <p class="page-lead"><strong>面向用户：</strong>GEO 负责人、网站运营、项目负责人、研发或运维。</p>
+      <p class="page-lead">给站点根只敲 <code>/geo-checklist-audit</code>：先做全站亲和 Checklist（可达 / 可读 / 可理解，以及回答是否提品牌、引用官网），能测写证据，缺材料标「未测」。接着带出 robots、sitemap、llms 三份建议稿，不必再敲分项斜杠；核验表与配置稿分开交付。robots 一份按行稿；sitemap / llms 按切法三态。只改其中一项时，分项 Skill 仍可单独下载。配置落地由研发或运维执行。核验依据见<a href="principles-overview.html">亲和原则</a>。</p>
       <div class="skill-detail-actions">
         <a class="is-primary" href="exports/geo-checklist-audit.zip" download="geo-checklist-audit.zip">下载 Skill</a>
-        <a href="checklist-audit-hiascend.html">查看示例报告</a>
       </div>
       <figure class="skill-demo-shot">
         <a href="checklist-audit-hiascend.html">
@@ -360,29 +421,49 @@
 
     <section class="section" id="lead">
       <h2>它怎么带其它 Skill</h2>
-      <p class="page-lead">把它当作站点根入口：对话里只敲 <code>/geo-checklist-audit</code>，后面接站点地址。它会先做总检，再把需要改的基础配置拆成三份建议稿。下载本包就能完成这条流程，不用先装 robots / sitemap / llms 三个分项。</p>
-      <table class="probe-table" style="margin-top:12px;margin-bottom:16px;width:100%">
-        <thead><tr><th>输入</th><th>怎么接力</th><th>输出</th></tr></thead>
+      <p class="page-lead">把它当作站点根入口：只敲 <code>/geo-checklist-audit</code>，后面接站点根。先 Checklist，再执行对应分项。本包已含 robots / sitemap / llms；只要其中一条时，可直接用对应 Skill。</p>
+      <table class="probe-table">
+        <thead>
+          <tr>
+            <th>输入</th>
+            <th>怎么接力</th>
+            <th>输出</th>
+          </tr>
+        </thead>
         <tbody>
           <tr>
-            <td>站点根，如 <code>https://www.example.com/</code></td>
-            <td>先跑 Checklist，再按包内说明分别处理 robots、sitemap、llms</td>
-            <td>一份核验表 + 三份可下载建议稿：<code>robots.txt</code>、sitemap 基线、<code>llms.txt</code>。报告分开交付</td>
-          </tr>
-          <tr>
-            <td>某一页文档地址</td>
-            <td>先确认是查全站，还是只改这一页</td>
-            <td>只改一页时，改走页级探针；不会在这里批量生成页面 Markdown</td>
+            <td>站点根 URL</td>
+            <td>先 Checklist，再读包内 <a href="skill-robots-txt-audit.html">诊断 robots.txt 许可声明</a> <code>/robots-txt-audit</code>、<a href="skill-sitemap-audit.html">提供可发现的 Sitemap 路径清单</a> <code>/sitemap-audit</code>、<a href="skill-llms-txt-generate.html">部署 llms.txt 索引目录</a> <code>/llms-txt-generate</code></td>
+            <td>一份核验表 + 三份建议稿。报告分开交付</td>
           </tr>
         </tbody>
       </table>
-      <p class="page-lead">本包已经内置这些分项说明，会在总检后按需接上：</p>
-      <ol class="bg-list">
-        <li><a href="skill-robots-txt-audit.html">配置 robots.txt 许可声明</a> <code>/robots-txt-audit</code></li>
-        <li><a href="skill-sitemap-audit.html">提供可发现的 sitemap 路径清单</a> <code>/sitemap-audit</code></li>
-        <li><a href="skill-llms-txt-generate.html">部署 llms.txt 索引目录</a> <code>/llms-txt-generate</code></li>
-      </ol>
-      <p class="page-lead">分项仍保留单独下载入口：只想改 <code>robots.txt</code>、只想看 sitemap，或只想生成 <code>llms.txt</code>，可以直接用对应 Skill。</p>
+    </section>
+
+    <section class="section" id="examples">
+      <h2>示例报告</h2>
+      <p class="page-lead">以下示例展示实际诊断报告的结构和呈现方式。各站点的诊断结论均依据实际核验结果生成。</p>
+      <table class="probe-table">
+        <thead>
+          <tr>
+            <th>站点</th>
+            <th>基线日期</th>
+            <th>诊断报告</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><a href="https://www.hiascend.com/" target="_blank" rel="noopener">昇腾社区</a></td>
+            <td>2026-10-28</td>
+            <td><a href="checklist-audit-hiascend.html">查看报告</a></td>
+          </tr>
+          <tr>
+            <td><a href="https://developer.huawei.com/" target="_blank" rel="noopener">华为开发者</a></td>
+            <td>2026-11-20</td>
+            <td><a href="checklist-audit-developer-huawei.html">查看报告</a></td>
+          </tr>
+        </tbody>
+      </table>
     </section>
 
     <section class="section" id="usage">
@@ -391,7 +472,7 @@
         <li>下载本领队包，放到 Agent 可读取的 skills 目录（如 <code>.cursor/skills/geo-checklist-audit/</code>）。包内已含 robots / sitemap / llms 说明，不必再下三份分项。</li>
         <li>在对话中用 <code>/geo-checklist-audit</code> 唤起；斜杠后写站点根 URL。不要再敲分项斜杠。默认两块一起测：生成 10 题，并由当前模型答一版。没有根地址时，Agent 会先追问。</li>
       </ol>
-      <table class="probe-table" style="margin-top:12px;margin-bottom:16px;width:100%">
+      <table class="probe-table">
         <thead><tr><th>字段</th><th>必填</th><th>说明</th></tr></thead>
         <tbody>
           <tr><td>斜杠命令</td><td>是</td><td>用 <code>/geo-checklist-audit</code> 明确唤起这个 Skill</td></tr>
