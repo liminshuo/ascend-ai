@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>核验并生成镜像 Markdown · 昇腾互联网行业 · AI 亲和原则</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/skill-entry-type.css">
+<style>
+  .topbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+    height: 56px; min-height: 56px; max-height: 56px;
+    box-sizing: border-box;
+    background: #fff;
+    border-bottom: 1px solid var(--color-border);
+    overflow: visible;
+  }
+  .topbar-inner {
+    width: min(var(--content-max-width, 1000px), calc(100% - 2 * clamp(16px, 2.5vw, 24px)));
+    max-width: var(--content-max-width, 1000px);
+    margin: 0 auto;
+    padding: 0;
+    box-sizing: border-box;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .topbar .brand {
+    font-weight: 700; font-size: 15px; letter-spacing: -0.01em;
+    color: var(--color-text); text-decoration: none; white-space: nowrap;
+  }
+  .topbar .brand span { color: var(--color-primary); }
+  .topbar .brand:hover { text-decoration: none; opacity: 0.9; }
+  body.inner-page .page-wrapper { min-height: 100vh; }
+
+  .page-header {
+    border-bottom: none;
+    padding-bottom: 0;
+    margin-bottom: var(--space-stack, 16px);
+  }
+  .page-header > h1 {
+    font-family: var(--font);
+    font-size: var(--text-h1);
+    font-weight: var(--text-h1-weight, 600);
+    line-height: var(--text-h1-lh);
+    letter-spacing: -0.02em;
+    margin: 0;
+    padding-top: var(--space-h1-pad-y, 32px);
+    padding-bottom: var(--space-h1-pad-y, 32px);
+    color: var(--color-text);
+  }
+  .page-meta {
+    margin: 0 0 var(--space-stack, 16px);
+    font-size: var(--text-body);
+    line-height: var(--text-body-lh, 22px);
+    color: var(--color-text-secondary);
+  }
+  .page-meta a { color: var(--color-primary); text-decoration: none; }
+  .page-meta a:hover { text-decoration: underline; }
+
+  body.inner-page.agent-entry-page .page-wrapper {
+    background: #fff;
+    padding-top: var(--header-height, 56px);
+  }
+  body.inner-page.agent-entry-page .main-content {
+    padding-top: 16px;
+    padding-bottom: 32px;
+    padding-left: 0;
+    padding-right: 0;
+    background: #fff;
+    min-height: calc(100vh - var(--header-height, 56px));
+  }
+  body.inner-page.agent-entry-page .main-content > .page-header,
+  body.inner-page.agent-entry-page .main-content > .page-meta,
+  body.inner-page.agent-entry-page .main-content > .section {
+    width: min(var(--content-max-width, 1000px), calc(100% - 2 * clamp(16px, 2.5vw, 24px)));
+    max-width: var(--content-max-width, 1000px);
+    margin-inline: auto;
+    padding-left: 0;
+    padding-right: 0;
+    box-sizing: border-box;
+  }
+  body.inner-page.agent-entry-page .main-content .section > h2 {
+    font-size: var(--text-h2, 24px);
+    font-weight: 700;
+    line-height: var(--text-h2-lh, 36px);
+    letter-spacing: -0.01em;
+    margin-top: 0 !important;
+    margin-bottom: var(--space-stack, 16px) !important;
+    padding-top: var(--space-h2-pad-y, 16px) !important;
+    padding-bottom: var(--space-h2-pad-y, 16px) !important;
+    border-bottom: none;
+    color: var(--color-text);
+  }
+  body.inner-page.agent-entry-page .main-content #optimized > h2 {
+    margin-bottom: 0 !important;
+  }
+  body.inner-page.agent-entry-page .main-content #optimized > h2 + .page-lead {
+    margin-top: 16px;
+  }
+  body.inner-page.agent-entry-page .main-content .section > h3 {
+    font-size: var(--text-h3, 18px);
+    font-weight: var(--text-h3-weight, 650);
+    line-height: var(--text-h3-lh, 28px);
+    letter-spacing: -0.01em;
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+    padding-top: var(--space-h3-pad-y, 16px) !important;
+    padding-bottom: var(--space-h3-pad-y, 16px) !important;
+    border-bottom: none;
+    color: var(--color-text);
+  }
+  body.inner-page.agent-entry-page .main-content > .section:first-of-type > h2 {
+    margin-top: 0;
+  }
+  body.inner-page.agent-entry-page .main-content > .section {
+    margin-bottom: var(--space-stack, 16px) !important;
+  }
+  body.inner-page.agent-entry-page .main-content .section > h3.aj-caption,
+  body.inner-page.agent-entry-page .main-content .section > p.aj-caption,
+  body.inner-page.agent-entry-page .main-content .section > p.source-kicker {
+    caption-side: top;
+    text-align: left;
+    font-size: 14px !important;
+    line-height: 22px !important;
+    font-weight: 650 !important;
+    padding: 0 0 16px !important;
+    margin: 0 !important;
+    color: var(--color-text);
+  }
+  body.inner-page.agent-entry-page .main-content .section > h2 + h3.aj-caption,
+  body.inner-page.agent-entry-page .main-content .section > h2 + p.aj-caption,
+  body.inner-page.agent-entry-page .main-content .section > h2 + p.page-lead {
+    margin-top: 0 !important;
+  }
+  .page-lead {
+    margin: 0 0 var(--space-stack, 16px);
+    font-size: var(--text-body);
+    line-height: var(--text-body-lh, 22px);
+    color: var(--color-text-secondary);
+  }
+  .page-lead a { color: var(--color-primary); text-decoration: none; }
+  .page-lead a:hover { text-decoration: underline; }
+  .bg-list {
+    margin: 0;
+    padding-left: 1.25em;
+    font-size: var(--text-body);
+    line-height: var(--text-body-lh, 22px);
+    color: var(--color-text);
+  }
+  .bg-list li + li { margin-top: 10px; }
+  .bg-list strong { font-weight: 650; }
+  .sev {
+    display: inline-block;
+    margin-right: 6px;
+    padding: 1px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 650;
+    line-height: 18px;
+    vertical-align: 1px;
+  }
+  .sev-p0 { background: #fee2e2; color: #991b1b; }
+  .sev-p1 { background: #ffedd5; color: #9a3412; }
+  .sev-p2 { background: #fef9c3; color: #854d0e; }
+  .sev-ok { background: #dcfce7; color: #166534; }
+  .sev-fair { background: #dbeafe; color: #1e40af; }
+  .sev-ask { background: #e0e7ff; color: #3730a3; }
+  #verdict .verdict-grade {
+    margin: 0 0 8px;
+    font-size: 18px;
+    line-height: 28px;
+    font-weight: 650;
+    color: var(--color-text);
+  }
+  #verdict .verdict-lead {
+    margin: 0 0 16px;
+    font-size: var(--text-body);
+    line-height: var(--text-body-lh, 22px);
+    font-weight: 400;
+    color: var(--color-text);
+  }
+  #verdict .verdict-mark { font-weight: 700; }
+  #verdict .verdict-mark.sev-ok { color: #166534; }
+  #verdict .verdict-mark.sev-fair { color: #1e40af; }
+  #verdict .verdict-mark.sev-p1 { color: #9a3412; }
+  #verdict .verdict-mark.sev-p0 { color: #991b1b; }
+  #verdict .verdict-card {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+  }
+  #verdict .verdict-card .probe-table {
+    margin: 0;
+    width: 100%;
+    table-layout: fixed;
+    font-size: 14px;
+    line-height: 22px;
+  }
+  #verdict .verdict-card .probe-table th,
+  #verdict .verdict-card .probe-table td {
+    border: none;
+    border-bottom: 1px solid #eef1f4;
+    padding: 14px 24px;
+    vertical-align: top;
+    background: transparent;
+  }
+  #verdict .verdict-card .probe-table thead tr:first-child > th {
+    border-top: none;
+    border-bottom: 1px solid #e5e7eb;
+    background: #f8fafc;
+    font-size: 12px;
+    line-height: 18px;
+    font-weight: 650;
+    letter-spacing: 0.02em;
+    color: #667085;
+    width: auto;
+  }
+  #verdict .verdict-card .probe-table th:first-child,
+  #verdict .verdict-card .probe-table td:first-child {
+    border-left: none;
+    width: 40%;
+    white-space: nowrap;
+    font-weight: 650;
+    color: var(--color-text);
+  }
+  #verdict .verdict-card .probe-table td:nth-child(2) {
+    width: 60%;
+    white-space: nowrap;
+  }
+  #verdict .verdict-card .probe-table td:nth-child(2) .sev {
+    box-sizing: border-box;
+    width: auto;
+    min-width: 64px;
+    margin-right: 0;
+    padding: 1px 8px;
+    text-align: center;
+    white-space: nowrap;
+  }
+  #verdict .verdict-card .probe-table th:last-child,
+  #verdict .verdict-card .probe-table td:last-child { border-right: none; }
+  #verdict .verdict-card .probe-table tbody tr:last-child > td { border-bottom: none; }
+  #verdict .verdict-card .probe-table tbody tr:nth-child(even) td { background: #fafbfc; }
+  #current-config ol.bg-list {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+  #current-config .dim-card {
+    box-sizing: border-box;
+    width: 100%;
+    margin: 16px 0 0;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+  }
+  #current-config .dim-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 16px;
+  }
+  #current-config .dim-stack .dim-card { margin: 0; }
+  #current-config .reach-theme + .dim-card,
+  #current-config > .dim-card#problems,
+  #current-config .prio-legend + .dim-card,
+  #current-config .prio-legend + .dim-stack,
+  #current-config > h3 + .dim-card,
+  #current-config > h3 + .dim-stack {
+    margin-top: 16px;
+  }
+  #current-config .source-kicker {
+    margin: 0;
+    padding: 0 0 16px;
+    font-size: 14px;
+    line-height: 22px;
+    font-weight: 650;
+    color: var(--color-text);
+  }
+  #current-config .reach-theme + .prio-legend { margin-top: 16px; }
+  #current-config .dim-head {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 16px;
+    padding: 6px 16px;
+  }
+  #current-config .dim-card.dim-ok .dim-head { background: rgba(220, 252, 231, 0.5); }
+  #current-config .dim-card.dim-fail .dim-head { background: rgba(255, 237, 213, 0.5); }
+  #current-config .dim-card.dim-ask .dim-head { background: rgba(224, 231, 255, 0.5); }
+  body.inner-page.agent-entry-page .main-content #current-config .dim-card > .dim-head > h3.aj-caption {
+    margin: 0 !important;
+    padding: 0 !important;
+    font-size: var(--text-body) !important;
+    font-weight: 650 !important;
+    line-height: 22px !important;
+    color: var(--color-text) !important;
+    background: none;
+    border-radius: 0;
+  }
+  #current-config .dim-head .sev {
+    box-sizing: border-box;
+    width: auto;
+    min-width: 64px;
+    margin-left: auto;
+    margin-right: 0;
+    padding: 1px 8px;
+    text-align: center;
+    white-space: nowrap;
+  }
+  #current-config .dim-card > ol.bg-list { padding: 14px 16px 16px; }
+  #current-config ol.bg-list li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 8px;
+    row-gap: 4px;
+    align-items: start;
+  }
+  #current-config ol.bg-list li:not(:has(.sev)) {
+    grid-template-columns: 1fr;
+  }
+  #current-config ol.bg-list .prob-hd {
+    display: contents;
+  }
+  #current-config ol.bg-list .prob-hd .sev {
+    grid-column: 1;
+    grid-row: 1;
+    margin-right: 0;
+    align-self: start;
+    box-sizing: border-box;
+    height: 22px;
+    display: inline-flex;
+    align-items: center;
+    vertical-align: 0;
+  }
+  #current-config ol.bg-list .prob-hd strong {
+    grid-column: 2;
+  }
+  #current-config ol.bg-list li:not(:has(.sev)) .prob-hd strong,
+  #current-config ol.bg-list li:not(:has(.sev)) .prob-bd {
+    grid-column: 1;
+  }
+  #current-config ol.bg-list .prob-bd {
+    grid-column: 2;
+    display: block;
+    margin: 0;
+  }
+  #current-config .prio-legend {
+    margin: 24px 0 12px;
+    font-size: 12px;
+    line-height: 20px;
+    color: var(--color-text-secondary, #667085);
+  }
+  #current-config .prio-legend .sev { margin-right: 4px; }
+  #current-config .prob-facts {
+    display: contents;
+  }
+  #current-config ol.bg-list .prob-facts > div {
+    grid-column: 2;
+  }
+  #current-config ol.bg-list li:not(:has(.prob-hd .sev)) .prob-facts > div {
+    grid-column: 1;
+  }
+  #current-config .prob-facts > div {
+    display: grid;
+    grid-template-columns: 6.5em 1fr;
+    column-gap: 8px;
+    align-items: start;
+  }
+  #current-config .prob-facts dt {
+    margin: 0;
+    font-size: 12px !important;
+    line-height: 22px;
+    font-weight: 650;
+    color: #667085;
+  }
+  #current-config .prob-facts dd {
+    margin: 0;
+    font-size: var(--text-body);
+    line-height: 22px;
+  }
+  #current-config ol.bg-list .prob-bd code.tag-bad,
+  #current-config .prob-facts code.tag-bad {
+    background: #ffedd5;
+    color: #9a3412;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-weight: 650;
+  }
+  #current-config ol.bg-list .prob-bd code.tag-ok,
+  #current-config .prob-facts code.tag-ok {
+    background: #dcfce7;
+    color: #166534;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-weight: 650;
+  }
+  #current-config code {
+    font-size: 14px;
+    line-height: 22px;
+  }
+  .source-shot {
+    margin: 0 0 var(--space-stack, 16px);
+    padding: 0;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+    overflow: hidden;
+    background: #fff;
+  }
+  .source-shot a.shot-link { display: block; line-height: 0; }
+  .source-shot img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1920 / 1080;
+    object-fit: contain;
+    object-position: top center;
+  }
+  #optimized .probe-table {
+    border-collapse: separate;
+    border-spacing: 0;
+    overflow: hidden;
+    border-radius: 8px;
+    border: 1px solid #e8eef5;
+  }
+  #optimized .probe-table th,
+  #optimized .probe-table td {
+    border-right: 1px solid #e8eef5;
+    border-bottom: 1px solid #e8eef5;
+    border-top: none;
+    border-left: none;
+  }
+  #optimized .probe-table th:last-child,
+  #optimized .probe-table td:last-child { border-right: none; }
+  #optimized .probe-table tbody tr:last-child > th,
+  #optimized .probe-table tbody tr:last-child > td { border-bottom: none; }
+  #optimized .probe-table thead tr:first-child > th { border-top: none; }
+  #optimized .probe-table th:first-child,
+  #optimized .probe-table td:first-child { border-left: none; }
+  .file-sample {
+    margin: 0 0 var(--space-stack, 16px);
+    padding: 0;
+    background: #1e1e1e;
+    border: 1px solid #111;
+    border-radius: 16px;
+    overflow: hidden;
+    color-scheme: dark;
+    scrollbar-color: #5c5c5c #1e1e1e;
+  }
+  .file-sample figcaption {
+    margin: 0;
+    padding: 12px 14px;
+    font-size: 14px;
+    font-weight: 650;
+    line-height: 22px;
+    color: #a3a3a3;
+    border-bottom: 1px solid #333;
+  }
+  .file-sample figcaption code {
+    font-size: inherit;
+    color: #e8e8e8;
+    background: none;
+  }
+  .file-sample figcaption a {
+    color: #e8e8e8;
+    text-decoration: none;
+  }
+  .file-sample figcaption a:hover { text-decoration: underline; }
+  .file-sample pre {
+    margin: 0;
+    padding: 12px 14px 14px;
+    font-family: var(--font-mono, "SF Mono", ui-monospace, monospace);
+    font-size: 12px;
+    line-height: 20px;
+    color: #e8e8e8;
+    background: transparent;
+    white-space: pre;
+    overflow-x: auto;
+  }
+  .file-sample pre code {
+    display: block;
+    padding: 0;
+    margin: 0;
+    background: transparent;
+    color: inherit;
+    font-size: inherit;
+    line-height: inherit;
+    font-family: inherit;
+    white-space: inherit;
+  }
+  .file-sample .cmt { color: #737373; }
+
+  #current-config .reach-theme {
+    overflow: visible;
+    margin: 0 0 var(--space-stack, 16px);
+  }
+  #current-config .llms-anno {
+    --vendor-anno-col: 220px;
+    --vendor-anno-inset: 14px;
+    padding: 0;
+    margin: 0;
+    overflow: visible;
+  }
+  #current-config .llms-anno .file-sample {
+    overflow: visible;
+    margin: 0 var(--vendor-anno-col) 0 0;
+    border-radius: 16px;
+  }
+  #current-config .llms-anno .file-sample + .file-sample {
+    margin-top: 24px;
+  }
+  #current-config .llms-anno .file-sample figcaption { border-radius: 16px 16px 0 0; }
+  #current-config .llms-anno .file-sample pre {
+    padding-top: 16px;
+    border-radius: 0 0 16px 16px;
+    overflow: visible;
+  }
+  #current-config .llms-anno .file-sample pre,
+  #current-config .llms-anno .file-sample pre code,
+  #current-config .llms-anno .file-sample pre .llms-row {
+    overflow: visible;
+    font-size: 12px;
+    line-height: 20px;
+  }
+  #current-config .llms-secs {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 0;
+    white-space: normal;
+  }
+  #current-config .llms-sec {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 12px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.06);
+    white-space: normal;
+  }
+  #current-config .llms-mod { display: none; }
+  #current-config .llms-sec .llms-row { white-space: pre-wrap; display: block; position: static; }
+  #current-config .llms-row mark {
+    color: inherit;
+    font: inherit;
+    border-radius: 2px;
+    padding: 0 3px;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+  #current-config .llms-row .hl-1 { background: rgba(250, 204, 21, 0.48); }
+  #current-config .llms-row .hl-2 { background: rgba(248, 113, 113, 0.45); }
+  #current-config .llms-row .hl-3 { background: rgba(167, 139, 250, 0.42); }
+  #current-config .llms-sec.is-miss {
+    min-height: 88px;
+    justify-content: center;
+    background: rgba(248, 113, 113, 0.12);
+    border: 1px dashed rgba(248, 113, 113, 0.45);
+  }
+  #current-config .llms-sec.is-miss .llms-row {
+    min-height: 64px;
+    color: #737373;
+  }
+  #current-config .llms-sec.is-miss .anno-cap {
+    color: #9a3412;
+  }
+  #current-config .llms-sec.is-miss .anno-name {
+    color: #9a3412;
+    background: #ffedd5;
+    padding: 1px 6px;
+    border-radius: 4px;
+    margin-top: 4px;
+  }
+  #current-config .llms-sec.is-miss .anno-leader,
+  #current-config .llms-sec.is-miss .anno-tip {
+    background: #9a3412;
+  }
+  #current-config .llms-pin {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    pointer-events: none;
+  }
+  #current-config .llms-pin .anno-cap {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    flex: 0 0 auto;
+    width: max-content;
+    min-width: 0;
+    max-width: 168px;
+    gap: 0;
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: 650;
+    line-height: 20px;
+    color: #191919;
+    white-space: normal;
+    overflow-wrap: break-word;
+    text-align: right;
+  }
+  #current-config .llms-pin .anno-name {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+    margin-top: 2px;
+    color: #737373;
+    text-align: right;
+  }
+  #current-config .llms-pin--right {
+    box-sizing: border-box;
+    left: 100%;
+    width: var(--vendor-anno-col);
+    margin-left: var(--vendor-anno-inset);
+    padding-left: 4px;
+    flex-direction: row-reverse;
+  }
+  #current-config .llms-pin .anno-leader {
+    flex: 1 1 auto;
+    min-width: 16px;
+    height: 1.5px;
+    background: #191919;
+  }
+  #current-config .llms-pin .anno-tip {
+    flex: 0 0 auto;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #191919;
+  }
+  @media (max-width: 960px) {
+    #current-config .llms-anno .file-sample { margin-right: 0; }
+    #current-config .llms-pin { display: none; }
+  }
+
+  #optimized > h3 + .page-lead,
+  #optimized > h3 + .file-sample,
+  #optimized > h3 + .sample-pair,
+  #optimized > h3 + .download-row,
+  #optimized > h3 + .probe-table,
+  #optimized > h3 + .diff-card,
+  #optimized > h3 + .tbd-note {
+    margin-top: 16px;
+  }
+  #optimized .diff-card {
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0 0 16px;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+  }
+  #optimized .diff-card .probe-table {
+    margin: 0;
+    width: 100%;
+  }
+  #optimized .diff-card .probe-table th,
+  #optimized .diff-card .probe-table td {
+    padding: 12px 16px;
+    vertical-align: top;
+  }
+  #optimized ol.bg-list {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+  #optimized ol.bg-list li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 8px;
+    align-items: start;
+  }
+  #optimized ol.bg-list li .sev { margin-right: 0; }
+  #optimized .tbd-note {
+    margin: 0 0 12px;
+    font-size: var(--text-body);
+    line-height: 22px;
+    color: var(--color-text-secondary, #667085);
+  }
+
+  #optimized .sample-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-stack, 16px);
+    margin: 0 0 var(--space-stack, 16px);
+    align-items: stretch;
+  }
+  #optimized .sample-pair > .file-sample {
+    margin: 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  #optimized .sample-pair > .file-sample pre {
+    flex: 1;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+  #optimized .sample-pair .now,
+  #optimized .sample-pair .add,
+  #optimized .sample-pair .ask {
+    display: block;
+    box-sizing: border-box;
+    width: calc(100% + 28px);
+    margin: 0 -14px;
+    padding: 2px 14px;
+    border-radius: 0;
+  }
+  @media (max-width: 800px) {
+    #optimized .sample-pair { grid-template-columns: 1fr; }
+  }
+  #optimized .file-sample {
+    margin-right: 0;
+    background: #fafafa;
+    border: 1px solid #e5e5e5;
+    border-radius: 16px;
+    color-scheme: light;
+    scrollbar-color: #c4c4c4 #fafafa;
+  }
+  #optimized .file-sample figcaption {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+    color: #525252;
+    background: #fafafa;
+    border-bottom-color: #e5e5e5;
+  }
+  #optimized .file-sample .btn-copy-url {
+    appearance: none;
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    margin: 0;
+    padding: 0;
+    border: 1px solid #d0d5dd;
+    border-radius: 6px;
+    background: #fff;
+    color: #525252;
+    cursor: pointer;
+  }
+  #optimized .file-sample .btn-copy-url svg {
+    width: 16px;
+    height: 16px;
+    display: block;
+  }
+  #optimized .file-sample .btn-copy-url .icon-check { display: none; }
+  #optimized .file-sample .btn-copy-url.is-copied .icon-copy { display: none; }
+  #optimized .file-sample .btn-copy-url.is-copied .icon-check { display: block; }
+  #optimized .file-sample .btn-copy-url:hover {
+    border-color: var(--color-primary, #1476ff);
+    color: var(--color-primary, #1476ff);
+  }
+  #optimized .file-sample figcaption code { color: #191919; }
+  #optimized .file-sample pre,
+  #optimized .file-sample pre code {
+    color: #191919;
+    background: #fafafa;
+    font-size: 12px;
+    line-height: 16px !important;
+  }
+  #optimized .file-sample .cmt { color: #737373; }
+  #optimized .file-sample .now,
+  #optimized .file-sample .add,
+  #optimized .file-sample .ask {
+    display: block;
+    box-sizing: border-box;
+    width: calc(100% + 28px);
+    margin: 0 -14px;
+    padding: 2px 14px;
+    border-radius: 0;
+  }
+  #optimized .file-sample .now {
+    background: rgba(239, 68, 68, 0.22);
+    color: #991b1b;
+  }
+  #optimized .file-sample .add { background: rgba(34, 197, 94, 0.18); }
+  #optimized .file-sample .keep { background: none; border-radius: 0; padding: 0; }
+  #optimized .file-sample .ask { background: rgba(250, 204, 21, 0.42); }
+  #optimized p.page-lead .ask {
+    background: rgba(250, 204, 21, 0.42);
+    font-weight: 700;
+    padding: 1px 4px;
+  }
+
+  .probe-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    margin: 0 0 var(--space-stack, 16px);
+    font-size: var(--text-body);
+    line-height: var(--text-body-lh);
+  }
+  .probe-table th,
+  .probe-table td {
+    border: 1px solid #e8eef5;
+    border-top: none;
+    border-left: none;
+    vertical-align: top;
+    padding: 10px 12px;
+    text-align: left;
+  }
+  .probe-table thead tr:first-child > th { border-top: 1px solid #e8eef5; }
+  .probe-table th:first-child,
+  .probe-table td:first-child { border-left: 1px solid #e8eef5; }
+  .probe-table th { background: #f5f6f8; font-weight: 650; }
+  .probe-table code { font-size: 12px; }
+
+  .topbar .btn-export-pdf,
+  .btn-export-pdf,
+  .btn-download-llms {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #d0d5dd;
+    background: #fff;
+    color: var(--color-text, #191919);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 650;
+    line-height: 20px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    text-decoration: none;
+    box-sizing: border-box;
+  }
+  .topbar .btn-export-pdf:hover,
+  .btn-export-pdf:hover,
+  .btn-download-llms:hover {
+    border-color: var(--color-primary, #1476ff);
+    color: var(--color-primary, #1476ff);
+    text-decoration: none;
+  }
+  .btn-download-llms.is-primary {
+    border-color: var(--color-primary, #1476ff);
+    background: var(--color-primary, #1476ff);
+    color: #fff;
+  }
+  .btn-download-llms.is-primary:hover {
+    opacity: 0.92;
+    color: #fff;
+  }
+  .download-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 var(--space-stack, 16px);
+  }
+
+  @media print {
+    @page { size: A4; margin: 14mm 12mm; }
+    html, body {
+      background: #fff !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .topbar,
+    .download-row,
+    .btn-export-pdf,
+    .btn-download-llms,
+    #module-sidebar,
+    .sidebar { display: none !important; }
+    body.inner-page .page-wrapper,
+    body.inner-page.agent-entry-page .page-wrapper,
+    body.inner-page.agent-entry-page .main-content {
+      padding: 0 !important;
+      margin: 0 !important;
+      background: #fff !important;
+      min-height: 0 !important;
+      border: none !important;
+    }
+    body.inner-page.agent-entry-page .main-content > .page-header,
+    body.inner-page.agent-entry-page .main-content > .page-meta,
+    body.inner-page.agent-entry-page .main-content > .section {
+      width: 100% !important;
+      max-width: none !important;
+      margin-inline: 0 !important;
+    }
+    #current-config .llms-anno .file-sample {
+      margin-right: 0 !important;
+      break-inside: avoid;
+    }
+    #current-config .llms-pin { display: none !important; }
+    .file-sample,
+    .source-shot,
+    .dim-card,
+    .probe-table,
+    .bg-list { break-inside: avoid; }
+    a[href]::after { content: none !important; }
+  }
+
+  .badge-ok { display:inline-block; padding:1px 8px; border-radius:4px; font-size:12px; font-weight:650; background:#dcfce7; color:#166534; white-space:nowrap; }
+  .badge-mid { display:inline-block; padding:1px 8px; border-radius:4px; font-size:12px; font-weight:650; background:#fef9c3; color:#854d0e; white-space:nowrap; }
+  .badge-bad { display:inline-block; padding:1px 8px; border-radius:4px; font-size:12px; font-weight:650; background:#fee2e2; color:#991b1b; white-space:nowrap; }
+  .probe-table th:nth-child(1),
+  .probe-table td:nth-child(1) { white-space: nowrap; }
+</style>
+</head>
+<body class="inner-page agent-entry-page" data-module="principles" data-page="md-discover-hiascend-industries-internet" data-no-surface-tabs>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="https://liminshuo.github.io/ascend-ai/principles-overview.html" target="_blank" rel="noopener"><span>AI 亲和原则</span></a>
+    <button type="button" class="btn-export-pdf" id="btn-export-pdf">导出 PDF</button>
+  </div>
+</div>
+
+<div class="page-wrapper">
+  <main class="main-content">
+    <div class="page-header">
+      <h1>核验并生成镜像 Markdown · 昇腾互联网行业</h1>
+    </div>
+    <p class="page-meta">
+      示例页面：<a href="https://www.hiascend.com/industries/internet" target="_blank" rel="noopener">https://www.hiascend.com/industries/internet</a>
+      · 实测日期：2026-11-30（本轮基线核验；整改后需复测并更新日期）
+      · 依据：<a href="https://liminshuo.github.io/ascend-ai/principles-format.html" target="_blank" rel="noopener">Markdown 正文可直取</a>
+    </p>
+
+    <section class="section" id="verdict">
+      <h2>诊断结论</h2>
+      <p class="verdict-grade">当前页面作为镜像 Markdown 入口<span class="verdict-mark sev-p1">尚不完整</span>。</p>
+      <p class="verdict-lead">页面值得做知识背书。HTML 已写 Markdown 声明，但声明地址返回 404 且不是 Markdown。同路径下的 .md 也不是可用正文。本轮未发现 P0 级问题。</p>
+      <div class="verdict-card">
+        <table class="probe-table">
+          <thead>
+            <tr>
+              <th>诊断要素</th>
+              <th>核验状态</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>知识价值</td>
+              <td><span class="sev sev-ok">已满足</span></td>
+            </tr>
+            <tr>
+              <td>HTML 页面可达性</td>
+              <td><span class="sev sev-ok">已满足</span></td>
+            </tr>
+            <tr>
+              <td>HTML 源码中的 Markdown 路径声明</td>
+              <td><span class="sev sev-p1">不满足</span></td>
+            </tr>
+            <tr>
+              <td>同路径下的 .md</td>
+              <td><span class="sev sev-p1">未找到文件</span></td>
+            </tr>
+            <tr>
+              <td>Markdown 正文</td>
+              <td><span class="sev sev-p1">未找到正文</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="page-under-test">
+      <h2>检测页面</h2>
+      <p class="page-lead"><a href="https://www.hiascend.com/industries/internet" target="_blank" rel="noopener">https://www.hiascend.com/industries/internet</a></p>
+      <figure class="source-shot" aria-label="昇腾互联网行业人读页现网截图">
+        <a class="shot-link" href="https://www.hiascend.com/industries/internet" target="_blank" rel="noopener">
+          <img src="assets/html-to-md/hiascend-industries-internet.png?v=20261130" alt="昇腾互联网行业人读页现网截图" width="1280" height="800">
+        </a>
+      </figure>
+    </section>
+
+    <section class="section" id="current-config">
+      <h2>问题说明</h2>
+
+      <h3>01 · 入口核验：声明地址打不开</h3>
+      <p class="source-kicker">当前 HTML 源码（节选）</p>
+      <div class="reach-theme">
+        <div class="llms-anno">
+          <figure class="file-sample" aria-label="昇腾互联网行业当前 head 源码摘录">
+            <figcaption><a href="https://www.hiascend.com/industries/internet" target="_blank" rel="noopener"><code>https://www.hiascend.com/industries/internet</code></a></figcaption>
+            <pre><code class="language-html"><span class="llms-secs"><span class="llms-sec"><span class="llms-mod">页面</span><span class="llms-row"><span class="llms-pin llms-pin--right" aria-hidden="true"><span class="anno-cap">HTML<span class="anno-name">head 声明</span></span><span class="anno-leader"></span><span class="anno-tip"></span></span>&lt;link rel="alternate" type="text/markdown"</span>
+<span class="llms-row">      href="<mark class="hl-2">/llms-content/industries/zh_industries_internet.md</mark>"&gt;</span></span>
+<span class="llms-sec is-miss"><span class="llms-mod">解析</span><span class="llms-row"><span class="llms-pin llms-pin--right" aria-hidden="true"><span class="anno-cap">解析<span class="anno-name">GET 404，正文是官网 HTML</span></span><span class="anno-leader"></span><span class="anno-tip"></span></span></span></span></span></code></pre>
+          </figure>
+        </div>
+      </div>
+      <p class="prio-legend"><span class="sev sev-p1">P1</span>有声明但声明 URL 非 200 / 非 Markdown。本轮未发现 P0 级问题。</p>
+      <div class="dim-stack">
+      <article class="dim-card dim-ok">
+        <header class="dim-head">
+          <h3 class="aj-caption">HTML 页面可达性</h3>
+          <span class="sev sev-ok">已满足</span>
+        </header>
+        <ol class="bg-list">
+          <li>
+            <dl class="prob-facts">
+              <div><dt>核验结果</dt><dd>2026-11-30 GET 人读页返回 HTTP 200，<code>&lt;title&gt;</code> 为「昇腾互联网行业应用-昇腾社区」。</dd></div>
+            </dl>
+          </li>
+        </ol>
+      </article>
+      <article class="dim-card dim-fail">
+        <header class="dim-head">
+          <h3 class="aj-caption">HTML 源码中的 Markdown 路径声明</h3>
+          <span class="sev sev-p1">不满足</span>
+        </header>
+        <ol class="bg-list">
+          <li>
+            <span class="prob-hd"><span class="sev sev-p1">P1</span></span>
+            <dl class="prob-facts">
+              <div><dt>核验结果</dt><dd><code>&lt;head&gt;</code> 有 <code>rel="alternate" type="text/markdown"</code>，href 为 <code>/llms-content/industries/zh_industries_internet.md</code>。解析绝对地址 GET 返回 HTTP 404，响应是官网 HTML，不是 Markdown。</dd></div>
+              <div><dt>发现问题</dt><dd>声明存在，但声明 URL 打不开可用正文。</dd></div>
+              <div><dt>影响判断</dt><dd>Agent 会跟声明地址，拿到的是 404 页，不是平行稿。</dd></div>
+              <div><dt>处理建议</dt><dd>在该路径发布 Markdown；head 建议改为绝对 URL。见<a href="#fix-decl">修改建议 01</a>。</dd></div>
+            </dl>
+          </li>
+        </ol>
+      </article>
+      <article class="dim-card dim-fail">
+        <header class="dim-head">
+          <h3 class="aj-caption">同路径下的 .md</h3>
+          <span class="sev sev-p1">未找到文件</span>
+        </header>
+        <ol class="bg-list">
+          <li>
+            <span class="prob-hd"><span class="sev sev-p1">P1</span></span>
+            <dl class="prob-facts">
+              <div><dt>核验结果</dt><dd>同路径 <code>/industries/internet.md</code> 返回 HTTP 200，但 Content-Type 为 HTML（站点壳），不是 Markdown。不算已找到正文。</dd></div>
+            </dl>
+          </li>
+        </ol>
+      </article>
+      </div>
+
+      <h3>02 · 正文核验：未找到可用的 Markdown 正文</h3>
+      <div class="dim-stack">
+      <article class="dim-card dim-fail">
+        <header class="dim-head">
+          <h3 class="aj-caption">Markdown 正文</h3>
+          <span class="sev sev-p1">未找到正文</span>
+        </header>
+        <ol class="bg-list">
+          <li>
+            <span class="prob-hd"><span class="sev sev-p1">P1</span></span>
+            <dl class="prob-facts">
+              <div><dt>核验结果</dt><dd>声明地址 404；同路径下的 .md 不是 Markdown。稿面未测。</dd></div>
+              <div><dt>发现问题</dt><dd>不是稿面不合格，是暂无正文可核。</dd></div>
+              <div><dt>影响判断</dt><dd>Agent 无法获取镜像 Markdown。</dd></div>
+              <div><dt>处理建议</dt><dd>先补正文，见本页抽出稿。发布后再用 <a href="skill-doc-ai-affinity-check.html">检测文档稿面易理解性</a>（<code>/doc-ai-affinity-check</code>）。</dd></div>
+            </dl>
+          </li>
+        </ol>
+      </article>
+      </div>
+    </section>
+
+    <section class="section" id="optimized">
+      <h2>修改建议</h2>
+      <p class="page-lead">只出一套稿。声明改为绝对 URL，并在该路径发布抽出的 Markdown。</p>
+      <h3>本页对应交付物</h3>
+      <div class="diff-card">
+      <table class="probe-table">
+        <thead>
+          <tr>
+            <th>交付物</th>
+            <th>触发条件</th>
+            <th>描述</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>HTML 声明建议稿</td>
+            <td>已声明但 URL 打不开</td>
+            <td>一套声明稿。把相对 href 改为绝对 URL，并在该路径发布文件</td>
+          </tr>
+          <tr>
+            <td><a href="exports/hiascend-industries-internet.md" download="hiascend-industries-internet.md">Markdown 正文建议稿</a></td>
+            <td>没有可用 Markdown 正文</td>
+            <td>一套抽出稿。已有正文不重抽，稿面走 <code>/doc-ai-affinity-check</code></td>
+          </tr>
+        </tbody>
+      </table>
+      </div>
+      <h3 id="fix-decl">01 · 入口建议修正稿 · HTML 声明</h3>
+      <p class="page-lead">把现网相对 href 改成绝对 URL。文件发布到同一路径。</p>
+      <div class="sample-pair">
+  <figure class="file-sample" aria-label="现网">
+    <figcaption>
+      <span>现网</span>
+            <button type="button" class="btn-copy-url" aria-label="复制">
+              <svg class="icon-copy" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.2"/><path d="M10.5 5.5V4A1.5 1.5 0 0 0 9 2.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5" stroke="currentColor" stroke-width="1.2"/></svg>
+              <svg class="icon-check" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.2 6.4 11l6.1-6.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+    </figcaption>
+    <pre><code class="language-html"><span class="now">&lt;link rel=&quot;alternate&quot; type=&quot;text/markdown&quot;
+      href=&quot;/llms-content/industries/zh_industries_internet.md&quot;&gt;</span></code></pre>
+  </figure>
+  <figure class="file-sample" aria-label="建议">
+    <figcaption>
+      <span>建议</span>
+            <button type="button" class="btn-copy-url" aria-label="复制">
+              <svg class="icon-copy" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.2"/><path d="M10.5 5.5V4A1.5 1.5 0 0 0 9 2.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5" stroke="currentColor" stroke-width="1.2"/></svg>
+              <svg class="icon-check" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.2 6.4 11l6.1-6.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+    </figcaption>
+    <pre><code class="language-html"><span class="add">&lt;link rel=&quot;alternate&quot; type=&quot;text/markdown&quot;
+      href=&quot;https://www.hiascend.com/llms-content/industries/zh_industries_internet.md&quot;&gt;</span></code></pre>
+  </figure>
+</div>
+      <h3>02 · 正文修改稿 · Markdown</h3>
+      <p class="page-lead">去导航页脚，保留带链接按钮。文首只声明根 llms 和本页 HTML。<strong class="ask">黄底行</strong>待人工审核或补资料，不编造。</p>
+      <div class="download-row">
+        <a class="btn-download-llms is-primary" href="exports/hiascend-industries-internet.md" download="hiascend-industries-internet.md">下载优化稿 hiascend-industries-internet.md</a>
+      </div>
+      <h3>建议模板（可部署的镜像 Markdown）</h3>
+      <figure class="file-sample" aria-label="优化后的镜像 Markdown">
+        <figcaption>
+          <span><code>https://www.hiascend.com/llms-content/industries/zh_industries_internet.md</code>（建议稿）</span>
+          <button type="button" class="btn-copy-url" aria-label="复制" data-copy="https://www.hiascend.com/llms-content/industries/zh_industries_internet.md">
+            <svg class="icon-copy" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.2"/><path d="M10.5 5.5V4A1.5 1.5 0 0 0 9 2.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5" stroke="currentColor" stroke-width="1.2"/></svg>
+            <svg class="icon-check" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.2 6.4 11l6.1-6.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </figcaption>
+<pre><code>&gt; ## 索引
+&gt; 根 llms：https://www.hiascend.com/llms.txt
+&gt; 对应 HTML：https://www.hiascend.com/industries/internet
+
+# 昇腾互联网行业应用
+
+互联网。昇腾AI，加速互联网行业应用创新。
+
+- [项目咨询](https://e.huawei.com/cn/how-to-buy/get-price-info?source_website=MDFDSE5IUTE5NTE0NUw=)
+
+## 行业概述
+
+随着人工智能技术的飞速发展，互联网行业站在了智能化浪潮的前列，并持续扩大AI算力规模，加速大模型和应用的创新，发布多款现象级爆款应用。
+
+昇腾AI互联网解决方案旨在为互联网行业打造AI基础软硬件平台，面向LLM、多模态、推广搜等场景提供高性能、高易用、高可靠的智能底座，助力互联网行业快速进行模型创新和应用落地。
+
+## 业务挑战
+
+### 算力投入大
+
+国内外互联网公司持续加速算力布局，预计扩建超千万卡，训练需求稳定增长，推理需求全面激增。
+
+### 应用创新快
+
+AI加速互联网大模型和应用创新，密集发布现象级爆款应用，覆盖ToC主流范式，部分优秀应用已实现商业变现。
+
+### 性能要求高
+
+智能助手、搜广推、多模态应用等互联网业务对AI基础软硬件平台要求高性能、低时延。
+
+## 解决方案
+
+<span class="ask">解决方案三卡首包无有效 href。请按格式补绝对 URL 后替换本行，不要编造：
+- [LLM场景](https://)
+- [多模态场景](https://)
+- [搜广推场景](https://)</span>
+
+### LLM场景
+
+打造训得快、训得易、推得准的极致体验。
+
+### 多模态场景
+
+理解、生成类场景开箱性能优异。
+
+### 搜广推场景
+
+提供更高可用性、更优泛化性、更强易用性。
+
+## 相关产品
+
+<span class="ask">请把下面两个 ### 标题改成页签按钮原文；第二组产品按列表补全。可改给截图。不要编造。</span>
+
+<span class="ask">### （请填页签按钮文案 · 面板 Hardware）</span>
+
+- Atlas 800T A2训练服务器：[了解详情](https://www.hiascend.com/hardware/ai-server?tag=900A2)
+- Atlas 800I A2推理服务器：[了解详情](https://www.hiascend.com/hardware/ai-server?tag=800A2)
+- Atlas 300I Duo 推理卡：[了解详情](https://www.hiascend.com/hardware/accelerator-card?tag=300I-duo)
+
+<span class="ask">### （请填页签按钮文案 · 面板 software）
+- [产品名](https://)</span>
+
+## 应用场景
+
+### 智能助手
+
+支持智能助手超级APP千亿参数大模型推理、百万日活并发、亿级日均访问。高性能、低时延，打造极致对话交互体验。
+
+### 搜广推
+
+提供更强泛化性，让典型推荐模型开箱性能更优。加速互联网行业生成式推荐探索创新。
+
+### 智慧办公
+
+提供高性能高易用的推理解决方案，支持公文排版、文案创作、PPT生成、表格公式等应用快速部署落地，让办公更简单。
+
+### 文生图文本生成
+
+秒级生图，提升海报设计、头像绘制效率。更强性能加速文本生成。节省设计师、客服等人力成本。
+
+## 行业案例
+
+### 昇腾率先展开文心系列模型的深度技术合作
+
+2025年6月30日，文心4.5系列模型正式开源，昇腾率先展开与文心大模型的技术合作，同步支持文心大模型4.5开源模型。此次文心大模型4.5系列模型一经开源，就在昇腾AI上支持ERNIE-4.5-300B-A47B后训练，实现文心大模型4.5在昇腾上的无缝衔接。
+
+### 昇腾AI助力360打造纳米AI，为多模态搜索全面提速
+
+昇腾推理解决方案，提供高性能推理硬件、高性能融合算子，以及推理引擎MindIE的加速算法和Dit量化等能力，助力360打造国内首个超级搜索智能体：纳米AI，在文生图、文生视频、多模态理解等关键多模态模型上全面优化，达到优于业界2倍的模型性能。
+
+<span class="ask">「查看详情」首包无 href。请按格式补绝对 URL 后替换本行，不要编造：
+- [查看详情](https://)</span>
+
+### 昇腾为WPS提供超强智能底座，让办公更简单
+
+基于昇腾，WPS AI从0到1预训练自研公文大模型，并达到月级长稳训练。在PPT、Word、EXCEL等业务全链路推理部署，完成天级部署上线，以AI赋能公文排版、文案创作、PPT生成、表格公式，让办公更简单。
+
+### 昇腾AI X 连尚集团：让智能融入多元化生活场景
+
+昇腾大EP解决方案，提供更高的单卡吞吐，可支持128K超长序列，为连尚集团打造320Tokens/s的单卡吞吐和50-100ms的低时延极致体验，让智能融入口信、爸爸讲故事、脸趣FaceFun、GEAK智慧云等生活化场景。
+
+## 扩展开发资源
+
+- [训练开发](https://www.hiascend.com/developer/training)
+- [推理开发](https://www.hiascend.com/developer/inference)
+</code></pre>
+      </figure>
+      <h3>修改前后对照</h3>
+      <div class="diff-card">
+        <table class="probe-table">
+          <thead>
+            <tr>
+              <th>配置项</th>
+              <th>当前情况</th>
+              <th>建议处理</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>HTML 声明 href</td>
+              <td>相对路径，GET 404</td>
+              <td>建议改为绝对 URL，并在该路径发布 Markdown</td>
+            </tr>
+            <tr>
+              <td>镜像 Markdown 正文</td>
+              <td>无可用文件</td>
+              <td>建议增加：本报告抽出稿</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <h3 id="tbd">待确认事项</h3>
+      <p class="tbd-note">以下事项确认后再写入正式配置。</p>
+      <ol class="bg-list">
+        <li>
+          <span class="sev sev-ask">待确认</span>
+          <span>正式发布是否就用现网声明路径 <code>/llms-content/industries/zh_industries_internet.md</code>？</span>
+        </li>
+        <li>
+          <span class="sev sev-ask">待确认</span>
+          <span>解决方案三卡与案例「查看详情」在首包无有效 href。能否提供点开后的地址？</span>
+        </li>
+        <li>
+          <span class="sev sev-ask">待确认</span>
+          <span>「相关产品」首包有 Hardware / software 两个面板，页签文案未写出，software 面板无产品。能否提供页签截图（含软件页产品）？</span>
+        </li>
+
+      </ol>
+    </section>
+  </main>
+</div>
+
+<script>
+(function () {
+  var btn = document.getElementById('btn-export-pdf');
+  if (btn) btn.addEventListener('click', function () { window.print(); });
+  document.querySelectorAll('.btn-copy-url').forEach(function (copyBtn) {
+    copyBtn.addEventListener('click', function () {
+      var text = copyBtn.getAttribute('data-copy') || '';
+      if (!text) {
+        var cap = copyBtn.closest('figcaption');
+        if (cap) {
+          var code = cap.querySelector('code');
+          if (code) text = code.textContent.trim();
+        }
+      }
+      if (!text) {
+        var fig = copyBtn.closest('figure');
+        var pre = fig && fig.querySelector('pre');
+        if (pre) text = pre.innerText;
+      }
+      if (!text) return;
+      function done() {
+        copyBtn.classList.add('is-copied');
+        copyBtn.setAttribute('aria-label', '已复制');
+        setTimeout(function () {
+          copyBtn.classList.remove('is-copied');
+          copyBtn.setAttribute('aria-label', '复制');
+        }, 1500);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done);
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        done();
+      }
+    });
+  });
+})();
+</script>
+<script src="assets/js/site-config.js"></script>
+<script src="assets/js/site-init.js?v=20261105a"></script>
+</body>
+</html>

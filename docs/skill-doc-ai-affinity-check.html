@@ -381,12 +381,13 @@
     </div>
     <p class="page-meta">
       Skill ID：<code>/doc-ai-affinity-check</code>
+      · <a href="doc-ai-index.html">文档测试报告列表</a>
     </p>
 
     <section class="section" id="overview">
       <h2>这个 Skill 做什么</h2>
       <p class="page-lead"><strong>面向用户：</strong>文档作者、内容编辑、编写文档的研发。</p>
-      <p class="page-lead">检查本地已写成的 Markdown 或 HTML 成稿是否便于 Agent 理解，输出问题清单和建议改法。不生成可部署改稿，不抓取线上人读页，不改站点入口。单页入口走 <a href="skill-page-content-route.html">判断页面知识形态</a>。</p>
+      <p class="page-lead">主要面向文档类。检查本地已写成的 Markdown 或 HTML 成稿是否便于 Agent 理解。输出 HTML 诊断（问题清单 + 完整建议稿）、可下载的 Excel / Markdown 清单。不抓取线上人读页当证据，不改站点入口。未要求改被测稿时不改那份文件。单页入口走 <a href="skill-page-content-route.html">判断页面亲和路径</a>。</p>
       <h3 class="section-subh">诊断要素</h3>
       <p class="page-lead">判定以包内 <code>rule.md</code> 为准。只核稿面，不做人读页转写或全站 Checklist。</p>
       <table class="probe-table" id="diag-items">
@@ -444,7 +445,17 @@
           <tr>
             <td>问题清单</td>
             <td>每次核验</td>
-            <td>可执行的问题与建议改法。不生成可部署 Markdown，不改业务文件。</td>
+            <td>HTML 表：规则、行、问题、可替换建议。另提供 Excel 与 Markdown 下载（13 列）。</td>
+          </tr>
+          <tr>
+            <td>完整建议稿</td>
+            <td>有可改项</td>
+            <td>左右卡片：现网（红底问题行）｜建议（绿底改过的行）。建议侧为合成后的全文，可复制。</td>
+          </tr>
+          <tr>
+            <td>报告列表</td>
+            <td>每次核验</td>
+            <td>总目录列出全部已测报告（档位、日期、链接）。单篇复测也要更新，避免零碎查找。</td>
           </tr>
         </tbody>
       </table>
@@ -457,8 +468,7 @@
       <h2>如何使用</h2>
       <ol class="bg-list">
         <li>下载 Skill 包，放入 Agent 可读取的 Skills 目录，例如 <code>.cursor/skills/doc-ai-affinity-check/</code>。</li>
-        <li>输入 <code>/doc-ai-affinity-check</code> 和本地文档路径（文件或目录）。没有路径时先询问。只说「AI 亲和」不够，不会自动跑本包。</li>
-        <li>Agent 按 <code>rule.md</code> 核验稿面，输出问题清单和建议改法。</li>
+        <li>在对话中输入 <code>/doc-ai-affinity-check</code>，并提供本地文档路径（文件或目录）。没有路径时先询问。只说「AI 亲和」不够，不会自动跑本包。</li>
       </ol>
       <div class="prompt-card" aria-label="用户输入示例">
         <p class="prompt-card-label">输入示例</p>
@@ -467,7 +477,10 @@
           <li><span class="slash-tag">/doc-ai-affinity-check</span>检测 ./handbook/</li>
         </ul>
       </div>
-      <p class="page-lead"><strong>使用注意：</strong>对象是本地 <code>.md</code> / <code>.html</code>，不是人读页 URL。不确定走哪条时用 <a href="skill-page-content-route.html">判断页面知识形态</a>。人读页平行稿走 <a href="skill-md-discoverability.html">核验并生成平行 Markdown</a>；入口页 HTML 走 <a href="skill-page-affinity-probe.html">实测页面亲和度</a>。默认不修改生产环境和业务文件。</p>
+      <ol class="bg-list" start="3">
+        <li>Agent 按 <code>rule.md</code> 核验稿面，输出 HTML 报告、完整建议稿，以及 Excel / Markdown 问题清单。</li>
+        <li>测完后打开<a href="doc-ai-index.html">文档测试报告列表</a>查看已测报告；对话里也会给出该链接。</li>
+      </ol>
     </section>
   </main>
 </div>
