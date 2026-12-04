@@ -118,6 +118,10 @@
         ]
       },
       {
+        group: null, id: "ds-format", href: "design-system-format.html", label: "Markdown 正文可读",
+        pageIds: ["ds-format"]
+      },
+      {
         group: "可理解", id: "ds-doc-structure", href: "design-system-hierarchy.html", label: "内容结构可识别",
         pageIds: ["ds-doc-structure", "ds-hierarchy", "ds-structure-pattern", "ds-abstract", "ds-faq"],
         children: [

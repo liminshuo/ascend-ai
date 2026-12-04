@@ -229,6 +229,7 @@
     var DESIGN_PAGES = {
       "design-system.html": 1,
       "design-system-section-anchor.html": 1,
+      "design-system-format.html": 1,
       "design-system-image.html": 1,
       "design-system-carousel.html": 1,
       "design-system-media.html": 1,
