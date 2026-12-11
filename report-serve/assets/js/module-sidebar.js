@@ -163,6 +163,31 @@
     ]
   };
 
+  NAV["design-system-ucd"] = (function remap(items) {
+    function href(h) {
+      if (!h) return h;
+      if (h === "design-system.html") return "design-system-ucd.html";
+      if (h.indexOf("design-system-") === 0) return h.replace("design-system-", "design-system-ucd-");
+      return h;
+    }
+    return items.map(function (item) {
+      var copy = {};
+      Object.keys(item).forEach(function (k) { copy[k] = item[k]; });
+      copy.href = href(item.href);
+      if (item.pageIds) copy.pageIds = item.pageIds.slice();
+      if (item.children) {
+        copy.children = item.children.map(function (ch) {
+          var c = {};
+          Object.keys(ch).forEach(function (k) { c[k] = ch[k]; });
+          c.href = href(ch.href);
+          if (ch.pageIds) c.pageIds = ch.pageIds.slice();
+          return c;
+        });
+      }
+      return copy;
+    });
+  })(NAV["design-system"]);
+
   var module = document.body.getAttribute("data-module");
   var page = document.body.getAttribute("data-page");
   var SURFACE_KEY = "geo-nav-surface";
@@ -198,7 +223,7 @@
     }
   });
 
-  var STORE_KEY = module === "design-system" ? "ds-nav-open" : (module === "dlc" ? "dlc-nav-open" : "aff-nav-open");
+  var STORE_KEY = module === "design-system-ucd" ? "ds-ucd-nav-open" : (module === "design-system" ? "ds-nav-open" : (module === "dlc" ? "dlc-nav-open" : "aff-nav-open"));
   var openMap = {};
   try {
     openMap = JSON.parse(sessionStorage.getItem(STORE_KEY) || "{}") || {};
@@ -337,10 +362,12 @@
     html += "<li><a href=\"principles-overview.html\"" + (page === "overview" ? " class=\"active\"" : "") + ">设计原则</a></li>";
     html += "<li><a href=\"principles-full-catalog.html\"" + (page === "full-catalog" ? " class=\"active\"" : "") + ">全量亲和原则</a></li>";
     html += "</ul>";
-  } else if (module === "design-system") {
+  } else if (module === "design-system" || module === "design-system-ucd") {
+    var dsTitle = module === "design-system-ucd" ? "设计系统（UCD）" : "设计系统（3MS）";
+    var dsHome = module === "design-system-ucd" ? "design-system-ucd.html" : "design-system.html";
     html += "<ul class=\"sidebar-nav sidebar-phase-nav sidebar-module-title\">";
     html += "<li class=\"nav-group-label nav-group-label--toggle\">";
-    html += "<span class=\"nav-group-label-text\">设计系统</span>";
+    html += "<span class=\"nav-group-label-text\">" + dsTitle + "</span>";
     html += "<span class=\"nav-title-actions\">";
     html += "<button type=\"button\" class=\"nav-expand-all\" aria-expanded=\"false\" aria-label=\"展开全部一级菜单\" title=\"展开/收起全部\">";
     html += "<img class=\"nav-expand-all-icon nav-expand-all-icon--expand\" src=\"assets/icons/nav-expand-all.png\" width=\"14\" height=\"14\" alt=\"\" aria-hidden=\"true\">";
@@ -348,7 +375,7 @@
     html += "</button>";
     html += "</span>";
     html += "</li>";
-    html += "<li><a href=\"design-system.html\"" + (page === "home" ? " class=\"active\"" : "") + ">设计项总览</a></li>";
+    html += "<li><a href=\"" + dsHome + "\"" + (page === "home" ? " class=\"active\"" : "") + ">设计项总览</a></li>";
     html += "</ul>";
   } else if (module === "problems") {
     html += "<ul class=\"sidebar-nav sidebar-phase-nav sidebar-module-title\">";
@@ -506,8 +533,8 @@
 
     var a = e.target.closest("a[href]");
     if (!a || a.getAttribute("href").charAt(0) === "#") return;
-    if (module === "design-system") {
-      try { sessionStorage.setItem(SURFACE_KEY, "design-system"); } catch (errDs) {}
+    if (module === "design-system" || module === "design-system-ucd") {
+      try { sessionStorage.setItem(SURFACE_KEY, module); } catch (errDs) {}
     }
     if (module === "dlc") {
       try { sessionStorage.setItem(SURFACE_KEY, "dlc"); } catch (errDlc) {}
@@ -517,7 +544,7 @@
     } catch (err2) {}
   });
 
-  if (module === "principles" || module === "design-system" || module === "dlc") {
+  if (module === "principles" || module === "design-system" || module === "design-system-ucd" || module === "dlc") {
     document.documentElement.style.scrollBehavior = "auto";
     if ("scrollRestoration" in history) history.scrollRestoration = "manual";
     window.scrollTo(0, 0);

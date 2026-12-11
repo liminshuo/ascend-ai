@@ -256,7 +256,12 @@
         else sessionStorage.removeItem(SURFACE_KEY);
       } catch (e) {}
     }
-    if (path === "design-system.html" || DESIGN_PAGES[path]) setSurface("design-system");
+    var DESIGN_UCD_PAGES = {};
+    Object.keys(DESIGN_PAGES).forEach(function (file) {
+      DESIGN_UCD_PAGES[file === "design-system.html" ? "design-system-ucd.html" : file.replace("design-system-", "design-system-ucd-")] = 1;
+    });
+    if (DESIGN_UCD_PAGES[path]) setSurface("design-system-ucd");
+    else if (path === "design-system.html" || DESIGN_PAGES[path]) setSurface("design-system");
     var DLC_PAGES = {
       "dlc-llms.html": 1,
       "dlc-readme.html": 1,
@@ -269,7 +274,8 @@
     if (DLC_PAGES[path]) setSurface("dlc");
     var extras = [
       { href: "skills.html", label: "Skill 目录" },
-      { href: "design-system.html", label: "设计系统" },
+      { href: "design-system.html", label: "设计系统（3MS）" },
+      { href: "design-system-ucd.html", label: "设计系统（UCD）" },
       { href: "dlc-path.html", label: "学习中心 DLC" }
     ];
     document.querySelectorAll("nav.site-nav").forEach(function (nav) {
@@ -287,9 +293,12 @@
         if (!existing) {
           existing = document.createElement("a");
           existing.href = item.href;
-          existing.textContent = item.label;
-          nav.appendChild(existing);
+          var after = item.href === "design-system-ucd.html" ? nav.querySelector('a[href="design-system.html"]') : null;
+          if (after && after.nextSibling) nav.insertBefore(existing, after.nextSibling);
+          else if (after) nav.appendChild(existing);
+          else nav.appendChild(existing);
         }
+        existing.textContent = item.label;
         if (path === item.href) {
           nav.querySelectorAll("a").forEach(function (x) {
             x.classList.remove("active");
@@ -297,15 +306,28 @@
           existing.classList.add("active");
         }
       });
+      var ds3 = nav.querySelector('a[href="design-system.html"]');
+      var dsu = nav.querySelector('a[href="design-system-ucd.html"]');
+      if (ds3 && dsu && ds3.nextSibling !== dsu) {
+        ds3.parentNode.insertBefore(dsu, ds3.nextSibling);
+      }
       nav.querySelectorAll("a").forEach(function (a) {
         a.addEventListener("click", function () {
           var href = (a.getAttribute("href") || "").split("/").pop();
-          if (href === "design-system.html") setSurface("design-system");
+          if (DESIGN_UCD_PAGES[href] || href === "design-system-ucd.html") setSurface("design-system-ucd");
+          else if (href === "design-system.html" || DESIGN_PAGES[href]) setSurface("design-system");
           else if (DLC_PAGES[href]) setSurface("dlc");
           else if (href === "principles-overview.html" || href === "principles-background.html" || href === "principles-full-catalog.html") setSurface("principles");
           else if (["index.html", "mintlify.html", "reachability.html", "community-ui.html", "skills.html"].indexOf(href) !== -1) setSurface("");
         });
       });
+      if (currentSurface() === "design-system-ucd" && DESIGN_UCD_PAGES[path]) {
+        nav.querySelectorAll("a").forEach(function (x) {
+          x.classList.remove("active");
+        });
+        var dsu = nav.querySelector('a[href="design-system-ucd.html"]');
+        if (dsu) dsu.classList.add("active");
+      }
       if (currentSurface() === "design-system" && DESIGN_PAGES[path]) {
         nav.querySelectorAll("a").forEach(function (x) {
           x.classList.remove("active");
