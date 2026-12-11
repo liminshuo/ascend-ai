@@ -1,49 +1,155 @@
 (function () {
   var STAGE_SEL = "#types .an-stage[data-shot], #anatomy .an-shot-anno > .an-stage[data-shot]";
-  var H2C_SRC = "https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js";
-  var h2cLoading = null;
-  var FREEZE_PROPS = [
-    "fontSize", "lineHeight", "letterSpacing", "fontWeight",
-    "paddingTop", "paddingRight", "paddingBottom", "paddingLeft",
-    "marginTop", "marginRight", "marginBottom", "marginLeft",
-    "width", "height", "minWidth", "maxWidth", "minHeight", "maxHeight",
-    "gap", "rowGap", "columnGap", "borderRadius"
-  ];
+  var SCALE = 2;
 
-  function loadHtml2Canvas() {
-    if (window.html2canvas) return Promise.resolve(window.html2canvas);
-    if (h2cLoading) return h2cLoading;
-    h2cLoading = new Promise(function (resolve, reject) {
-      var s = document.createElement("script");
-      s.src = H2C_SRC;
-      s.onload = function () {
-        if (window.html2canvas) resolve(window.html2canvas);
-        else reject(new Error("html2canvas missing"));
-      };
-      s.onerror = function () {
-        h2cLoading = null;
-        reject(new Error("html2canvas load failed"));
-      };
-      document.head.appendChild(s);
-    });
-    return h2cLoading;
+  function originOf(el) {
+    return el.getBoundingClientRect();
   }
 
-  function paintComputed(src, dest) {
-    var cs = getComputedStyle(src);
-    FREEZE_PROPS.forEach(function (prop) {
-      dest.style[prop] = cs[prop];
-    });
-    dest.style.containerType = "normal";
-    dest.style.aspectRatio = "auto";
+  function box(el, origin) {
+    var r = el.getBoundingClientRect();
+    return {
+      x: r.left - origin.left,
+      y: r.top - origin.top,
+      w: r.width,
+      h: r.height
+    };
   }
 
-  function freezeClone(origRoot, cloneRoot) {
-    paintComputed(origRoot, cloneRoot);
-    var origs = origRoot.querySelectorAll("*");
-    var clones = cloneRoot.querySelectorAll("*");
-    var n = Math.min(origs.length, clones.length);
-    for (var i = 0; i < n; i++) paintComputed(origs[i], clones[i]);
+  function ownText(el) {
+    var t = "";
+    el.childNodes.forEach(function (n) {
+      if (n.nodeType === 3) t += n.textContent;
+    });
+    return t.trim();
+  }
+
+  function fontOf(el) {
+    var cs = getComputedStyle(el);
+    return cs.fontWeight + " " + cs.fontSize + " " + cs.fontFamily;
+  }
+
+  function roundPath(ctx, x, y, w, h, r) {
+    var rr = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rr, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rr);
+    ctx.arcTo(x + w, y + h, x, y + h, rr);
+    ctx.arcTo(x, y + h, x, y, rr);
+    ctx.arcTo(x, y, x + w, y, rr);
+    ctx.closePath();
+  }
+
+  function fillRound(ctx, x, y, w, h, r, color) {
+    ctx.fillStyle = color;
+    roundPath(ctx, x, y, w, h, r);
+    ctx.fill();
+  }
+
+  function drawCenteredText(ctx, text, x, y, el) {
+    var cs = getComputedStyle(el);
+    ctx.fillStyle = cs.color;
+    ctx.font = fontOf(el);
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(text, x, y);
+  }
+
+  function drawLeftText(ctx, text, b, el) {
+    var cs = getComputedStyle(el);
+    ctx.fillStyle = cs.color;
+    ctx.font = fontOf(el);
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillText(text, b.x, b.y + b.h / 2);
+  }
+
+  function waitImage(img) {
+    if (!img) return Promise.resolve();
+    if (img.complete && img.naturalWidth) return Promise.resolve();
+    if (img.decode) return img.decode().catch(function () {});
+    return new Promise(function (resolve) {
+      img.addEventListener("load", resolve, { once: true });
+      img.addEventListener("error", resolve, { once: true });
+    });
+  }
+
+  function paintStage(stage) {
+    var origin = originOf(stage);
+    var canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(origin.width * SCALE));
+    canvas.height = Math.max(1, Math.round(origin.height * SCALE));
+    var ctx = canvas.getContext("2d");
+    ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+
+    var stageCs = getComputedStyle(stage);
+    fillRound(ctx, 0, 0, origin.width, origin.height, 12, stageCs.backgroundColor || "#f4f4f5");
+
+    var mock = stage.querySelector(".mock-carousel--shot");
+    if (!mock) return canvas;
+    var m = box(mock, origin);
+    var img = mock.querySelector(".frame-bg");
+    ctx.save();
+    roundPath(ctx, m.x, m.y, m.w, m.h, 8);
+    ctx.clip();
+    if (img && img.naturalWidth) ctx.drawImage(img, m.x, m.y, m.w, m.h);
+    else {
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(m.x, m.y, m.w, m.h);
+    }
+    ctx.restore();
+
+    var title = mock.querySelector(".frame-h");
+    var lead = mock.querySelector(".frame-p");
+    var cta = mock.querySelector("a.frame-cta");
+    if (title) drawLeftText(ctx, ownText(title) || title.textContent.trim(), box(title, origin), title);
+    if (lead) drawLeftText(ctx, ownText(lead) || lead.textContent.trim(), box(lead, origin), lead);
+    if (cta) {
+      var cb = box(cta, origin);
+      var ccs = getComputedStyle(cta);
+      fillRound(ctx, cb.x, cb.y, cb.w, cb.h, cb.h / 2, ccs.backgroundColor || "#191919");
+      drawCenteredText(ctx, ownText(cta), cb.x + cb.w / 2, cb.y + cb.h / 2, cta);
+    }
+
+    mock.querySelectorAll(".frame-dots > span").forEach(function (dot) {
+      var d = box(dot, origin);
+      ctx.fillStyle = getComputedStyle(dot).backgroundColor;
+      ctx.beginPath();
+      ctx.arc(d.x + d.w / 2, d.y + d.h / 2, d.w / 2, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    stage.querySelectorAll(".an-anno-pin").forEach(function (pin) {
+      var ink = getComputedStyle(pin).color || "#191919";
+      var stem = pin.querySelector(".anno-stem");
+      var num = pin.querySelector(".anno-num");
+      var cap = pin.querySelector(".anno-cap");
+      if (stem) {
+        var s = box(stem, origin);
+        ctx.fillStyle = ink;
+        ctx.fillRect(s.x, s.y, s.w, Math.max(1.5, s.h));
+        var right = pin.classList.contains("an-anno-pin--right");
+        var cx = right ? s.x : s.x + s.w;
+        var cy = s.y + s.h / 2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      if (num) {
+        var n = box(num, origin);
+        var ncs = getComputedStyle(num);
+        ctx.fillStyle = ncs.backgroundColor || ink;
+        ctx.beginPath();
+        ctx.arc(n.x + n.w / 2, n.y + n.h / 2, Math.min(n.w, n.h) / 2, 0, Math.PI * 2);
+        ctx.fill();
+        drawCenteredText(ctx, ownText(num), n.x + n.w / 2, n.y + n.h / 2, num);
+      }
+      if (cap) drawLeftText(ctx, ownText(cap) || cap.textContent.trim(), box(cap, origin), cap);
+    });
+
+    return canvas;
   }
 
   function downloadCanvas(canvas, name) {
@@ -53,25 +159,50 @@
     a.click();
   }
 
+  function captureDot() {
+    var d = 5;
+    var canvas = document.createElement("canvas");
+    canvas.width = d * SCALE;
+    canvas.height = d * SCALE;
+    var ctx = canvas.getContext("2d");
+    ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
+    ctx.imageSmoothingEnabled = true;
+    ctx.beginPath();
+    ctx.arc(d / 2, d / 2, d / 2, 0, Math.PI * 2);
+    ctx.fillStyle = "#191919";
+    ctx.fill();
+    downloadCanvas(canvas, "carousel-bullet-2x.png");
+  }
+
+  function captureNum(btn) {
+    var labelEl = btn.querySelector(".shot-num-label");
+    var label = labelEl ? labelEl.textContent.trim() : ownText(btn);
+    var size = 18;
+    var canvas = document.createElement("canvas");
+    canvas.width = size * SCALE;
+    canvas.height = size * SCALE;
+    var ctx = canvas.getContext("2d");
+    ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
+    ctx.imageSmoothingEnabled = true;
+    ctx.beginPath();
+    ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
+    ctx.fillStyle = "#191919";
+    ctx.fill();
+    ctx.fillStyle = "#fff";
+    ctx.font = "700 11px " + (getComputedStyle(btn).fontFamily || "sans-serif");
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(label, size / 2, size / 2);
+    downloadCanvas(canvas, "carousel-anno-" + label + "-2x.png");
+  }
+
   function captureStage(stage, btn) {
     stage.classList.add("is-shot-exporting");
     btn.disabled = true;
-    loadHtml2Canvas()
-      .then(function (html2canvas) {
-        return html2canvas(stage, {
-          scale: 2,
-          useCORS: true,
-          backgroundColor: "#f4f4f5",
-          logging: false,
-          scrollX: 0,
-          scrollY: 0,
-          onclone: function (doc, clone) {
-            freezeClone(stage, clone);
-          }
-        });
-      })
-      .then(function (canvas) {
-        downloadCanvas(canvas, stage.getAttribute("data-shot") || "shot-2x.png");
+    var img = stage.querySelector(".frame-bg");
+    waitImage(img)
+      .then(function () {
+        downloadCanvas(paintStage(stage), stage.getAttribute("data-shot") || "shot-2x.png");
       })
       .catch(function () {
         btn.title = "导出失败";
@@ -92,11 +223,17 @@
       if (stage) captureStage(stage, dl);
       return;
     }
+    var dot = e.target.closest(".shot-dot");
+    if (dot) {
+      e.preventDefault();
+      e.stopPropagation();
+      captureDot();
+      return;
+    }
     var num = e.target.closest(".shot-num");
     if (!num) return;
     e.preventDefault();
     e.stopPropagation();
-    var stage = document.querySelector("#anatomy .an-shot-anno > .an-stage[data-shot]");
-    if (stage) captureStage(stage, num);
+    captureNum(num);
   });
 })();
