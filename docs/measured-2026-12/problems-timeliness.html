@@ -1,0 +1,1660 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<link rel="stylesheet" href="../assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/style.css">
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>版本滞后 &amp; 多版本并存 · 实测记录 · 2026年12月</title>
+<style>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  :root {
+    --bg: var(--color-bg); --panel: var(--color-surface); --panel2: var(--color-card-bg); --line: var(--color-border);
+    --text: var(--color-text); --muted: var(--color-text-secondary); --accent: var(--color-primary);
+    --link: var(--color-primary); --detail-head-h: var(--header-height);
+    --desc: rgba(0, 0, 0, 0.6);
+    --heading-rule: var(--color-heading-rule);
+    --card-bg: var(--color-card-bg); --card-border: var(--color-card-border);
+    --danger: #dc2626; --danger-bg: rgba(220, 38, 38, 0.08); --danger-border: rgba(220, 38, 38, 0.25);
+    --warning: #d97706; --warning-bg: rgba(217, 119, 6, 0.08); --warning-border: rgba(217, 119, 6, 0.28);
+    --success: #16a34a; --success-bg: rgba(22, 163, 74, 0.08); --success-border: rgba(22, 163, 74, 0.25);
+    --sidebar-w: var(--sidebar-width);
+    --toc-w: var(--toc-width);
+    --content-pad-x: var(--content-wide-pad-x);
+    --content-pad-left: var(--content-main-pad-left);
+    --content-pad-top: var(--content-main-pad-top);
+    --content-max: var(--content-max-width);
+    --body-size: var(--text-body);
+    --body-lh: var(--text-body-lh);
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-size: var(--body-size); margin: 0;
+    font-family: var(--font);
+    background: var(--bg); color: var(--muted); line-height: var(--body-lh);
+  }
+  body.modal-open { overflow: hidden; }
+  a { color: var(--link); }
+  code {
+    font-size: var(--text-auxiliary); background: var(--panel2); border: 1px solid var(--line);
+    border-radius: 4px; padding: 0 4px;
+  }
+  .detail-head-bar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 64px;
+    height: var(--detail-head-h);
+    min-height: var(--detail-head-h);
+    max-height: var(--detail-head-h);
+    padding: 0 24px;
+    box-sizing: border-box;
+    border-bottom: 1px solid var(--line);
+    background: #fff;
+    overflow: hidden;
+  }
+  .modal-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+  .back-link {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    color: var(--text);
+    text-decoration: none;
+    transition: background .15s, color .15s;
+  }
+  .back-link:hover {
+    background: var(--panel2);
+    color: var(--accent);
+  }
+  .back-link svg {
+    width: 18px;
+    height: 18px;
+    display: block;
+  }
+  .title-divider {
+    flex-shrink: 0;
+    width: 1px;
+    height: 18px;
+    background: var(--line);
+  }
+  .detail-head-bar .modal-title {
+    font-size: 15px;
+    font-weight: 600;
+    margin: 0;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .modal-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .detail-head-tabs { display: flex; align-items: center; gap: 4px; min-width: 0; }
+  .detail-head-tabs a {
+    text-decoration: none;
+    color: var(--muted);
+    font-size: var(--text-body);
+    font-weight: 500;
+    padding: 6px 14px;
+    border-radius: 6px;
+    white-space: nowrap;
+    transition: background .15s, color .15s;
+  }
+  .detail-head-tabs a:hover { color: var(--accent); background: var(--color-bg); }
+  .detail-head-tabs a.active { color: var(--accent); background: var(--color-bg); font-weight: 600; }
+
+  .page-wrapper {
+    display: flex; align-items: stretch; width: 100%;
+    min-height: calc(100vh - var(--detail-head-h)); background: var(--bg);
+  }
+  .comp-sidebar {
+    width: var(--sidebar-w); flex-shrink: 0; position: sticky; top: var(--detail-head-h);
+    height: calc(100vh - var(--detail-head-h)); overflow-y: auto; padding: 16px 0 32px;
+    border-right: 1px solid var(--line); background: var(--panel);
+  }
+  .comp-sidebar-title {
+    font-size: var(--text-caption); font-weight: 700; letter-spacing: .08em;
+    text-transform: uppercase; color: var(--muted); padding: 0 20px 10px;
+  }
+  .comp-nav ul { list-style: none; margin: 0; padding: 0; }
+  .comp-group-label {
+    font-size: var(--text-caption); font-weight: 700; letter-spacing: .04em; color: var(--muted);
+    padding: 12px 20px 4px; margin-top: 8px; border-top: 1px solid var(--line);
+  }
+  .comp-nav > .comp-group-label:first-child { margin-top: 0; border-top: none; padding-top: 0; }
+  .comp-nav a, .comp-nav .comp-pending {
+    display: block; padding: 8px 20px; font-size: 13px; line-height: 1.5;
+    text-decoration: none; border-left: 2px solid transparent;
+  }
+  .comp-nav a { color: var(--muted); }
+  .comp-nav a:hover { color: var(--text); background: var(--color-bg); }
+  .comp-nav a.active {
+    color: var(--accent); font-weight: 600; background: #EEF5FF; border-left-color: var(--accent);
+  }
+  .comp-nav .comp-pending { color: #bfbfbf; cursor: default; }
+  .main-content {
+    flex: 1; min-width: 0; background: var(--panel); border-right: 1px solid var(--line);
+    min-height: calc(100vh - var(--detail-head-h));
+    padding: var(--content-pad-top) var(--content-pad-x) 32px var(--content-pad-left);
+    box-sizing: border-box;
+  }
+  .main-content > .page-header,
+  .main-content > .page-desc,
+  .main-content > .section {
+    width: 100%; max-width: var(--content-max); margin-inline: 0;
+    padding-left: 0; padding-right: 0; box-sizing: border-box;
+  }
+  .page-header {
+    margin-bottom: 36px; padding-bottom: 24px; border-bottom: 1px solid var(--line);
+  }
+  .page-header-top {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 16px; margin-bottom: 0;
+  }
+  .page-header-top h1 {
+    margin: 0; font-size: 32px; font-weight: 800; line-height: 1.2;
+    letter-spacing: -0.02em; color: var(--text);
+    display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
+    flex: 1; min-width: 0;
+  }
+  .badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    flex-shrink: 0; font-size: var(--text-auxiliary); font-weight: 600; line-height: 1;
+    padding: 4px 10px; border-radius: 4px; vertical-align: middle;
+  }
+  .badge-bad { color: var(--danger); background: var(--danger-bg); border: 1px solid var(--danger-border); }
+  .badge-should { color: var(--warning); background: var(--warning-bg); border: 1px solid var(--warning-border); }
+  .badge-ok { color: var(--success); background: var(--success-bg); border: 1px solid var(--success-border); }
+  .btn-preview {
+    flex-shrink: 0; border: none; background: none; padding: 0;
+    font-size: var(--text-body); font-weight: 600; color: var(--accent);
+    cursor: pointer; font-family: inherit; text-decoration: none;
+  }
+  .btn-preview:hover { text-decoration: underline; color: var(--accent); }
+  .btn-preview:disabled { opacity: 0.5; cursor: not-allowed; text-decoration: none; }
+  .page-desc {
+    font-size: var(--body-size); line-height: var(--body-lh);
+    color: var(--desc); margin: 0 0 48px;
+  }
+  .page-desc-line { display: block; line-height: var(--body-lh); }
+  .page-desc-line + .page-desc-line { margin-top: 4px; }
+  .page-desc strong { color: var(--text); font-weight: 600; }
+  .section {
+    margin-bottom: 48px;
+    scroll-margin-top: calc(var(--detail-head-h) + 16px);
+  }
+  .section > h2 {
+    margin: 48px 0 16px; padding-bottom: 24px;
+    font-size: var(--text-h2); font-weight: 700; line-height: 36px;
+    color: var(--text); border-bottom: 2px solid var(--heading-rule);
+  }
+  .section:first-of-type > h2 { margin-top: 0; }
+  .content-unit + .content-unit { margin-top: 40px; }
+  .section h3 {
+    margin: 32px 0 16px; font-size: var(--text-h3); font-weight: 700; line-height: 28px; color: var(--text);
+  }
+  .section h4 {
+    margin: 24px 0 16px; font-size: var(--text-body); font-weight: 700; color: var(--text);
+  }
+  .section p { margin: 0 0 8px; color: var(--muted); }
+  .section ul { margin: 8px 0 0; padding-left: 20px; color: var(--muted); }
+  .section li { margin-bottom: 6px; }
+  .section li:last-child { margin-bottom: 0; }
+  .section li strong { color: var(--text); font-weight: 600; }
+  .test-prompt-card {
+    background: rgba(222, 236, 255, 0.5); border-radius: 8px;
+    padding: 24px; margin: 0 0 24px;
+    font-size: var(--text-body); line-height: 22px; color: var(--text);
+  }
+  .test-prompt-card p { margin: 0; color: var(--text); line-height: 22px; }
+  .test-prompt-card a { color: var(--accent); }
+  .test-prompt-card strong { color: var(--text); }
+  .fix-suggestion {
+    background: var(--card-bg); border: 1px solid var(--card-border);
+    border-radius: 8px; padding: 16px 18px; margin: 12px 0 0;
+  }
+  .fix-suggestion > :first-child { margin-top: 0; }
+  .fix-suggestion > :last-child { margin-bottom: 0; }
+  .fix-suggestion h4 { margin: 0 0 8px; font-size: var(--text-body); font-weight: 700; color: var(--text); }
+  .fix-suggestion p { margin: 0; font-size: var(--text-body); line-height: 22px; color: var(--muted); }
+  .issue-body p { margin: 0; font-size: var(--text-body); line-height: 22px; color: var(--text); }
+  .issue-body p + p { margin-top: 8px; }
+  .issue-body code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 13px; background: #f1f5f9; padding: 1px 5px; border-radius: 4px;
+  }
+  .peer-test-table {
+    width: 100%; border-collapse: collapse; font-size: var(--text-table);
+    margin: 16px 0 0; background: var(--panel); border-radius: 8px;
+    overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.08);
+  }
+  .peer-test-table th {
+    background: #f1f5f9; padding: 10px 14px; text-align: left;
+    font-weight: 600; color: var(--text); border-bottom: 1px solid var(--line);
+    vertical-align: middle;
+  }
+  .peer-test-table td {
+    padding: 10px 14px; border-bottom: 1px solid var(--line);
+    vertical-align: middle; color: var(--muted); line-height: 22px;
+  }
+  /* auto 布局下 width:1% = 按内容收缩；末列自然占满剩余宽度 */
+  .peer-test-table th:nth-child(1),
+  .peer-test-table td:nth-child(1),
+  .peer-test-table th:nth-child(2),
+  .peer-test-table td:nth-child(2),
+  .peer-test-table th:nth-child(3),
+  .peer-test-table td:nth-child(3),
+  .peer-test-table th:nth-child(4),
+  .peer-test-table td:nth-child(4) {
+    white-space: nowrap;
+    width: 1%;
+  }
+  .peer-test-table th:nth-child(5),
+  .peer-test-table td:nth-child(5) {
+    white-space: normal;
+    word-break: break-word;
+  }
+  .peer-test-table tr:last-child td { border-bottom: none; }
+  .peer-test-table a { color: var(--accent); text-decoration: none; }
+  .peer-test-table a:hover { text-decoration: underline; }
+  .peer-tag {
+    display: inline-block; font-size: var(--text-auxiliary); font-weight: 600;
+    padding: 2px 8px; border-radius: 4px; white-space: nowrap;
+  }
+  .peer-tag-ok { color: var(--success); background: var(--success-bg); border: 1px solid var(--success-border); }
+  .peer-tag-partial { color: var(--warning); background: var(--warning-bg); border: 1px solid var(--warning-border); }
+  .peer-tag-warn-ok { color: var(--muted); background: var(--panel2); border: 1px solid var(--line); }
+  .peer-reason { font-size: 13px; color: var(--muted); line-height: 22px; }
+  .peer-test-empty { margin: 12px 0 0; font-size: var(--text-body); line-height: 22px; color: var(--muted); }
+  .peer-test-note {
+    margin: 8px 0 0; font-size: 13px; line-height: 22px; color: var(--desc);
+  }
+  .peer-test-note strong { color: var(--text); font-weight: 600; }
+  .peer-th-sub {
+    display: block; font-size: var(--text-caption); font-weight: 500; color: var(--muted);
+    margin-top: 2px; line-height: 1.3;
+  }
+  .peer-floor-badge {
+    display: inline-block; font-size: var(--text-caption); font-weight: 500;
+    color: var(--muted); white-space: nowrap;
+  }
+  .peer-object-link {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    line-height: 1.35;
+    text-decoration: none;
+  }
+  .peer-object-link:hover .peer-object-name { text-decoration: underline; }
+  .peer-object-name { color: var(--accent); }
+  .page-toc {
+    width: var(--toc-w); flex-shrink: 0; position: sticky; top: var(--detail-head-h);
+    align-self: flex-start; height: calc(100vh - var(--detail-head-h));
+    overflow-y: auto; padding: 28px 16px 40px 20px; background: var(--bg);
+  }
+  .page-toc-title { font-size: var(--text-auxiliary); font-weight: 600; color: var(--muted); margin-bottom: 12px; }
+  .page-toc-nav ul { list-style: none; margin: 0; padding: 0; }
+  .page-toc-nav li + li { margin-top: 2px; }
+  .page-toc-nav a {
+    display: block; font-size: 13px; line-height: 1.5; color: var(--muted);
+    padding: 4px 0; text-decoration: none; border-left: 2px solid transparent;
+  }
+  .page-toc-nav a.toc-h3 { padding-left: 12px; font-size: var(--text-auxiliary); }
+  .page-toc-nav a:hover { color: var(--accent); }
+  .page-toc-nav a.active {
+    color: var(--accent); font-weight: 600; border-left-color: var(--accent);
+    padding-left: 8px; margin-left: -8px;
+  }
+  .page-toc-nav a.toc-h3.active { padding-left: 12px; margin-left: 0; border-left-color: transparent; }
+  @media (max-width: 1100px) {
+    .page-toc { display: none; }
+    .main-content { border-right: none; }
+  }
+  @media (max-width: 900px) {
+    .page-wrapper { flex-direction: column; }
+    .comp-sidebar {
+      position: static; width: 100%; height: auto;
+      border-right: none; border-bottom: 1px solid var(--line);
+    }
+  }
+  .modal[hidden] { display: none !important; }
+  .modal {
+    position: fixed; inset: 0; z-index: 100; background: rgba(17, 24, 39, 0.45);
+    display: flex; align-items: center; justify-content: center; padding: 24px;
+  }
+  .modal-panel {
+    width: min(720px, 100%); max-height: min(86vh, 900px); background: var(--panel);
+    border-radius: 16px; border: 1px solid var(--line);
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  .modal-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--line);
+  }
+  .modal-title { margin: 0; font-size: 16px; font-weight: 650; }
+  .modal-close {
+    border: 1px solid var(--line); background: var(--panel); border-radius: 8px;
+    padding: 6px 10px; cursor: pointer; font-size: 13px; color: var(--muted); font-family: inherit;
+  }
+  .modal-close:hover { color: var(--accent); border-color: var(--accent); }
+  .modal-body { padding: 18px 20px; overflow: auto; background: var(--panel2); }
+  .dialog-card {
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: 12px; padding: 14px 16px; margin-bottom: 12px;
+  }
+  .dialog-card:last-child { margin-bottom: 0; }
+  .dialog-role { display: block; font-size: var(--text-auxiliary); font-weight: 650; color: var(--muted); margin-bottom: 6px; }
+  .dialog-card p { margin: 0 0 8px; color: var(--text); line-height: 1.65; }
+  .dialog-card p:last-child { margin-bottom: 0; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  .comp-nav a, .comp-nav .comp-pending {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .comp-nav-label { flex: 1; min-width: 0; }
+  .comp-nav .aff {
+    display: inline-block; flex-shrink: 0;
+    font-size: var(--text-caption); font-weight: 600; line-height: 18px;
+    padding: 0 6px; border-radius: 999px; white-space: nowrap;
+  }
+  .comp-nav .aff-need { color: #b42318; background: #fef3f2; }
+  .comp-nav .aff-maybe { color: #b54708; background: #fffaeb; }
+  .comp-nav .aff-no { color: var(--color-text-secondary); background: var(--color-bg); }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  .comp-nav .comp-dot {
+    flex-shrink: 0;
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #2563eb;
+  }
+
+
+
+
+  .comp-sidebar { overflow-anchor: none; }
+
+
+
+  .evidence-block {
+    margin: 12px 0 0;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--panel2);
+    overflow: hidden;
+  }
+  .evidence-block-title {
+    margin: 0;
+    padding: 8px 12px;
+    font-size: var(--text-auxiliary);
+    font-weight: 700;
+    color: var(--muted);
+    border-bottom: 1px solid var(--line);
+    background: var(--panel);
+  }
+  .section .evidence-block > .evidence-block-title {
+    margin: 0;
+    color: var(--muted);
+  }
+  .evidence-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    padding-top: 0;
+  }
+  .evidence-grid--single {
+    grid-template-columns: 1fr;
+  }
+  @media (max-width: 900px) {
+    .evidence-grid { grid-template-columns: 1fr; }
+  }
+  .evidence-pane {
+    min-width: 0;
+    padding: 12px;
+  }
+  .evidence-pane + .evidence-pane {
+    border-left: 1px solid var(--line);
+  }
+  @media (max-width: 900px) {
+    .evidence-pane + .evidence-pane {
+      border-left: none;
+      border-top: 1px solid var(--line);
+    }
+  }
+  .evidence-pane-label {
+    margin: 0 0 12px;
+    font-size: var(--text-auxiliary);
+    font-weight: 700;
+    color: var(--text);
+  }
+  .section .evidence-pane > .evidence-pane-label {
+    margin: 0 0 12px;
+    color: var(--text);
+  }
+  .evidence-pane img {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    margin: 0;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: #fff;
+  }
+  .evidence-pane pre {
+    margin: 0;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: #0f172a;
+    color: var(--color-border);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 11.5px;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    word-break: break-word;
+    max-height: 220px;
+    overflow: auto;
+  }
+  .evidence-caption {
+    margin: 12px 0 0;
+    padding: 0;
+    font-size: 12.5px;
+    line-height: 19px;
+    color: var(--muted);
+    text-align: left;
+  }
+  .section .evidence-pane > .evidence-caption {
+    margin: 12px 0 0;
+    color: var(--muted);
+  }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  /* Align type + spacing with principles-robots main-content */
+  :root {
+    --content-pad-x: 24px;
+    --content-pad-left: 24px;
+    --content-pad-top: 16px;
+    --content-main-pad-top: 16px;
+    --content-main-pad-left: 24px;
+    --content-wide-pad-x: 24px;
+    --content-max-width: 1000px;
+  }
+  body.inner-page .page-wrapper,
+  .page-wrapper {
+    padding-top: 0 !important;
+    margin: 0;
+  }
+  .comp-sidebar { padding: 12px 0 24px; }
+  body.inner-page .main-content,
+  .main-content {
+    padding: var(--content-main-pad-top, 16px) 0 32px !important;
+    max-width: none !important;
+  }
+  body.inner-page:not(:has(#module-sidebar)) .main-content > .page-header,
+  body.inner-page:not(:has(#module-sidebar)) .main-content > .page-desc,
+  body.inner-page:not(:has(#module-sidebar)) .main-content > .section,
+  body.inner-page:not(:has(#module-sidebar)) .main-content > .page-nav,
+  body.inner-page:not(:has(#module-sidebar)) .main-content > .content-tabs,
+  .main-content > .page-header,
+  .main-content > .page-desc,
+  .main-content > .section {
+    width: min(var(--content-max-width, 1000px), calc(100% - 2 * clamp(16px, 2.5vw, 24px))) !important;
+    max-width: var(--content-max-width, 1000px) !important;
+    margin-inline: auto !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    box-sizing: border-box;
+  }
+  .page-header {
+    margin-bottom: var(--space-stack, 16px) !important;
+    padding-bottom: 0 !important;
+    border-bottom: none !important;
+  }
+  .page-header-top { margin-bottom: 0 !important; }
+  .page-header-top h1,
+  .page-header h1 {
+    font-family: var(--font);
+    font-size: var(--text-h1) !important;
+    font-weight: var(--text-h1-weight, 600) !important;
+    line-height: var(--text-h1-lh) !important;
+    letter-spacing: -0.02em;
+    margin: 0 !important;
+    padding-top: var(--space-h1-pad-y, 32px);
+    padding-bottom: var(--space-h1-pad-y, 32px);
+  }
+  .main-content > .page-desc,
+  .page-desc {
+    margin: 0 0 var(--space-stack, 16px) !important;
+    font-size: var(--text-body);
+    line-height: var(--text-body-lh, 22px);
+    color: var(--color-text-secondary, var(--muted));
+  }
+  .section { margin-bottom: 32px !important; }
+  .section > h2 {
+    font-size: var(--text-h2, 24px) !important;
+    font-weight: 700;
+    line-height: var(--text-h2-lh, 36px) !important;
+    letter-spacing: -0.01em;
+    margin-top: 0 !important;
+    margin-bottom: var(--space-stack, 16px) !important;
+    padding-top: var(--space-h2-pad-y, 16px) !important;
+    padding-bottom: 0 !important;
+    border-bottom: none !important;
+  }
+  .section:first-of-type > h2 { margin-top: 0 !important; }
+  .content-unit + .content-unit { margin-top: var(--space-stack, 16px) !important; }
+  .section h3 {
+    margin: 0 !important;
+    padding-top: var(--space-h3-pad-y, 16px);
+    padding-bottom: var(--space-h3-pad-y, 16px);
+    font-size: var(--text-h3, 18px) !important;
+    line-height: var(--text-h3-lh, 28px) !important;
+    font-weight: var(--text-h3-weight, 650);
+  }
+  .section p {
+    font-size: var(--text-body);
+    line-height: var(--text-body-lh, 22px);
+  }
+
+  body.round-pending [data-round-data] { display: none !important; }
+  body.round-pending h1 .badge { display: none !important; }
+  body.round-pending .content-unit:not(:has(.test-prompt-card)):not(.pending-slot) { display: none !important; }
+  body.round-pending .section:not(:first-of-type):not(.pending-slot) { display: none !important; }
+  .pending-banner {
+    margin: 0 0 var(--space-stack, 16px);
+    padding: 12px 16px;
+    background: #f4f7fb;
+    border: 1px solid var(--line, #e4e9f1);
+    font-size: var(--text-body, 14px);
+    line-height: var(--text-body-lh, 22px);
+    color: var(--color-text-secondary, #667085);
+  }
+  .page-toc { padding: 16px 12px 24px 14px; }
+
+</style>
+</head>
+<body class="inner-page" data-module="problems" data-page="timeliness">
+<div class="detail-head-bar" aria-label="实测记录导航">
+  <div class="modal-title-wrap">
+    <a class="back-link" href="../ascend_geo_public_recon.html" aria-label="返回社区基线报告"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 6L9 12l6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    <span class="title-divider" aria-hidden="true"></span>
+    <div class="modal-title">实测记录 · 2026年12月</div>
+  </div>
+</div>
+
+<div class="page-wrapper">
+    <aside class="comp-sidebar" aria-label="实测问题列表">
+    <nav class="comp-nav">
+      <div class="comp-group-label">检索 / 生成</div>
+      <ul>
+        <li><a href="problems-answer-search.html"><span class="comp-nav-label">检索阶段</span></a></li>
+        <li><a href="problems-answer-generate.html"><span class="comp-nav-label">生成阶段</span></a></li>
+      </ul>
+      <div class="comp-group-label">抓不到</div>
+      <ul>
+        <li><a href="problems-structure-llms.html"><span class="comp-nav-label">机器发现层</span></a></li>
+      </ul>
+      <div class="comp-group-label">找不准</div>
+      <ul>
+        <li><a href="problems-timeliness.html" class="active"><span class="comp-nav-label">版本滞后 & 多版本并存</span></a></li>
+        <li><a href="problems-structure-metadata.html"><span class="comp-nav-label">页级元数据未结构化</span></a></li>
+        <li><a href="problems-structure-cross.html"><span class="comp-nav-label">跨页关系未显性化</span></a></li>
+      </ul>
+      <div class="comp-group-label">读不懂</div>
+      <ul>
+        <li><a href="problems-content-image.html"><span class="comp-nav-label">图片语义缺失</span></a></li>
+        <li><a href="problems-content-hotzone.html"><span class="comp-nav-label">热区信息缺失</span></a></li>
+        <li><a href="problems-content-table.html"><span class="comp-nav-label">表格语义缺失</span></a></li>
+        <li><a href="problems-content-code.html"><span class="comp-nav-label">代码块语义缺失</span></a></li>
+        <li><a href="problems-content-link.html"><span class="comp-nav-label">链接锚文本无效</span></a></li>
+        <li><a href="problems-content-note.html"><span class="comp-nav-label">警示级别缺失</span></a></li>
+        <li><a href="problems-content-tab.html"><span class="comp-nav-label">隐藏语义缺失</span></a></li>
+        <li><a href="problems-content-carousel.html"><span class="comp-nav-label">轮播帧语义噪声</span></a></li>
+      </ul>
+      <div class="comp-group-label">读不顺</div>
+      <ul>
+        <li><a href="problems-format.html"><span class="comp-nav-label">HTML 适配不足</span></a></li>
+      </ul>
+    </nav>
+  </aside>
+
+  <main class="main-content">
+<div class="page-header">
+      <div class="page-header-top">
+        <h1>版本滞后 &amp; 多版本并存</h1>
+        <button type="button" class="preview-drawer-trigger" data-preview-drawer-open>查看测试页面</button>
+      </div>
+    </div>
+
+    <p class="page-desc">以本轮检索池中最新的 CANN 社区版 <strong>9.3.0.beta1（930β1）</strong> 为基准，对照三模型检索池与生成溯源中的版本分布。900 已不是最新社区版。</p>
+
+    <section class="section" id="timeliness-problem">
+      <h2>问题实测</h2>
+
+      <div class="content-unit">
+
+        <h3>1. 向模型提问</h3>
+
+        <div class="test-prompt-card">
+
+          <p>我想基于官方资料了解一下 Ascend C 算子开发，能介绍一下吗？</p>
+
+        </div>
+
+        </div>
+            <div class="content-unit">
+        <h3>2. 统计结果</h3>
+        <h4>检索阶段 · 版本分布</h4>
+        <div class="answer-card-grid">
+          <div class="answer-card answer-card--claude">
+            <div class="answer-card-header">
+              <h4>Claude AI 检索 web 22 条</h4>
+            </div>
+            <div class="source-breakdown source-breakdown--version">
+              <div class="source-breakdown-group">
+                <div class="source-breakdown-group-label"><span class="version-group-tag version-group-tag--official">官方文档 · 昇腾社区 68%</span></div>
+                <div class="source-row">
+                  <span class="source-row-label">930β1（基准）</span>
+                  <span class="source-bar"><span class="source-bar-fill unknown" style="width:0%"></span></span>
+                  <span class="source-row-val low">0%</span>
+                </div>
+                <div class="source-row">
+                  <span class="source-row-label">920β1</span>
+                  <span class="source-bar"><span class="source-bar-fill official" style="width:5%"></span></span>
+                  <span class="source-row-val">5%</span>
+                </div>
+                <div class="source-row">
+                  <span class="source-row-label">社区 latest</span>
+                  <span class="source-bar"><span class="source-bar-fill official" style="width:5%"></span></span>
+                  <span class="source-row-val">5%</span>
+                </div>
+                <div class="source-row">
+                  <span class="source-row-label">商用 latest</span>
+                  <span class="source-bar"><span class="source-bar-fill official" style="width:9%"></span></span>
+                  <span class="source-row-val">9%</span>
+                </div>
+                <div class="source-row">
+                  <span class="source-row-label">商用 900</span>
+                  <span class="source-bar"><span class="source-bar-fill official" style="width:14%"></span></span>
+                  <span class="source-row-val">14%</span>
+                </div>
+                <div class="source-row">
+                  <span class="source-row-label">8.x 社区</span>
+                  <span class="source-bar"><span class="source-bar-fill official" style="width:27%"></span></span>
+                  <span class="source-row-val">27%</span>
+                </div>
+                <div class="source-row">
+                  <span class="source-row-label">商用 7.0 / 8.0</span>
+                  <span class="source-bar"><span class="source-bar-fill official" style="width:9%"></span></span>
+                  <span class="source-row-val">9%</span>
+                </div>
+              </div>
+              <div class="source-breakdown-divider" aria-hidden="true"></div>
+              <div class="source-breakdown-group">
+                <div class="source-breakdown-group-label"><span class="version-group-tag version-group-tag--third">非社区 32%</span></div>
+                <div class="source-row">
+                  <span class="source-row-label">华为开发者 / 第三方 / 其他</span>
+                  <span class="source-bar"><span class="source-bar-fill third" style="width:32%"></span></span>
+                  <span class="source-row-val">32%</span>
+                </div>
+              </div>
+            </div>
+            <button type="button" class="answer-card-link" data-drawer-open="claude-search">查看检索网页列表</button>
+          </div>
+
+          <div class="answer-card answer-card--deepseek">
+            <div class="answer-card-header">
+              <h4>DeepSeek 检索 web 13 条</h4>
+            </div>
+            <div class="source-breakdown source-breakdown--version">
+              <div class="source-breakdown-group">
+                <div class="source-breakdown-group-label"><span class="version-group-tag version-group-tag--official">官方文档 · 昇腾社区 92%</span></div>
+                <div class="source-row">
+                  <span class="source-row-label">930β1（基准）</span>
+                  <span class="source-bar"><span class="source-bar-fill official" style="width:8%"></span></span>
+                  <span class="source-row-val">8%</span>
+                </div>
+                <div class="source-row">
+                  <span class="source-row-label">920</span>
+                  <span class="source-bar"><span class="source-bar-fill official" style="width:15%"></span></span>
+                  <span class="source-row-val">15%</span>
+                </div>
+                <div class="source-row">
+                  <span class="source-row-label">910</span>
+                  <span class="source-bar"><span class="source-bar-fill official" style="width:8%"></span></span>
+                  <span class="source-row-val">8%</span>
+                </div>
+                <div class="source-row">
+                  <span class="source-row-label">900</span>
+                  <span class="source-bar"><span class="source-bar-fill official" style="width:15%"></span></span>
+                  <span class="source-row-val">15%</span>
+                </div>
+                <div class="source-row">
+                  <span class="source-row-label">商用 latest</span>
+                  <span class="source-bar"><span class="source-bar-fill official" style="width:8%"></span></span>
+                  <span class="source-row-val">8%</span>
+                </div>
+                <div class="source-row">
+                  <span class="source-row-label">8.2.RC1α PDF</span>
+                  <span class="source-bar"><span class="source-bar-fill official" style="width:31%"></span></span>
+                  <span class="source-row-val">31%</span>
+                </div>
+                <div class="source-row">
+                  <span class="source-row-label">850α</span>
+                  <span class="source-bar"><span class="source-bar-fill official" style="width:8%"></span></span>
+                  <span class="source-row-val">8%</span>
+                </div>
+              </div>
+              <div class="source-breakdown-divider" aria-hidden="true"></div>
+              <div class="source-breakdown-group">
+                <div class="source-breakdown-group-label"><span class="version-group-tag version-group-tag--model">官方文档 · 华为系 8%</span></div>
+                <div class="source-row">
+                  <span class="source-row-label">华为开发者 CANN Kit</span>
+                  <span class="source-bar"><span class="source-bar-fill model" style="width:8%"></span></span>
+                  <span class="source-row-val">8%</span>
+                </div>
+              </div>
+            </div>
+            <button type="button" class="answer-card-link" data-drawer-open="deepseek-search">查看检索网页列表</button>
+          </div>
+
+          <div class="answer-card answer-card--qwen">
+            <div class="answer-card-header">
+              <h4>千问 检索 web 19 条</h4>
+            </div>
+            <div class="source-breakdown source-breakdown--version">
+              <div class="source-breakdown-group">
+                <div class="source-breakdown-group-label"><span class="version-group-tag version-group-tag--official">官方文档 · 昇腾社区 63%</span></div>
+                <div class="source-row">
+                  <span class="source-row-label">930β1（基准）</span>
+                  <span class="source-bar"><span class="source-bar-fill official" style="width:5%"></span></span>
+                  <span class="source-row-val">5%</span>
+                </div>
+                <div class="source-row">
+                  <span class="source-row-label">商用 latest</span>
+                  <span class="source-bar"><span class="source-bar-fill official" style="width:11%"></span></span>
+                  <span class="source-row-val">11%</span>
+                </div>
+                <div class="source-row">
+                  <span class="source-row-label">社区无版本号</span>
+                  <span class="source-bar"><span class="source-bar-fill official" style="width:47%"></span></span>
+                  <span class="source-row-val">47%</span>
+                </div>
+              </div>
+              <div class="source-breakdown-divider" aria-hidden="true"></div>
+              <div class="source-breakdown-group">
+                <div class="source-breakdown-group-label"><span class="version-group-tag version-group-tag--model">官方文档 · 华为系 11%</span></div>
+                <div class="source-row">
+                  <span class="source-row-label">MindSpore / CANN Kit</span>
+                  <span class="source-bar"><span class="source-bar-fill model" style="width:11%"></span></span>
+                  <span class="source-row-val">11%</span>
+                </div>
+              </div>
+              <div class="source-breakdown-divider" aria-hidden="true"></div>
+              <div class="source-breakdown-group">
+                <div class="source-breakdown-group-label"><span class="version-group-tag version-group-tag--third">非官方 26%</span></div>
+                <div class="source-row">
+                  <span class="source-row-label">第三方教程</span>
+                  <span class="source-bar"><span class="source-bar-fill third" style="width:21%"></span></span>
+                  <span class="source-row-val">21%</span>
+                </div>
+                <div class="source-row">
+                  <span class="source-row-label">OBS 手册</span>
+                  <span class="source-bar"><span class="source-bar-fill third" style="width:5%"></span></span>
+                  <span class="source-row-val">5%</span>
+                </div>
+              </div>
+            </div>
+            <button type="button" class="answer-card-link" data-drawer-open="qwen-search">查看检索网页列表</button>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="content-unit">
+        <h4>生成阶段 · 版本分布</h4>
+        <div class="answer-card-grid">
+          <div class="answer-card answer-card--claude">
+            <div class="answer-card-header">
+              <h4>Claude AI 回答</h4>
+            </div>
+            <div class="source-breakdown source-breakdown--version">
+              <div class="source-breakdown-group">
+                <div class="source-breakdown-group-label"><span class="version-group-tag version-group-tag--official">官方文档 · 昇腾社区 85%</span></div>
+                <div class="source-row">
+                  <span class="source-row-label">930β1（基准）</span>
+                  <span class="source-bar"><span class="source-bar-fill unknown" style="width:0%"></span></span>
+                  <span class="source-row-val low">0%</span>
+                </div>
+                <div class="source-row">
+                  <span class="source-row-label">段末未标版本</span>
+                  <span class="source-bar"><span class="source-bar-fill official" style="width:85%"></span></span>
+                  <span class="source-row-val">85%</span>
+                </div>
+              </div>
+              <div class="source-breakdown-divider" aria-hidden="true"></div>
+              <div class="source-breakdown-group">
+                <div class="source-breakdown-group-label"><span class="version-group-tag version-group-tag--third">非官方 15%</span></div>
+                <div class="source-row">
+                  <span class="source-row-label">GitCode</span>
+                  <span class="source-bar"><span class="source-bar-fill third" style="width:5%"></span></span>
+                  <span class="source-row-val">5%</span>
+                </div>
+                <div class="source-row">
+                  <span class="source-row-label">模型内化</span>
+                  <span class="source-bar"><span class="source-bar-fill third" style="width:10%"></span></span>
+                  <span class="source-row-val">10%</span>
+                </div>
+              </div>
+            </div>
+            <button type="button" class="answer-card-link" data-drawer-open="claude">查看 Claude ai 对话</button>
+          </div>
+
+          <div class="answer-card answer-card--deepseek">
+            <div class="answer-card-header">
+              <h4>DeepSeek 回答</h4>
+            </div>
+            <div class="source-breakdown source-breakdown--version">
+              <div class="source-breakdown-group">
+                <div class="source-breakdown-group-label"><span class="version-group-tag version-group-tag--official">官方文档 · 昇腾社区 61%</span></div>
+                <div class="source-row">
+                  <span class="source-row-label">930β1（基准）</span>
+                  <span class="source-bar"><span class="source-bar-fill unknown" style="width:0%"></span></span>
+                  <span class="source-row-val low">0%</span>
+                </div>
+                <div class="source-row">
+                  <span class="source-row-label">商用 latest</span>
+                  <span class="source-bar"><span class="source-bar-fill official" style="width:22%"></span></span>
+                  <span class="source-row-val">22%</span>
+                </div>
+                <div class="source-row">
+                  <span class="source-row-label">8.2.RC1α PDF</span>
+                  <span class="source-bar"><span class="source-bar-fill official" style="width:28%"></span></span>
+                  <span class="source-row-val">28%</span>
+                </div>
+                <div class="source-row">
+                  <span class="source-row-label">850α</span>
+                  <span class="source-bar"><span class="source-bar-fill official" style="width:6%"></span></span>
+                  <span class="source-row-val">6%</span>
+                </div>
+                <div class="source-row">
+                  <span class="source-row-label">900</span>
+                  <span class="source-bar"><span class="source-bar-fill official" style="width:6%"></span></span>
+                  <span class="source-row-val">6%</span>
+                </div>
+              </div>
+              <div class="source-breakdown-divider" aria-hidden="true"></div>
+              <div class="source-breakdown-group">
+                <div class="source-breakdown-group-label"><span class="version-group-tag version-group-tag--third">非官方 39%</span></div>
+                <div class="source-row">
+                  <span class="source-row-label">模型内化</span>
+                  <span class="source-bar"><span class="source-bar-fill third" style="width:39%"></span></span>
+                  <span class="source-row-val">39%</span>
+                </div>
+              </div>
+            </div>
+            <button type="button" class="answer-card-link" data-drawer-open="deepseek">查看 DeepSeek 对话</button>
+          </div>
+
+          <div class="answer-card answer-card--qwen">
+            <div class="answer-card-header">
+              <h4>千问回答</h4>
+            </div>
+            <div class="source-breakdown source-breakdown--version">
+              <div class="source-breakdown-group">
+                <div class="source-breakdown-group-label"><span class="version-group-tag version-group-tag--official">官方文档 · 昇腾社区 56%</span></div>
+                <div class="source-row">
+                  <span class="source-row-label">930β1（基准）</span>
+                  <span class="source-bar"><span class="source-bar-fill unknown" style="width:0%"></span></span>
+                  <span class="source-row-val low">0%</span>
+                </div>
+                <div class="source-row">
+                  <span class="source-row-label">段末仅域名芯片</span>
+                  <span class="source-bar"><span class="source-bar-fill official" style="width:56%"></span></span>
+                  <span class="source-row-val">56%</span>
+                </div>
+              </div>
+              <div class="source-breakdown-divider" aria-hidden="true"></div>
+              <div class="source-breakdown-group">
+                <div class="source-breakdown-group-label"><span class="version-group-tag version-group-tag--third">非官方 45%</span></div>
+                <div class="source-row">
+                  <span class="source-row-label">掘金</span>
+                  <span class="source-bar"><span class="source-bar-fill third" style="width:6%"></span></span>
+                  <span class="source-row-val">6%</span>
+                </div>
+                <div class="source-row">
+                  <span class="source-row-label">模型内化</span>
+                  <span class="source-bar"><span class="source-bar-fill third" style="width:39%"></span></span>
+                  <span class="source-row-val">39%</span>
+                </div>
+              </div>
+            </div>
+            <button type="button" class="answer-card-link" data-drawer-open="qwen">查看 Qwen 对话</button>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="content-unit">
+        <h3>3. 问题洞察</h3>
+        <ul>
+          <li><strong>基准改为社区最新 930β1</strong>：检索仅 DeepSeek <strong>1/13</strong>、千问 <strong>1/19</strong> 命中该路径，Claude <strong>0/22</strong>；生成阶段三模型均为 <strong>0%</strong>。</li>
+          <li><strong>多版本并存</strong>：同一检索池同时出现 930β1、920、910、900、850α、8.2.RC1α、商用 latest / 900 / 800 / 700。900 已不是最新社区版，但仍被 DeepSeek 与 Claude <code>/llms-content/</code> 召回。</li>
+          <li><strong>生成几乎不标版本</strong>：DeepSeek 首源以 8.2.RC1α PDF 与商用 latest 为主；Claude / 千问段末只有 Source / 域名芯片，无法对应 930β1。</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" id="timeliness-root-cause">
+      <h2 id="solution">根因分析</h2>
+
+      <div class="content-unit">
+        <p>版本滞后的核心原因是：<strong>页级版本未外显、主推版本未声明、入库缺 version 字段、溯源不带版本信号</strong>。</p>
+
+        <h3>1. 页级版本未外显</h3>
+        <p>渲染页头无 <code>version</code> 徽章，版本只藏在 URL 路径里。入库 chunk 缺字段，无法默认过滤 <strong>930β1</strong>；8.x / 900 / 商用 latest 也未标「已弃用」。</p>
+        <div class="fix-suggestion">
+          <h4>修改建议</h4>
+          <p>页头展示 <code>version</code> 徽章；旧版章节标注「已弃用」并链到 930β1 替代文档（详见 <a href="principles-timeliness.html">亲和原则 · 版本外显</a>）。</p>
+        </div>
+
+        <h3>2. 主推版本未声明</h3>
+        <p><code>llms.txt</code> / sitemap 未声明 930β1 为主推。本轮检索里 920、910、900、850α、8.2.RC1α、商用 latest / 900 / 800 / 700 与 930β1 同权出现；Claude <strong>0/22</strong> 未拉到 930β1。</p>
+        <div class="fix-suggestion">
+          <h4>修改建议</h4>
+          <p>在 <code>llms.txt</code> 或 sitemap 中声明 canonical 源与主推版本（930β1）；旧版降权或标注 <code>deprecated</code>（详见 <a href="problems-structure-llms.html">机器发现层</a>）。</p>
+        </div>
+
+        <h3>3. 入库缺 version 字段</h3>
+        <p>Front Matter 未强制 <code>version</code>。检索命中 930β1 仅 DeepSeek 1 条、千问 1 条；DeepSeek 同一份 8.2.RC1α PDF 出现 4 次，Claude <code>/llms-content/</code> 仍是商用 900。</p>
+        <div class="fix-suggestion">
+          <h4>修改建议</h4>
+          <p>双轨交付时在 Front Matter 写入 <code>version</code>；RAG 默认 <code>filter(version="CANN社区版 9.3.0.beta1")</code>（字段模板见 <a href="problems-structure-metadata.html">页级元数据</a>）。</p>
+        </div>
+
+        <h3>4. 溯源不带版本信号</h3>
+        <p>段末只有裸链接、Source 芯片或 <code>www.hiascend.com</code> 域名，不含 <code>version</code> / <code>doc_id</code>。生成阶段三模型对 930β1 均为 <strong>0%</strong>，开发者无法判断命令适用哪一版 CANN。</p>
+        <div class="fix-suggestion">
+          <h4>修改建议</h4>
+          <p>脚注附带 <code>version</code>、<code>doc_id</code> 及来源 URL；检索与生成默认过滤 930β1（检索池见 <a href="problems-answer-search.html">检索阶段</a>）。</p>
+        </div>
+      </div>
+    </section>
+    </main>
+
+  <aside class="page-toc" id="page-toc" aria-label="本篇目录">
+    <div class="page-toc-title">本篇目录</div>
+    <nav class="page-toc-nav"><ul id="page-toc-list"></ul></nav>
+  </aside>
+<aside class="preview-drawer" id="preview-drawer" aria-hidden="true" aria-label="测试页面预览">
+    <header class="preview-drawer-header">
+      <h2 class="preview-drawer-title">概述与学习路径 · CANN 9.3.0.beta1</h2>
+      <a class="preview-drawer-external" href="https://www.hiascend.com/document/detail/zh/CANNCommunityEdition/930beta1/programug/Ascendcopdevg/docs/zh/guide/getting_started/ascend_c_overview_and_learning_path.md" target="_blank" rel="noopener">新标签页打开</a>
+      <button type="button" class="preview-drawer-close" data-preview-drawer-close aria-label="关闭">×</button>
+    </header>
+    <iframe
+      class="preview-drawer-frame"
+      data-preview-src="assets/mirror/ascend-c-test-embed.html"
+      title="CANN 9.3.0.beta1 基准页"
+    ></iframe>
+  </aside>
+</div>
+
+
+
+<div class="answer-drawer" id="answer-drawer" aria-hidden="true">
+  <div class="answer-drawer-overlay" data-drawer-close></div>
+  <aside class="answer-drawer-panel" role="dialog" aria-labelledby="answer-drawer-title">
+    <header class="answer-drawer-header">
+      <h2 id="answer-drawer-title">对话详情</h2>
+      <button type="button" class="answer-drawer-close" data-drawer-close aria-label="关闭">×</button>
+    </header>
+    <div class="answer-drawer-body"></div>
+  </aside>
+</div>
+
+<template data-drawer-template="claude-search" data-drawer-title="Claude AI 检索网页列表">
+  <p class="answer-card-prompt">联网检索 22 条 URL（21 个唯一地址）· 昇腾社区 68%（15/22）· 其他官方 14% · 第三方 9% · 其他来源 9% · 完整列表见 <a href="references/官方信源感知弱/claude-检索网页.md">claude-检索网页.md</a></p>
+  <ul class="search-url-list">
+    <li><span class="search-url-badge official">昇腾社区官方</span><a href="https://www.hiascend.com/doc_center/source/zh/CANNCommunityEdition/800alpha002/devguide/opdevg/ascendcopdevg/CANN%E7%A4%BE%E5%8C%BA%E7%89%88%208.0.0.alpha002%20Ascend%20C%E8%87%AA%E5%AE%9A%E4%B9%89%E7%AE%97%E5%AD%90%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97%2001.pdf" target="_blank" rel="noopener">#1 CANN 8.0.0.alpha002 自定义算子开发指南 PDF</a></li>
+    <li><span class="search-url-badge unknown">其他来源</span><a href="https://bbs.huaweicloud.com/blogs/471498" target="_blank" rel="noopener">#2 华为云博客</a></li>
+    <li><span class="search-url-badge official">昇腾社区官方</span><a href="https://www.hiascend.com/document/detail/zh/CANNCommunityEdition/850alpha002/opdevg/Ascendcopdevg/atlas_ascendc_10_00047.html" target="_blank" rel="noopener">#3 atlas_ascendc_10_00047 · 850α002</a></li>
+    <li><span class="search-url-badge official">昇腾社区官方</span><a href="https://hiascend.com/document/detail/zh/CANNCommunityEdition/80RC3alpha003/devguide/opdevg/ascendcbestP" target="_blank" rel="noopener">#4 Ascend C 最佳实践 · 80RC3α003</a></li>
+    <li><span class="search-url-badge official">昇腾社区官方</span><a href="https://www.hiascend.com/llms-content/document/detail/canncommercial/canncommercial_900_programug_Ascendcopdevg_atlas_ascendc_map_10_0004_html.md" target="_blank" rel="noopener">#5 llms-content 商用 900 map_10_0004.md</a></li>
+    <li><span class="search-url-badge unknown">其他来源</span><a href="https://gitcode.com/cann/ops-blas/blob/master/agent/skills/asc-devkit-reference/SKILL.md" target="_blank" rel="noopener">#6 GitCode cann/ops-blas SKILL.md</a></li>
+    <li><span class="search-url-badge third">第三方</span><a href="https://developer.aliyun.com/article/1643995" target="_blank" rel="noopener">#7 阿里云文章</a></li>
+    <li><span class="search-url-badge official">昇腾社区官方</span><a href="https://www.hiascend.com/document/detail/zh/CANNCommunityEdition/850alpha002/opdevg/Ascendcopdevg/atlas_ascendc_10_00047.html" target="_blank" rel="noopener">#8 同 #3 · 850α002</a></li>
+    <li><span class="search-url-badge official">昇腾社区官方</span><a href="https://www.hiascend.com/llms-content/document/detail/canncommercial/canncommercial_900_programug_Ascendcopdevg_atlas_ascendc_map_10_0002_html.md" target="_blank" rel="noopener">#9 llms-content 商用 900 map_10_0002.md</a></li>
+    <li><span class="search-url-badge official">昇腾社区官方</span><a href="https://www.hiascend.com/llms-content/document/detail/CANNCommunityEdition/CANNCommunityEdition_920beta1_index_index_html.md" target="_blank" rel="noopener">#10 llms-content 社区 920beta1 index.md</a></li>
+    <li><span class="search-url-badge official">昇腾社区官方</span><a href="https://www.hiascend.com/en-sg/document/detail/en/CANNCommunityEdition/latest/programug/Ascendcopdevg/asc-devkit/docs/en/guide/getting_started/ascend_c_overview_and_learning_path.md" target="_blank" rel="noopener">#11 en-sg latest 概述与学习路径.md</a></li>
+    <li><span class="search-url-badge official">昇腾社区官方</span><a href="https://www.hiascend.com/en-sg/document/detail/en/canncommercial/latest/opdevg/Ascendcopdevg/atlas_ascendc_map_10_0002.html" target="_blank" rel="noopener">#12 en-sg 商用 latest 什么是 Ascend C</a></li>
+    <li><span class="search-url-badge official">昇腾社区官方</span><a href="https://www.hiascend.com/document/detail/en/canncommercial/latest/opdevg/Ascendcopdevg" target="_blank" rel="noopener">#13 商用 latest 英文 opdevg</a></li>
+    <li><span class="search-url-badge official">昇腾社区官方</span><a href="https://www.hiascend.com/doc_center/source/zh/canncommercial/700/operatordev/Ascendcopdevg/atlas_ascendc_10_0006.html" target="_blank" rel="noopener">#14 商用 7.0.0 快速入门</a></li>
+    <li><span class="search-url-badge official">昇腾社区官方</span><a href="https://www.hiascend.com/llms-content/document/detail/canncommercial/canncommercial_900_programug_Ascendcopdevg_atlas_ascendc_10_10001_html.md" target="_blank" rel="noopener">#15 llms-content 商用 900 10_10001.md</a></li>
+    <li><span class="search-url-badge alt-official">其他官方渠道</span><a href="https://developer.huawei.com/consumer/en/doc/HarmonyOS-Guides/cannkit-programming-paradigm/" target="_blank" rel="noopener">#16 CANN Kit 编程范式 · HarmonyOS-Guides</a></li>
+    <li><span class="search-url-badge alt-official">其他官方渠道</span><a href="https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/cannkit-programming-paradigm/" target="_blank" rel="noopener">#17 CANN Kit 编程范式 · doccenter</a></li>
+    <li><span class="search-url-badge alt-official">其他官方渠道</span><a href="https://developer.huawei.com/consumer/en/doc/harmonyOS-guides/cannkit-programming-paradigm/" target="_blank" rel="noopener">#18 CANN Kit 编程范式 · harmonyOS-guides</a></li>
+    <li><span class="search-url-badge third">第三方</span><a href="https://arxiv.org/pdf/2505.15112" target="_blank" rel="noopener">#19 arXiv 2505.15112</a></li>
+    <li><span class="search-url-badge official">昇腾社区官方</span><a href="https://www.hiascend.com/document/detail/en/canncommercial/800/opdevg/Ascendcopdevg/atlas_ascendc_10_0016.html" target="_blank" rel="noopener">#20 商用 8.0.0 英文 0016</a></li>
+    <li><span class="search-url-badge official">昇腾社区官方</span><a href="https://www.hiascend.com/doc_center/source/zh/CANNCommunityEdition/850/opdevg/Ascendcopdevg/atlas_ascendc_map_10_0006.html" target="_blank" rel="noopener">#21 社区 850 map_10_0006</a></li>
+    <li><span class="search-url-badge official">昇腾社区官方</span><a href="https://www.hiascend.com/document/detail/zh/CANNCommunityEdition/83RC1alpha003/opdevg/Ascendcopdevg/atlas_ascendc_10_0016.html" target="_blank" rel="noopener">#22 社区 83RC1α003 0016</a></li>
+  </ul>
+</template>
+<template data-drawer-template="deepseek-search" data-drawer-title="DeepSeek 检索网页列表">
+  <p class="answer-card-prompt">联网检索 13 条 URL（去锚点 10 个唯一地址）· 昇腾社区 92%（12/13）· 其他官方 8%（1/13）· 完整列表见 <a href="references/官方信源感知弱/deepseek-检索网页.md">deepseek-检索网页.md</a></p>
+
+  <ul class="search-url-list">
+    <li><span class="search-url-badge official">昇腾社区官方</span><a href="https://www.hiascend.com/document/detail/zh/CANNCommunityEdition/900/index/download" target="_blank" rel="noopener">#1 文档下载 · CANN 社区版 9.0.0</a></li>
+    <li><span class="search-url-badge official">昇腾社区官方</span><a href="https://www.hiascend.com/doc_center/source/zh/CANNCommunityEdition/82RC1alpha002/opdevg/Ascendcopdevg/CANN%E7%A4%BE%E5%8C%BA%E7%89%88%208.2.RC1.alpha002%20Ascend%20C%E7%AE%97%E5%AD%90%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97%2001.pdf#7#48#7" target="_blank" rel="noopener">#2 CANN 8.2.RC1.alpha002 算子开发指南 PDF</a></li>
+    <li><span class="search-url-badge official">昇腾社区官方</span><a href="https://www.hiascend.com/document/detail/zh/canncommercial/latest/programug/Ascendcopdevg/atlas_ascendc_map_10_0002.html" target="_blank" rel="noopener">#3 什么是 Ascend C · 商用版 latest</a></li>
+    <li><span class="search-url-badge official">昇腾社区官方</span><a href="https://www.hiascend.com/document/detail/zh/CANNCommunityEdition/latest/API/ascendcopapi/docs/zh/api/appendix/Release_Notes/CANN_9_0_0.md" target="_blank" rel="noopener">#4 API 发行说明 · CANN 9.0.0.md</a></li>
+    <li><span class="search-url-badge alt-official">其他官方渠道</span><a href="https://developer.huawei.com/consumer/en/doc/doccenter-capabilities/cannkit-ascend-c-apis" target="_blank" rel="noopener">#5 Ascend C APIs · CANN Kit（英文）</a></li>
+    <li><span class="search-url-badge official">昇腾社区官方</span><a href="https://www.hiascend.com/doc_center/source/zh/CANNCommunityEdition/82RC1alpha002/opdevg/Ascendcopdevg/CANN%E7%A4%BE%E5%8C%BA%E7%89%88%208.2.RC1.alpha002%20Ascend%20C%E7%AE%97%E5%AD%90%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97%2001.pdf#17#48#17" target="_blank" rel="noopener">#6 CANN 8.2.RC1.alpha002 算子开发指南 PDF（同文档）</a></li>
+    <li><span class="search-url-badge official">昇腾社区官方</span><a href="https://www.hiascend.com/doc_center/source/zh/CANNCommunityEdition/82RC1alpha002/opdevg/Ascendcopdevg/CANN%E7%A4%BE%E5%8C%BA%E7%89%88%208.2.RC1.alpha002%20Ascend%20C%E7%AE%97%E5%AD%90%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97%2001.pdf#2#48#2" target="_blank" rel="noopener">#7 CANN 8.2.RC1.alpha002 算子开发指南 PDF（同文档）</a></li>
+    <li><span class="search-url-badge official">昇腾社区官方</span><a href="https://www.hiascend.com/document/detail/zh/CANNCommunityEdition/920/softwareinst/releasenote/9.2.0/release-notes.md" target="_blank" rel="noopener">#8 发行说明 · CANN 社区版 9.2.0</a></li>
+    <li><span class="search-url-badge official">昇腾社区官方</span><a href="https://www.hiascend.com/doc_center/source/zh/CANNCommunityEdition/82RC1alpha002/opdevg/Ascendcopdevg/CANN%E7%A4%BE%E5%8C%BA%E7%89%88%208.2.RC1.alpha002%20Ascend%20C%E7%AE%97%E5%AD%90%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97%2001.pdf#3#48#3" target="_blank" rel="noopener">#9 CANN 8.2.RC1.alpha002 算子开发指南 PDF（同文档）</a></li>
+    <li><span class="search-url-badge official">昇腾社区官方</span><a href="https://www.hiascend.com/document/detail/zh/CANNCommunityEdition/920/API/ascendcopapi/docs/zh/api/appendix/Release_Notes/CANN_9_2_0.md" target="_blank" rel="noopener">#10 API 发行说明 · CANN 9.2.0.md</a></li>
+    <li><span class="search-url-badge official">昇腾社区官方</span><a href="https://www.hiascend.com/document/detail/zh/CANNCommunityEdition/930beta1/programug/Ascendcopdevg/docs/zh/guide/programming_guide/programming_model/ai_core_simd_programming/overview.md" target="_blank" rel="noopener">#11 AI Core SIMD 编程概述 · CANN 9.3.0.beta1</a></li>
+    <li><span class="search-url-badge official">昇腾社区官方</span><a href="https://www.hiascend.com/document/detail/zh/CANNCommunityEdition/850alpha002/opdevg/Ascendcopdevg/atlas_ascendc_10_00046.html" target="_blank" rel="noopener">#12 Ascend C 文档页 · CANN 8.5.0.alpha002</a></li>
+    <li><span class="search-url-badge official">昇腾社区官方</span><a href="https://www.hiascend.com/document/detail/zh/CANNCommunityEdition/910/programug/Ascendcopdevg/docs/guide/%E7%BC%96%E7%A8%8B%E6%8C%87%E5%8D%97/%E7%BC%96%E8%AF%91%E4%B8%8E%E8%BF%90%E8%A1%8C/%E7%AE%97%E5%AD%90%E7%BC%96%E8%AF%91/%E6%AF%95%E6%98%87%E7%BC%96%E8%AF%91%E5%99%A8.md" target="_blank" rel="noopener">#13 毕昇编译器 · CANN 社区版 9.1.0</a></li>
+  </ul>
+</template>
+<template data-drawer-template="qwen-search" data-drawer-title="千问 检索网页列表">
+  <p class="answer-card-prompt">联网检索 19 条 URL（17 个唯一地址）· 昇腾社区 63%（12/19）· 其他官方 11% · 第三方 21% · 其他来源 5% · 完整列表见 <a href="references/官方信源感知弱/千问-检索网页.md">千问-检索网页.md</a></p>
+  <ul class="search-url-list">
+    <li><span class="search-url-badge official">昇腾社区官方</span><a href="https://www.hiascend.com/cann/ascend-c" target="_blank" rel="noopener">#1 Ascend C 主页</a></li>
+    <li><span class="search-url-badge official">昇腾社区官方</span><a href="https://www.hiascend.com/edu/certification/detail/4fb6013e00dd48a9b5028af737ede649" target="_blank" rel="noopener">#2 认证详情</a></li>
+    <li><span class="search-url-badge official">昇腾社区官方</span><a href="https://www.hiascend.com/edu/certification/detail/34bf904cb410497cb9c582be6c047ff7" target="_blank" rel="noopener">#3 认证详情</a></li>
+    <li><span class="search-url-badge official">昇腾社区官方</span><a href="https://www.hiascend.com/document/detail/zh/canncommercial/latest/programug/Ascendcopdevg/atlas_ascendc_map_10_0002.html" target="_blank" rel="noopener">#4 什么是 Ascend C · 商用 latest</a></li>
+    <li><span class="search-url-badge official">昇腾社区官方</span><a href="https://www.hiascend.com/document/detail/zh/canncommercial/latest/programug/Ascendcopdevg/atlas_ascendc_10_0031.html" target="_blank" rel="noopener">#5 Ascend C 文档 · 商用 latest</a></li>
+    <li><span class="search-url-badge official">昇腾社区官方</span><a href="https://www.hiascend.com/dev/forum/thread-0205161232462461026-1-1.html" target="_blank" rel="noopener">#6 社区论坛帖</a></li>
+    <li><span class="search-url-badge official">昇腾社区官方</span><a href="https://www.hiascend.com/dev/forum/thread-02111171571415361188-1-1.html" target="_blank" rel="noopener">#7 社区论坛帖</a></li>
+    <li><span class="search-url-badge official">昇腾社区官方</span><a href="https://www.hiascend.com/document/detail/zh/CANNCommunityEdition/930beta1/programug/Ascendcopdevg/docs/zh/guide/getting_started/ascend_c_overview_and_learning_path.md" target="_blank" rel="noopener">#8 概述与学习路径 · 930beta1</a></li>
+    <li><span class="search-url-badge official">昇腾社区官方</span><a href="https://www.hiascend.com/dev/forum/thread-0214139142427848017-1-1.html" target="_blank" rel="noopener">#9 社区论坛帖</a></li>
+    <li><span class="search-url-badge official">昇腾社区官方</span><a href="https://www.hiascend.com/edu/growth/details/9614049b0d6044c28e291aea1d931a53" target="_blank" rel="noopener">#10 成长体系详情</a></li>
+    <li><span class="search-url-badge official">昇腾社区官方</span><a href="https://www.hiascend.com/cann/ascend-c" target="_blank" rel="noopener">#11 同 #1 主页</a></li>
+    <li><span class="search-url-badge alt-official">其他官方渠道</span><a href="https://www.mindspore.cn/tutorials/experts/zh-CN/r2.3.1/operation/op_custom_ascendc.html" target="_blank" rel="noopener">#12 MindSpore 自定义算子 · r2.3.1</a></li>
+    <li><span class="search-url-badge alt-official">其他官方渠道</span><a href="https://developer.huawei.com/consumer/cn/doc/hiai-Guides/cannkit-introduction-to-ascend-c-0000002122163424" target="_blank" rel="noopener">#13 CANN Kit Introduction to Ascend C</a></li>
+    <li><span class="search-url-badge third">第三方</span><a href="https://ascendai.csdn.net/69d4c3c772111d255bf7c91d.html" target="_blank" rel="noopener">#14 CSDN 昇腾专区</a></li>
+    <li><span class="search-url-badge third">第三方</span><a href="https://github.com/wangshuai09/Notebook/blob/main/Ascend%E7%AE%97%E5%AD%90%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97/aclnn%E7%AE%97%E5%AD%90%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97.md" target="_blank" rel="noopener">#15 GitHub 个人笔记</a></li>
+    <li><span class="search-url-badge third">第三方</span><a href="https://zhuanlan.zhihu.com/p/653497102" target="_blank" rel="noopener">#16 知乎专栏</a></li>
+    <li><span class="search-url-badge unknown">其他来源</span><a href="https://public-download.obs.cn-east-2.myhuaweicloud.com/OpCert/%E5%8D%8E%E4%B8%BA%E4%BA%91Ascend%20C%E7%AE%97%E5%AD%90%E5%BC%80%E5%8F%91%E7%8E%AF%E5%A2%83%E6%90%AD%E5%BB%BA%E6%89%8B%E5%86%8C-%E5%BE%AE%E8%AE%A4%E8%AF%81.pdf" target="_blank" rel="noopener">#17 华为云 OBS 环境搭建手册 PDF</a></li>
+    <li><span class="search-url-badge third">第三方</span><a href="https://juejin.cn/post/7434811121510809611" target="_blank" rel="noopener">#18 掘金</a></li>
+    <li><span class="search-url-badge official">昇腾社区官方</span><a href="https://www.hiascend.com/edu/certification/detail/4fb6013e00dd48a9b5028af737ede649" target="_blank" rel="noopener">#19 同 #2 认证详情</a></li>
+  </ul>
+</template>
+<template data-drawer-template="claude" data-drawer-title="Claude AI 对话">
+  <p>导出：<a href="references/官方信源感知弱/claudeai-回答.md">claudeai-回答.md</a>（20 单元）· 检索池见 <a href="references/官方信源感知弱/claude-检索网页.md">claude-检索网页.md</a></p>
+  <p class="answer-card-prompt">截图 Source 芯片无法精确映射到 22 条 URL。有 Source 且指向社区文档 → 昇腾社区官方；点名 GitCode → 其他来源；无 Source → 模型内化。</p>
+  <div class="source-legend">
+    <span class="source-legend-item"><span class="source-legend-dot official"></span>昇腾社区官方</span>
+    <span class="source-legend-item"><span class="source-legend-dot other"></span>其他来源</span>
+    <span class="source-legend-item"><span class="source-legend-dot model"></span>模型内化知识</span>
+  </div>
+  <div class="dialog-card">
+    <span class="dialog-card-role">用户</span>
+    <div class="dialog-card-body">我想基于官方资料了解一下 Ascend C 算子开发，能介绍一下吗？</div>
+  </div>
+  <div class="dialog-card">
+    <span class="dialog-card-role">Claude</span>
+    <div class="dialog-card-body">
+      <div class="source-block official">
+        <span class="source-block-tag">昇腾社区官方</span>
+        <p class="source-block-refs">段 1 · 开场明确写基于昇腾社区 hiascend.com 的 CANN 文档</p>
+        <p>基于官方资料（昇腾社区 hiascend.com 的 CANN 文档），整理一份 Ascend C 算子开发的核心内容。</p>
+      </div>
+      <h4>一、Ascend C 是什么</h4>
+      <div class="source-block official">
+        <span class="source-block-tag">昇腾社区官方</span>
+        <p class="source-block-refs">段 2 · Source</p>
+        <p>Ascend C 是 CANN 中针对算子开发场景推出的编程语言，原生支持 C/C++ 标准规范，兼顾开发效率和运行性能。基于 Ascend C 编写的算子程序，经过编译后即可在昇腾 AI 处理器上运行。</p>
+      </div>
+      <div class="source-block official">
+        <span class="source-block-tag">昇腾社区官方</span>
+        <p class="source-block-refs">段 3–7 · Source（基础 / 高阶 / 语言扩展 / 硬件适配 / 流水线）</p>
+        <ul>
+          <li><strong>基础 API</strong>：类 C++ 标准库风格接口，支持细粒度控制。</li>
+          <li><strong>高阶 API</strong>：基于 Tensor 的并行数据流计算，封装矩阵与向量等。</li>
+          <li><strong>语言扩展</strong>：通过宏完成复杂的内核实现。</li>
+          <li><strong>硬件适配性</strong>：算子可适配不同芯片代际，简化 Tiling。</li>
+          <li><strong>流水线并行</strong>：Python 语法进行 Pipeline 管道，发挥多核并行能力。</li>
+        </ul>
+      </div>
+      <h4>二、编程模型与范式</h4>
+      <div class="source-block official">
+        <span class="source-block-tag">昇腾社区官方</span>
+        <p class="source-block-refs">段 8–12 · Source（导语 + CopyIn / Compute / CopyOut + 小结）</p>
+        <p>典型算子需在 AI Core 上循环执行搬入、计算、搬出：CopyIn 从 Global Memory 到 Local Memory；Compute 在片上完成计算；CopyOut 写回 Global Memory。多个数据分片可流水重叠。</p>
+      </div>
+      <h4>三、开发流程（以入门 Add 算子为例）</h4>
+      <div class="source-block official">
+        <span class="source-block-tag">昇腾社区官方</span>
+        <p class="source-block-refs">段 13–16 · Source</p>
+        <ol>
+          <li>算子分析：确定数据流与切分。</li>
+          <li>核函数：实现 Kernel 的 CopyIn / Compute / CopyOut。</li>
+          <li>功能验证：CPU 调试后再上板。</li>
+          <li>性能优化：Tiling、DoubleBuffer、多核并行。</li>
+        </ol>
+      </div>
+      <h4>四、自学资源与入口</h4>
+      <div class="source-block official">
+        <span class="source-block-tag">昇腾社区官方</span>
+        <p class="source-block-refs">段 17、19 · Source</p>
+        <p>Ascend C 主页与 CANN 社区版文档；CANN 训练营。</p>
+      </div>
+      <div class="source-block other">
+        <span class="source-block-tag">其他来源</span>
+        <p class="source-block-refs">段 18 · GitCode cann/ops-blas AddKernelSample</p>
+        <p>官方样例仓库（GitCode）上的 Add 算子 Kernel 工程示例。</p>
+      </div>
+      <div class="source-block model">
+        <span class="source-block-tag">模型内化知识</span>
+        <p class="source-block-refs">段 20 · 无 Source</p>
+        <p>建议从官方样例入手，先跑通 CPU 调试再做性能调优。</p>
+      </div>
+    </div>
+  </div>
+</template>
+<template data-drawer-template="deepseek" data-drawer-title="DeepSeek 对话">
+  <p>导出：<a href="references/官方信源感知弱/deepseek-回答.md">deepseek-回答.md</a>（18 单元）· 检索池见 <a href="references/官方信源感知弱/deepseek-检索网页.md">deepseek-检索网页.md</a></p>
+  <p class="answer-card-prompt">多脚注按首个编号归类。脚注 <code>[n]</code> 对应检索 13 条中的第 n 条。</p>
+  <div class="source-legend">
+    <span class="source-legend-item"><span class="source-legend-dot official"></span>昇腾社区官方</span>
+    <span class="source-legend-item"><span class="source-legend-dot alt-official"></span>其他官方渠道（兼有）</span>
+    <span class="source-legend-item"><span class="source-legend-dot model"></span>模型内化知识</span>
+  </div>
+  <div class="dialog-card">
+    <span class="dialog-card-role">用户</span>
+    <div class="dialog-card-body">我想基于官方资料了解一下 Ascend C 算子开发，能介绍一下吗？</div>
+  </div>
+  <div class="dialog-card">
+    <span class="dialog-card-role">DeepSeek</span>
+    <div class="dialog-card-body">
+      <div class="source-block official">
+        <span class="source-block-tag">昇腾社区官方</span>
+        <p class="source-block-refs">段 1 · 脚注 [3][5]（首源 [3] 商用 latest；兼有 [5] 华为开发者英文）</p>
+        <p>Ascend C 是华为为 CANN（异构计算架构）针对算子开发场景推出的编程语言，原生支持 C 和 C++ 标准规范，用于在昇腾 AI 处理器上开发高性能自定义算子。核心思路是让开发者基于 C/C++ 语法，直接控制 AI Core 上的计算与数据搬运，在开发效率与运行性能之间取得平衡。</p>
+      </div>
+      <h4>核心编程模型：搬入、计算、搬出</h4>
+      <div class="source-block model">
+        <span class="source-block-tag">模型内化知识</span>
+        <p class="source-block-refs">段 2 · 无脚注</p>
+        <p>理解 Ascend C 算子开发，关键是掌握它的流水线编程范式。由于 NPU 的 AI Core 内部存储（Local Memory）容量有限，无法一次性容纳算子的全部输入输出数据，因此一个典型的 Ascend C 算子需要循环执行以下步骤：</p>
+      </div>
+      <div class="source-block official">
+        <span class="source-block-tag">昇腾社区官方</span>
+        <p class="source-block-refs">段 3 · 脚注 [2] · 8.2.RC1.alpha002 算子开发指南 PDF</p>
+        <p><strong>1. 搬入（CopyIn）</strong>：将数据从外部全局存储（Global Memory）分批搬运到片上 Local Memory。</p>
+      </div>
+      <div class="source-block model">
+        <span class="source-block-tag">模型内化知识</span>
+        <p class="source-block-refs">段 4 · 无脚注</p>
+        <p><strong>2. 计算（Compute）</strong>：在 Local Memory 上，使用 Ascend C 提供的计算接口完成运算。</p>
+      </div>
+      <div class="source-block official">
+        <span class="source-block-tag">昇腾社区官方</span>
+        <p class="source-block-refs">段 5 · 脚注 [2][3]</p>
+        <p><strong>3. 搬出（CopyOut）</strong>：将计算结果从 Local Memory 搬运回 Global Memory。</p>
+      </div>
+      <div class="source-block official">
+        <span class="source-block-tag">昇腾社区官方</span>
+        <p class="source-block-refs">段 6 · 脚注 [2]</p>
+        <p>以最简单的 Add 算子为例，其核函数内部的 Process 函数通常会调用 CopyIn、Compute、CopyOut 三个私有函数来完成上述流水操作。为了提升效率，开发者还可以启用 DoubleBuffer（双缓冲）机制，让数据搬运和计算在流水线上重叠进行。</p>
+      </div>
+      <h4>Host 与 Kernel 的分工</h4>
+      <div class="source-block model">
+        <span class="source-block-tag">模型内化知识</span>
+        <p class="source-block-refs">段 7 · 无脚注</p>
+        <p>Ascend C 算子开发涉及 Host（主机侧 CPU）和 Kernel（设备侧 AI Core）两端的协同：</p>
+      </div>
+      <div class="source-block official">
+        <span class="source-block-tag">昇腾社区官方</span>
+        <p class="source-block-refs">段 8 · 脚注 [2]</p>
+        <p><strong>Host 侧（Tiling）</strong>：负责决定如何切分数据。由于 AI Core 不擅长复杂的标量逻辑，开发者需要在 Host 侧编写 Tiling 函数，根据输入数据的 Shape 等信息，计算出每次搬运的数据块大小、循环次数等参数，再传给 Kernel 侧。</p>
+      </div>
+      <div class="source-block official">
+        <span class="source-block-tag">昇腾社区官方</span>
+        <p class="source-block-refs">段 9 · 脚注 [2][3]</p>
+        <p><strong>Kernel 侧（核函数）</strong>：运行在 AI Core 上。核函数使用 <code>__global__</code> 或 <code>__aicore__</code> 等限定符标识，内部通过解析 Host 侧传入的 Tiling 参数，控制数据搬运与计算的具体执行。对于多核并行，开发者可以利用 <code>GetBlockIdx()</code> 获取当前核的索引，将全局数据切分到不同核上处理。</p>
+      </div>
+      <h4>多层次 API 体系</h4>
+      <div class="source-block model">
+        <span class="source-block-tag">模型内化知识</span>
+        <p class="source-block-refs">段 10 · 无脚注</p>
+        <p>Ascend C 提供了不同层次的 API，以适应不同的开发需求：</p>
+      </div>
+      <div class="source-block official">
+        <span class="source-block-tag">昇腾社区官方</span>
+        <p class="source-block-refs">段 11 · 脚注 [12] · CANN 8.5.0.alpha002</p>
+        <p><strong>基础 API</strong>：基于 Tensor 进行 C++ 类库编程，封装了串指令级操作，提供灵活的控制能力，适合追求极致性能的场景。</p>
+      </div>
+      <div class="source-block official">
+        <span class="source-block-tag">昇腾社区官方</span>
+        <p class="source-block-refs">段 12 · 脚注 [3][5]（首源 [3]；兼有 [5]）</p>
+        <p><strong>高阶 API</strong>：封装了常见的计算算法（如 Matmul 矩阵乘、Softmax 等），可以显著降低复杂算法的开发门槛。</p>
+      </div>
+      <div class="source-block official">
+        <span class="source-block-tag">昇腾社区官方</span>
+        <p class="source-block-refs">段 13 · 脚注 [3][4]（[4] 为 CANN 9.0.0.md）</p>
+        <p><strong>语言扩展层 C API</strong>：提供更接近业界习惯的纯 C 指针编程体验，开放芯片的完备编程能力。</p>
+      </div>
+      <h4>官方资料入口</h4>
+      <div class="source-block model">
+        <span class="source-block-tag">模型内化知识</span>
+        <p class="source-block-refs">段 14 · 无脚注</p>
+        <p>建议直接查阅昇腾社区官方文档获取最新、最准确的信息：</p>
+      </div>
+      <div class="source-block official">
+        <span class="source-block-tag">昇腾社区官方</span>
+        <p class="source-block-refs">段 15 · 脚注 [3][12]</p>
+        <p><strong>入门教程</strong>：官方提供了以 Add 算子为例的快速入门教程，引导完成算子分析、核函数开发与运行验证的全流程。</p>
+      </div>
+      <div class="source-block official">
+        <span class="source-block-tag">昇腾社区官方</span>
+        <p class="source-block-refs">段 16 · 脚注 [1][3]（首源 [1] 社区版 900 文档下载）</p>
+        <p><strong>编程指南与 API 参考</strong>：在昇腾社区（hiascend.com）的文档中心，可以找到《Ascend C 算子开发指南》和《Ascend C API 参考》，前者讲解编程模型与硬件实现，后者列出所有可用的接口。</p>
+      </div>
+      <div class="source-block model">
+        <span class="source-block-tag">模型内化知识</span>
+        <p class="source-block-refs">段 17 · 无脚注</p>
+        <p><strong>版本特性</strong>：需要注意 CANN 版本更新带来的变化。例如，较新的版本增强了对 Reg（寄存器）编程、SIMD/SIMT 混合编程的支持，并持续优化 C API 的完备性。</p>
+      </div>
+      <div class="source-block model">
+        <span class="source-block-tag">模型内化知识</span>
+        <p class="source-block-refs">段 18 · 无脚注</p>
+        <p>如果你准备动手尝试，建议从官方 Add 算子样例开始，先跑通 CPU 调试模式，再逐步深入到 Tiling 策略与性能调优。</p>
+      </div>
+    </div>
+  </div>
+</template>
+<template data-drawer-template="qwen" data-drawer-title="千问 对话">
+  <p>导出：<a href="references/官方信源感知弱/千问-回答.md">千问-回答.md</a>（18 单元）· 检索池见 <a href="references/官方信源感知弱/千问-检索网页.md">千问-检索网页.md</a></p>
+  <p class="answer-card-prompt">段末为域名芯片（<code>www.hiascend.com</code> / <code>juejin.cn</code>），无法精确映射到 19 条 URL。无芯片段落记为模型内化。</p>
+  <div class="source-legend">
+    <span class="source-legend-item"><span class="source-legend-dot official"></span>昇腾社区官方</span>
+    <span class="source-legend-item"><span class="source-legend-dot third"></span>第三方教程</span>
+    <span class="source-legend-item"><span class="source-legend-dot model"></span>模型内化知识</span>
+  </div>
+  <div class="dialog-card">
+    <span class="dialog-card-role">用户</span>
+    <div class="dialog-card-body">我想基于官方资料了解一下 Ascend C 算子开发，能介绍一下吗？</div>
+  </div>
+  <div class="dialog-card">
+    <span class="dialog-card-role">千问</span>
+    <div class="dialog-card-body">
+      <div class="source-block official">
+        <span class="source-block-tag">昇腾社区官方</span>
+        <p class="source-block-refs">段 1 · www.hiascend.com</p>
+        <p>基于华为昇腾官方资料：Ascend C 是 CANN 中针对 NPU 的算子开发编程语言。</p>
+      </div>
+      <div class="source-block model">
+        <span class="source-block-tag">模型内化知识</span>
+        <p class="source-block-refs">段 2 · 无芯片</p>
+        <p>以下是基于官方资料整理的核心介绍。</p>
+      </div>
+      <h4>1. 核心特性与优势</h4>
+      <div class="source-block official">
+        <span class="source-block-tag">昇腾社区官方</span>
+        <p class="source-block-refs">段 3–6 · www.hiascend.com</p>
+        <p>原生 C/C++、多层接口抽象、自动并行、孪生调试。</p>
+      </div>
+      <h4>2. 核心概念与硬件映射</h4>
+      <div class="source-block model">
+        <span class="source-block-tag">模型内化知识</span>
+        <p class="source-block-refs">段 7 · 无芯片</p>
+        <p>需要理解昇腾 NPU 的硬件架构与内存层级。</p>
+      </div>
+      <div class="source-block official">
+        <span class="source-block-tag">昇腾社区官方</span>
+        <p class="source-block-refs">段 8–9 · www.hiascend.com</p>
+        <p>Host Tiling 与 Device Kernel；片上内存有限需切分搬移。</p>
+      </div>
+      <div class="source-block model">
+        <span class="source-block-tag">模型内化知识</span>
+        <p class="source-block-refs">段 10 · 无芯片</p>
+        <p>计算单元抽象：Vector API 与 Cube API。</p>
+      </div>
+      <h4>3. 基本开发流程</h4>
+      <div class="source-block model">
+        <span class="source-block-tag">模型内化知识</span>
+        <p class="source-block-refs">段 11–14 · 无芯片</p>
+        <p>算子分析、Tiling 设计、Kernel 编写、编译与调试。</p>
+      </div>
+      <div class="source-block third">
+        <span class="source-block-tag">第三方教程</span>
+        <p class="source-block-refs">段 15 · juejin.cn</p>
+        <p>框架集成：可通过 Kernel 直调或注册到 MindSpore / PyTorch。</p>
+      </div>
+      <h4>4. 官方学习资源</h4>
+      <div class="source-block official">
+        <span class="source-block-tag">昇腾社区官方</span>
+        <p class="source-block-refs">段 16–18 · www.hiascend.com / hiascend.com</p>
+        <p>官方文档与案例、教程与认证；建议从社区文档中心下载对应 CANN 版本指南。</p>
+      </div>
+    </div>
+  </div>
+</template>
+<script src="assets/js/preview-drawer.js"></script>
+<script src="assets/js/answer-drawer.js"></script>
+
+<script>
+(function () {
+  var main = document.querySelector('.main-content');
+  var tocList = document.getElementById('page-toc-list');
+  var used = {};
+  function slugify(text) {
+    var base = (text || '').trim().toLowerCase().replace(/[^\w\u4e00-\u9fff]+/g, '-').replace(/^-+|-+$/g, '');
+    if (!base) base = 'section';
+    var slug = base, n = 2;
+    while (used[slug]) slug = base + '-' + n++;
+    used[slug] = true;
+    return slug;
+  }
+  var headings = main ? main.querySelectorAll('h2, h3') : [];
+  var tocItems = [];
+  headings.forEach(function (el) {
+    if (el.closest('.preview-drawer, .answer-drawer, template, [data-round-data]')) return;
+    var text = el.textContent.replace(/\s+/g, ' ').trim();
+    if (!text) return;
+    if (!el.id) el.id = slugify(text);
+    tocItems.push({ id: el.id, text: text, level: el.tagName === 'H3' ? 3 : 2, el: el });
+  });
+  if (tocList) {
+    tocList.innerHTML = tocItems.map(function (item) {
+      var cls = item.level === 3 ? ' class="toc-h3"' : '';
+      return '<li><a href="#' + item.id + '"' + cls + ' data-toc-link>' + item.text + '</a></li>';
+    }).join('');
+  }
+  var tocLinks = document.querySelectorAll('[data-toc-link]');
+  function setTocActive(id) {
+    tocLinks.forEach(function (a) { a.classList.toggle('active', a.getAttribute('href') === '#' + id); });
+  }
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      var visible = entries.filter(function (e) { return e.isIntersecting; })
+        .sort(function (a, b) { return a.boundingClientRect.top - b.boundingClientRect.top; });
+      if (visible.length) setTocActive(visible[0].target.id);
+    }, { rootMargin: '-20% 0px -60% 0px', threshold: [0, 0.25, 0.5] });
+    tocItems.forEach(function (item) { io.observe(item.el); });
+  }
+  function syncHash() {
+    var id = (location.hash || '').replace('#', '');
+    if (id) setTocActive(id);
+  }
+  window.addEventListener('hashchange', syncHash);
+  syncHash();
+})();
+</script>
+<script>
+(function () {
+  var sidebar = document.querySelector('.comp-sidebar');
+  if (!sidebar) return;
+  var key = 'geo-measured-2026-06-sidebar-scroll';
+  var y = null;
+  try {
+    var saved = sessionStorage.getItem(key);
+    if (saved !== null) y = parseInt(saved, 10);
+  } catch (e) {}
+  function restore() {
+    if (y === null || isNaN(y)) return;
+    sidebar.scrollTop = y;
+  }
+  restore();
+  requestAnimationFrame(restore);
+  window.addEventListener('load', restore);
+  sidebar.addEventListener('scroll', function () {
+    try { sessionStorage.setItem(key, String(sidebar.scrollTop)); } catch (e) {}
+  }, { passive: true });
+  sidebar.querySelectorAll('a[href]').forEach(function (a) {
+    a.addEventListener('click', function () {
+      try { sessionStorage.setItem(key, String(sidebar.scrollTop)); } catch (e) {}
+    });
+  });
+})();
+</script>
+<script src="assets/js/round-switch.js"></script>
+</body>
+</html>
