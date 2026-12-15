@@ -1191,13 +1191,13 @@
       <h2 id="solution">根因分析</h2>
 
       <div class="content-unit">
-        <p>版本滞后的核心原因是：<strong>页级版本未外显、主推版本未声明、入库缺 version 字段、溯源不带版本信号</strong>。</p>
+        <p>版本滞后的核心原因是：<strong>页头/JSON-LD 的 version 未用于过滤、主推版本未声明、源 MD 头未强制 version、溯源不带版本信号</strong>。</p>
 
-        <h3>1. 页级版本未外显</h3>
-        <p>渲染页头无 <code>version</code> 徽章，版本只藏在 URL 路径里。入库 chunk 缺字段，无法默认过滤 <strong>930β1</strong>；8.x / 900 / 商用 latest 也未标「已弃用」。</p>
+        <h3>1. 人可见版本未进入过滤</h3>
+        <p>页头有产品与版本下拉（如 CANN Commercial Edition · 8.5.0），JSON-LD 也有 <code>version</code>。但版本主要活在切换控件里，没有写进标题旁的可读正文，禁 JS / 首包抓取容易漏掉——所以会误判成「页头没有版本」。入库也不按该字段过滤 <strong>930β1</strong>；8.x / 900 / 商用 latest 未标「已弃用」。</p>
         <div class="fix-suggestion">
           <h4>修改建议</h4>
-          <p>页头展示 <code>version</code> 徽章；旧版章节标注「已弃用」并链到 930β1 替代文档（详见 <a href="principles-timeliness.html">亲和原则 · 版本外显</a>）。</p>
+          <p>版本不要只放在下拉里。标题旁写出具体版本号（首包直出）；同步 <code>data-version</code>、JSON-LD <code>version</code>、源 MD Front Matter，三处同一数字。入库按该字段默认过滤主推版；旧版标「已弃用」并链到 930β1（详见 <a href="principles-timeliness.html">亲和原则 · 版本外显</a>）。</p>
         </div>
 
         <h3>2. 主推版本未声明</h3>
