@@ -1,5 +1,5 @@
 (function () {
-  var STAGE_SEL = "#types .an-stage[data-shot], #anatomy .an-stage[data-shot]";
+  var STAGE_SEL = "#types .an-stage[data-shot], #anatomy .an-stage[data-shot], #anatomy .file-sample[data-shot]";
   var SCALE = 2;
 
   function originOf(el) {
@@ -110,6 +110,40 @@
     });
   }
 
+  function paintCodeText(ctx, root, origin) {
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    var node;
+    while ((node = walker.nextNode())) {
+      if (!node.textContent) continue;
+      var parent = node.parentElement;
+      if (!parent) continue;
+      var range = document.createRange();
+      range.selectNodeContents(node);
+      var rects = range.getClientRects();
+      if (!rects.length) continue;
+      var cs = getComputedStyle(parent);
+      ctx.fillStyle = cs.color;
+      ctx.font = fontOf(parent);
+      ctx.textAlign = "left";
+      ctx.textBaseline = "top";
+      var lines = node.textContent.split("\n");
+      var ri = 0;
+      for (var i = 0; i < lines.length; i++) {
+        if (i === lines.length - 1 && lines[i] === "") continue;
+        var r = rects[ri++];
+        if (!r) break;
+        if (lines[i]) ctx.fillText(lines[i], r.left - origin.left, r.top - origin.top);
+      }
+    }
+  }
+
+  function paintCodeStage(ctx, stage, origin) {
+    var cs = getComputedStyle(stage);
+    var radius = parseFloat(cs.borderRadius) || 8;
+    fillRound(ctx, 0, 0, origin.width, origin.height, radius, cs.backgroundColor || "#1e1e1e");
+    paintCodeText(ctx, stage.querySelector("code") || stage, origin);
+  }
+
   function paintFigStage(ctx, stage, origin) {
     var card = stage.querySelector(".an-chrome, .anchor-card");
     if (!card) return;
@@ -180,6 +214,11 @@
 
     var stageCs = getComputedStyle(stage);
     fillRound(ctx, 0, 0, origin.width, origin.height, 12, stageCs.backgroundColor || "#f4f4f5");
+
+    if (stage.classList.contains("file-sample")) {
+      paintCodeStage(ctx, stage, origin);
+      return canvas;
+    }
 
     if (stage.querySelector(".an-chrome--fig, .anchor-card")) {
       paintFigStage(ctx, stage, origin);
@@ -273,6 +312,28 @@
     downloadCanvas(canvas, "carousel-bullet-2x.png");
   }
 
+  function captureCode(btn) {
+    var code = btn.querySelector("code") || btn;
+    var r = code.getBoundingClientRect();
+    var cs = getComputedStyle(code);
+    var w = Math.max(1, r.width);
+    var h = Math.max(1, r.height);
+    var canvas = document.createElement("canvas");
+    canvas.width = Math.round(w * SCALE);
+    canvas.height = Math.round(h * SCALE);
+    var ctx = canvas.getContext("2d");
+    ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    fillRound(ctx, 0, 0, w, h, parseFloat(cs.borderRadius) || 4, cs.backgroundColor || "#f1f5f9");
+    ctx.fillStyle = cs.color || "#1e293b";
+    ctx.font = fontOf(code);
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText((code.textContent || "").trim(), w / 2, h / 2);
+    downloadCanvas(canvas, btn.getAttribute("data-shot") || "code-2x.png");
+  }
+
   function captureNum(btn) {
     var labelEl = btn.querySelector(".shot-num-label");
     var label = labelEl ? labelEl.textContent.trim() : ownText(btn);
@@ -327,6 +388,13 @@
       e.preventDefault();
       e.stopPropagation();
       captureDot();
+      return;
+    }
+    var codeBtn = e.target.closest(".shot-code");
+    if (codeBtn) {
+      e.preventDefault();
+      e.stopPropagation();
+      captureCode(codeBtn);
       return;
     }
     var num = e.target.closest(".shot-num");

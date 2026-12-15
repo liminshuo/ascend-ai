@@ -557,8 +557,16 @@
   #anatomy .ppt-anchor--pins-left .anno-rule-groups {
     margin-left: calc(-1 * var(--anno-pad-left));
     margin-right: 0;
-    width: calc(100% + var(--anno-pad-left));
+    width: var(--content-max-width, 1000px);
+    max-width: none;
     box-sizing: border-box;
+    min-width: 0;
+  }
+  #anatomy .ppt-anchor--pins-left .anno-rule-group,
+  #anatomy .ppt-anchor--pins-left .file-sample,
+  #anatomy .ppt-anchor--pins-left .file-sample pre {
+    min-width: 0;
+    max-width: 100%;
   }
   #anatomy .ppt-anchor--pins-left .an-chrome--suite {
     width: 100%;
@@ -1011,19 +1019,51 @@
   .shot-dl:hover { background: var(--color-bg, #f5f6f8); }
   .shot-dl:disabled { opacity: 0.65; cursor: wait; }
   :is(#types, #anatomy) .an-stage:hover > .shot-dl,
-  :is(#types, #anatomy) .an-stage:focus-within > .shot-dl { display: inline-flex; }
-  :is(#types, #anatomy) .an-stage.is-shot-exporting > .shot-dl { display: none !important; }
+  :is(#types, #anatomy) .an-stage:focus-within > .shot-dl,
+  #anatomy .file-sample[data-shot]:hover > .shot-dl,
+  #anatomy .file-sample[data-shot]:focus-within > .shot-dl { display: inline-flex; }
+  :is(#types, #anatomy) .an-stage.is-shot-exporting > .shot-dl,
+  #anatomy .file-sample.is-shot-exporting > .shot-dl { display: none !important; }
+  .shot-code {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    vertical-align: baseline;
+  }
+  .shot-code .shot-code-icon {
+    display: none;
+    position: absolute;
+    inset: 0;
+    align-items: center;
+    justify-content: center;
+    background: var(--color-code-bg, #f1f5f9);
+    border-radius: var(--code-copy-radius, 4px);
+    color: var(--color-code-text, #1e293b);
+    pointer-events: none;
+  }
+  .shot-code:hover .shot-code-icon,
+  .shot-code:focus-visible .shot-code-icon { display: flex; }
   #types .an-stage > .an-chrome,
   #anatomy .an-stage > .anchor-card,
   #anatomy .an-stage > .an-chrome {
     margin: 0;
   }
   #anatomy .an-stage > .an-chrome--suite {
-    width: 688px;
+    width: 100%;
     max-width: 100%;
   }
   #anatomy .llms-anno > .an-stage {
     margin: 0 calc(-1 * var(--anno-pad-right)) 24px calc(-1 * var(--anno-pad-left));
+  }
+  #anatomy .ppt-anchor--pins-left .llms-anno > .an-stage {
+    padding: 24px 128px;
   }
   :is(#anatomy, #interaction) .ppt-anchor .an-fig {
     margin: 16px 0 0;
@@ -1037,7 +1077,8 @@
     object-fit: contain;
   }
   #anatomy .ppt-anchor .an-fig--wide img {
-    max-width: 860px;
+    width: 100%;
+    max-width: none;
   }
   :is(#anatomy, #interaction) .ppt-anchor .an-fig-cap {
     margin: 16px 0 0;
@@ -1162,6 +1203,9 @@
     display: flex;
     flex-direction: column;
     overflow: visible;
+  }
+  #anatomy .ppt-anchor--pins-left .llms-anno {
+    --anno-pad-right: 0px;
   }
   :is(#anatomy, #interaction) .ppt-anchor .anchor-card {
     margin: 0 0 24px;
@@ -1503,6 +1547,7 @@
     margin-left: 0;
   }
   .file-sample {
+    position: relative;
     margin: 0;
     padding: 0;
     background: #1e1e1e;
@@ -1860,7 +1905,7 @@
     <section class="section" id="definition">
       <h2>原则定义</h2>
       <p class="page-lead">图片如果承载结构关系、层级信息、操作流程或判断结论，建议将这些信息转写为 Agent 可读取的文字，避免关键信息仅存在于图片像素中。</p>
-      <p class="page-lead">文档页可通过图题、图注或文字说明表达图片内容。官网楼层受布局限制时，可通过楼层标题表达图片主题，并结合图片附近的说明文字补充图片内容及结构关系；若页面布局不便于配置独立说明，可在图片的 <code>alt</code> 属性中适当补充图片所承载的关键信息。</p>
+      <p class="page-lead">文档页可通过图题、图注或文字说明表达图片内容。官网楼层受布局限制时，可通过楼层标题表达图片主题，并结合图片附近的说明文字补充图片内容及结构关系；若页面布局不便于配置独立说明，可在图片的 <button type="button" class="shot-code" data-shot="code-alt-2x.png" title="下载 2×" aria-label="下载 alt 2×"><code>alt</code><span class="shot-code-icon" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M8 2.5v7.2M8 9.7 5.4 7.1M8 9.7l2.6-2.6M3.2 12.8h9.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button> 属性中适当补充图片所承载的关键信息。</p>
     </section>
 
     <section class="section" id="types">
@@ -1899,7 +1944,7 @@
 
       <div class="principle-example">
         <h3 class="fn-h3">文档说明图 <a class="fn-h3-link" href="https://www.hiascend.com/document/detail/zh/CANNCommunityEdition/latest/programug/Ascendcopdevg/docs/zh/guide/programming_guide/programming_model/ai_core_simd_programming/overview.md" target="_blank" rel="noopener">查看示例来源</a></h3>
-        <p class="fn-h3-desc">文档说明图通常由图题、图像和图注组成，<code>alt</code> 为图像提供简要的替代信息。图题用于说明图片主题，图注用于解释图中的结构关系、层级与结论，<code>alt</code> 用于在图片无法呈现时提供替代描述。</p>
+        <p class="fn-h3-desc">文档说明图通常由图题、图像和图注组成，<button type="button" class="shot-code" data-shot="code-alt-2x.png" title="下载 2×" aria-label="下载 alt 2×"><code>alt</code><span class="shot-code-icon" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M8 2.5v7.2M8 9.7 5.4 7.1M8 9.7l2.6-2.6M3.2 12.8h9.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button> 为图像提供简要的替代信息。图题用于说明图片主题，图注用于解释图中的结构关系、层级与结论，<button type="button" class="shot-code" data-shot="code-alt-2x.png" title="下载 2×" aria-label="下载 alt 2×"><code>alt</code><span class="shot-code-icon" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M8 2.5v7.2M8 9.7 5.4 7.1M8 9.7l2.6-2.6M3.2 12.8h9.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button> 用于在图片无法呈现时提供替代描述。</p>
         <div class="reach-col reach-theme ppt-anchor ppt-anchor--block">
           <div class="llms-anno" aria-label="示意图标注">
             <div class="an-stage" data-shot="image-doc-anatomy-2x.png">
@@ -1921,18 +1966,19 @@
                 <h4 class="fn-h4">视觉规则</h4>
                 <ol class="llms-anno-legend">
                   <li><span class="anno-num">1</span><span><strong>图题</strong><span class="anno-desc">标明图片的名称与编号，与图片、图注指向同一对象。使用页面可读文本，不要嵌入图片像素。</span></span></li>
-                  <li><span class="anno-num">2</span><span><strong>图注（可选）</strong><span class="anno-desc">用于补充图中的关键节点、层级关系或结论。可通过 <code>figcaption</code> 呈现，也可使用紧邻图片的等价说明文字。</span></span></li>
+                  <li><span class="anno-num">2</span><span><strong>图注（可选）</strong><span class="anno-desc">用于补充图中的关键节点、层级关系或结论。可通过 <button type="button" class="shot-code" data-shot="code-figcaption-2x.png" title="下载 2×" aria-label="下载 figcaption 2×"><code>figcaption</code><span class="shot-code-icon" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M8 2.5v7.2M8 9.7 5.4 7.1M8 9.7l2.6-2.6M3.2 12.8h9.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button> 呈现，也可使用紧邻图片的等价说明文字。</span></span></li>
                 </ol>
               </div>
               <div class="anno-rule-group impl-req" id="impl">
                 <h4 class="fn-h4">实现要求</h4>
                 <ol class="llms-anno-legend llms-anno-legend--dots">
                   <li><span class="anno-dot" aria-hidden="true"></span><span><strong>图题可读取</strong><span class="anno-desc">图题应以独立文本呈现，并与对应图片建立关联。配置图题时，应确保其在首次返回的 HTML 中可读取。</span></span></li>
-                  <li><span class="anno-dot" aria-hidden="true"></span><span><strong>图注可读取</strong><span class="anno-desc">图注用于补充结构关系、层级、过程或结论，应在首次返回的 HTML 中可读。可用 <code>figcaption</code> 写出，也可用紧邻的段落或列表；附近已有这些说明时，不必再单独配置 <code>figcaption</code>。</span></span></li>
-                  <li><span class="anno-dot" aria-hidden="true"></span><span><strong>替代文本 <code>alt</code> 可读取</strong><span class="anno-desc">图片建议配置准确、简要的 <code>alt</code> 文本，在图片无法呈现时提供文字替代。有信息价值的图片可描述其视觉内容及关键信息，并避免重复图题或图注；若受页面布局限制，无法配置独立说明，可在 <code>alt</code> 中适当补充图片所表达的关键信息。纯装饰性图片可使用空值 <code>alt=""</code>。</span></span></li>
+                  <li><span class="anno-dot" aria-hidden="true"></span><span><strong>图注可读取</strong><span class="anno-desc">图注用于补充结构关系、层级、过程或结论，应在首次返回的 HTML 中可读。可用 <button type="button" class="shot-code" data-shot="code-figcaption-2x.png" title="下载 2×" aria-label="下载 figcaption 2×"><code>figcaption</code><span class="shot-code-icon" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M8 2.5v7.2M8 9.7 5.4 7.1M8 9.7l2.6-2.6M3.2 12.8h9.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button> 写出，也可用紧邻的段落或列表；附近已有这些说明时，不必再单独配置 <button type="button" class="shot-code" data-shot="code-figcaption-2x.png" title="下载 2×" aria-label="下载 figcaption 2×"><code>figcaption</code><span class="shot-code-icon" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M8 2.5v7.2M8 9.7 5.4 7.1M8 9.7l2.6-2.6M3.2 12.8h9.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>。</span></span></li>
+                  <li><span class="anno-dot" aria-hidden="true"></span><span><strong>替代文本 <button type="button" class="shot-code" data-shot="code-alt-2x.png" title="下载 2×" aria-label="下载 alt 2×"><code>alt</code><span class="shot-code-icon" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M8 2.5v7.2M8 9.7 5.4 7.1M8 9.7l2.6-2.6M3.2 12.8h9.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button> 可读取</strong><span class="anno-desc">图片建议配置准确、简要的 <button type="button" class="shot-code" data-shot="code-alt-2x.png" title="下载 2×" aria-label="下载 alt 2×"><code>alt</code><span class="shot-code-icon" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M8 2.5v7.2M8 9.7 5.4 7.1M8 9.7l2.6-2.6M3.2 12.8h9.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button> 文本，在图片无法呈现时提供文字替代。有信息价值的图片可描述其视觉内容及关键信息，并避免重复图题或图注；若受页面布局限制，无法配置独立说明，可在 <button type="button" class="shot-code" data-shot="code-alt-2x.png" title="下载 2×" aria-label="下载 alt 2×"><code>alt</code><span class="shot-code-icon" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M8 2.5v7.2M8 9.7 5.4 7.1M8 9.7l2.6-2.6M3.2 12.8h9.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button> 中适当补充图片所表达的关键信息。纯装饰性图片可使用空值 <button type="button" class="shot-code" data-shot="code-alt-empty-2x.png" title="下载 2×" aria-label="下载 alt 空值 2×"><code>alt=""</code><span class="shot-code-icon" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M8 2.5v7.2M8 9.7 5.4 7.1M8 9.7l2.6-2.6M3.2 12.8h9.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>。</span></span></li>
                 </ol>
                 <p class="page-lead">HTML 结构示例</p>
-                <figure class="file-sample" aria-label="文档说明图 HTML 结构示例">
+                <figure class="file-sample" data-shot="image-doc-html-2x.png" aria-label="文档说明图 HTML 结构示例">
+                  <button type="button" class="shot-dl" aria-label="下载 2×" title="下载 2×"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.5v7.2M8 9.7 5.4 7.1M8 9.7l2.6-2.6M3.2 12.8h9.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
                   <pre><code class="language-html">&lt;figure&gt;
   &lt;img
     src="simd-reg-memory-hierarchy.png" <span class="code-cmt">// 图片地址</span>
@@ -1957,7 +2003,7 @@
 
       <div class="principle-example">
         <h3 class="fn-h3">官网架构图 <a class="fn-h3-link" href="https://www.hiascend.com/industries/internet" target="_blank" rel="noopener">查看示例来源</a></h3>
-        <p class="fn-h3-desc">官网架构图通常受页面布局限制，不单独设置图注。若图片包含需要被 Agent 识别的结构关系、层级或结论，可通过楼层标题表达图片主题，并优先使用紧邻图片的说明文字转写关键信息；若页面布局不便于配置独立说明，可在 <code>alt</code> 中适当补充图片所承载的关键信息。</p>
+        <p class="fn-h3-desc">官网架构图通常受页面布局限制，不单独设置图注。若图片包含需要被 Agent 识别的结构关系、层级或结论，可通过楼层标题表达图片主题，并优先使用紧邻图片的说明文字转写关键信息；若页面布局不便于配置独立说明，可在 <button type="button" class="shot-code" data-shot="code-alt-2x.png" title="下载 2×" aria-label="下载 alt 2×"><code>alt</code><span class="shot-code-icon" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M8 2.5v7.2M8 9.7 5.4 7.1M8 9.7l2.6-2.6M3.2 12.8h9.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button> 中适当补充图片所承载的关键信息。</p>
         <div class="reach-col reach-theme ppt-anchor ppt-anchor--block ppt-anchor--pins-left">
           <div class="llms-anno" aria-label="官网架构图标注">
             <div class="an-stage" data-shot="image-site-anatomy-2x.png">
@@ -1980,9 +2026,10 @@
                 <h4 class="fn-h4">实现要求</h4>
                 <ol class="llms-anno-legend llms-anno-legend--dots">
                   <li><span class="anno-dot" aria-hidden="true"></span><span><strong>楼层标题可读取</strong><span class="anno-desc">楼层标题应以真实文本写在页面源码中，并在首次返回的 HTML 中提供。建议采用 HTML 标题或文本元素呈现，避免将标题嵌入图片像素，或仅依赖后续动态渲染生成。</span></span></li>
-                  <li><span class="anno-dot" aria-hidden="true"></span><span><strong>图片信息可读取</strong><span class="anno-desc">图片中需要识别的结构关系、层级与结论，建议通过紧邻图片的说明文字或 <code>alt</code> 表达，并在首次返回的 HTML 中提供。</span></span></li>
+                  <li><span class="anno-dot" aria-hidden="true"></span><span><strong>图片信息可读取</strong><span class="anno-desc">图片中需要识别的结构关系、层级与结论，建议通过紧邻图片的说明文字或 <button type="button" class="shot-code" data-shot="code-alt-2x.png" title="下载 2×" aria-label="下载 alt 2×"><code>alt</code><span class="shot-code-icon" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M8 2.5v7.2M8 9.7 5.4 7.1M8 9.7l2.6-2.6M3.2 12.8h9.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button> 表达，并在首次返回的 HTML 中提供。</span></span></li>
                 </ol>
-                <figure class="file-sample" aria-label="官网架构图 HTML 结构示例">
+                <figure class="file-sample" data-shot="image-site-html-2x.png" aria-label="官网架构图 HTML 结构示例">
+                  <button type="button" class="shot-dl" aria-label="下载 2×" title="下载 2×"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.5v7.2M8 9.7 5.4 7.1M8 9.7l2.6-2.6M3.2 12.8h9.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
                   <pre><code class="language-html">&lt;section&gt;
   &lt;h2&gt;昇腾全栈架构&lt;/h2&gt; <span class="code-cmt">// 楼层标题，作用近似图题</span>
   &lt;img
@@ -2002,7 +2049,7 @@
     <section class="section" id="usage">
       <h2>适用边界</h2>
       <p class="page-lead">本原则适用于承载结构关系、层级信息、操作流程或判断结论，且这些信息需要被 AI 识别、检索或引用的图片。</p>
-      <p class="page-lead"><strong>装饰性图片例外：</strong>若图片仅用于装饰、氛围营造或页面分割，不承载需要独立识别的信息，可使用空 <code>alt</code>，通常无需额外配置图注。</p>
+      <p class="page-lead"><strong>装饰性图片例外：</strong>若图片仅用于装饰、氛围营造或页面分割，不承载需要独立识别的信息，可使用空 <button type="button" class="shot-code" data-shot="code-alt-2x.png" title="下载 2×" aria-label="下载 alt 2×"><code>alt</code><span class="shot-code-icon" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M8 2.5v7.2M8 9.7 5.4 7.1M8 9.7l2.6-2.6M3.2 12.8h9.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>，通常无需额外配置图注。</p>
     </section>
   </main>
 </div>
@@ -2010,6 +2057,6 @@
 <script src="assets/js/site-config.js"></script>
 <script src="assets/js/site-init.js?v=20261211a"></script>
 <script src="assets/js/module-sidebar.js?v=20261211a"></script>
-<script src="assets/js/shot-2x.js?v=20261215a"></script>
+<script src="assets/js/shot-2x.js?v=20261215c"></script>
 </body>
 </html>
