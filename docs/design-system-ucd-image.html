@@ -554,6 +554,12 @@
   #anatomy .ppt-anchor--pins-left .llms-anno {
     --anno-pad-right: 0px;
   }
+  #anatomy .ppt-anchor--pins-left .anno-rule-groups {
+    margin-left: calc(-1 * var(--anno-pad-left));
+    margin-right: 0;
+    width: calc(100% + var(--anno-pad-left));
+    box-sizing: border-box;
+  }
   #anatomy .ppt-anchor--pins-left .an-chrome--suite {
     width: 100%;
     max-width: 100%;
@@ -692,6 +698,9 @@
     position: absolute;
     left: 0;
     color: var(--color-text-secondary);
+  }
+  #anatomy .ppt-anchor .llms-anno-legend .anno-points strong {
+    display: inline;
   }
   #anatomy .ppt-anchor .llms-anno-legend .anno-code {
     margin: 8px 0 0;
@@ -970,6 +979,7 @@
     margin-top: var(--space-stack, 16px);
   }
   :is(#types, #anatomy) .an-stage {
+    position: relative;
     margin: 0;
     padding: 24px;
     background: #f4f4f5;
@@ -979,6 +989,30 @@
     box-sizing: border-box;
     overflow: visible;
   }
+  .shot-dl {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 8;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid var(--color-border, #dcdcdc);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--color-text);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    cursor: pointer;
+  }
+  .shot-dl svg { display: block; }
+  .shot-dl:hover { background: var(--color-bg, #f5f6f8); }
+  .shot-dl:disabled { opacity: 0.65; cursor: wait; }
+  :is(#types, #anatomy) .an-stage:hover > .shot-dl,
+  :is(#types, #anatomy) .an-stage:focus-within > .shot-dl { display: inline-flex; }
+  :is(#types, #anatomy) .an-stage.is-shot-exporting > .shot-dl { display: none !important; }
   #types .an-stage > .an-chrome,
   #anatomy .an-stage > .anchor-card,
   #anatomy .an-stage > .an-chrome {
@@ -1505,11 +1539,19 @@
   }
   .file-sample .code-line-hl.is-bad { background: rgba(180, 35, 24, 0.28); }
   .file-sample .code-line-hl.is-good { background: rgba(4, 120, 87, 0.28); }
+  .file-sample .code-cmt {
+    color: #8a8a8a;
+    font-weight: 400;
+  }
   .impl-req > .fn-h4 + .llms-anno-legend,
   .impl-req .llms-anno-legend + .page-lead,
+  .impl-req .llms-anno-legend + .file-sample,
   .impl-req .page-lead + .file-sample,
   .impl-req .file-sample + .page-lead {
     margin-top: var(--space-stack, 16px);
+  }
+  #anatomy .ppt-anchor--pins-left .impl-req > .file-sample {
+    width: 100%;
   }
   .impl-req .llms-anno-legend + .page-lead {
     color: var(--color-text);
@@ -1817,8 +1859,8 @@
 
     <section class="section" id="definition">
       <h2>原则定义</h2>
-      <p class="page-lead">图片如果承载结构关系、层级信息或判断结论，就需要将这些信息转写为页面可读取的文字，不能只留在图片像素中。</p>
-      <p class="page-lead">文档页优先使用图题、图注或列表说明表达图片内容；官网楼层受布局限制时，可通过楼层标题命名图片，并优先使用紧邻图片的说明文字表达结构关系；若无法配置独立说明，可在 <code>alt</code> 中转写图内关键信息。</p>
+      <p class="page-lead">图片如果承载结构关系、层级信息、操作流程或判断结论，建议将这些信息转写为 Agent 可读取的文字，避免关键信息仅存在于图片像素中。</p>
+      <p class="page-lead">文档页可通过图题、图注或文字说明表达图片内容。官网楼层受布局限制时，可通过楼层标题表达图片主题，并结合图片附近的说明文字补充图片内容及结构关系；若页面布局不便于配置独立说明，可在图片的 <code>alt</code> 属性中适当补充图片所承载的关键信息。</p>
     </section>
 
     <section class="section" id="types">
@@ -1826,7 +1868,8 @@
 
       <div class="principle-example">
         <h3 class="fn-h3">文档说明图 <a class="fn-h3-link" href="https://www.hiascend.com/document/detail/zh/CANNCommunityEdition/latest/programug/Ascendcopdevg/docs/zh/guide/programming_guide/programming_model/ai_core_simd_programming/overview.md" target="_blank" rel="noopener">查看示例来源</a></h3>
-        <div class="an-stage">
+        <div class="an-stage" data-shot="image-doc-2x.png">
+          <button type="button" class="shot-dl" aria-label="下载 2×" title="下载 2×"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.5v7.2M8 9.7 5.4 7.1M8 9.7l2.6-2.6M3.2 12.8h9.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           <div class="ck-card an-chrome an-chrome--fig">
             <p class="an-h">图2 SIMD-Reg矢量计算内存层级</p>
             <figure class="an-fig">
@@ -1839,7 +1882,8 @@
 
       <div class="principle-example">
         <h3 class="fn-h3">官网架构图 <a class="fn-h3-link" href="https://www.hiascend.com/industries/internet" target="_blank" rel="noopener">查看示例来源</a></h3>
-        <div class="an-stage">
+        <div class="an-stage" data-shot="image-site-2x.png">
+          <button type="button" class="shot-dl" aria-label="下载 2×" title="下载 2×"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.5v7.2M8 9.7 5.4 7.1M8 9.7l2.6-2.6M3.2 12.8h9.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           <div class="ck-card an-chrome an-chrome--fig an-chrome--suite">
             <p class="an-suite-h">昇腾全栈架构</p>
             <figure class="an-fig an-fig--wide">
@@ -1855,10 +1899,11 @@
 
       <div class="principle-example">
         <h3 class="fn-h3">文档说明图 <a class="fn-h3-link" href="https://www.hiascend.com/document/detail/zh/CANNCommunityEdition/latest/programug/Ascendcopdevg/docs/zh/guide/programming_guide/programming_model/ai_core_simd_programming/overview.md" target="_blank" rel="noopener">查看示例来源</a></h3>
-        <p class="fn-h3-desc">文档说明图通常由图题、图像和图注组成，<code>alt</code> 为图像提供简要替代信息。图题用于命名图片，图注用于解释图中的结构关系与结论，<code>alt</code> 用于在图片无法呈现时提供替代描述。</p>
+        <p class="fn-h3-desc">文档说明图通常由图题、图像和图注组成，<code>alt</code> 为图像提供简要的替代信息。图题用于说明图片主题，图注用于解释图中的结构关系、层级与结论，<code>alt</code> 用于在图片无法呈现时提供替代描述。</p>
         <div class="reach-col reach-theme ppt-anchor ppt-anchor--block">
           <div class="llms-anno" aria-label="示意图标注">
-            <div class="an-stage">
+            <div class="an-stage" data-shot="image-doc-anatomy-2x.png">
+              <button type="button" class="shot-dl" aria-label="下载 2×" title="下载 2×"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.5v7.2M8 9.7 5.4 7.1M8 9.7l2.6-2.6M3.2 12.8h9.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
               <figure class="anchor-card">
                 <div class="anchor-doc">
                   <div class="anchor-body">
@@ -1875,33 +1920,35 @@
               <div class="anno-rule-group">
                 <h4 class="fn-h4">视觉规则</h4>
                 <ol class="llms-anno-legend">
-                  <li><span class="anno-num">1</span><span><strong>图题</strong><span class="anno-desc">标明图片的名称与编号，与图片、图注指向同一对象；使用页面可读文字，不嵌入图片像素。</span></span></li>
-                  <li><span class="anno-num">2</span><span><strong>图注（可选）</strong><span class="anno-desc">说明图中的关键节点、层级关系或结论，可使用 <code>figcaption</code>，也可使用紧邻图片的等价说明文字。</span></span></li>
+                  <li><span class="anno-num">1</span><span><strong>图题</strong><span class="anno-desc">标明图片的名称与编号，与图片、图注指向同一对象。使用页面可读文本，不要嵌入图片像素。</span></span></li>
+                  <li><span class="anno-num">2</span><span><strong>图注（可选）</strong><span class="anno-desc">用于补充图中的关键节点、层级关系或结论。可通过 <code>figcaption</code> 呈现，也可使用紧邻图片的等价说明文字。</span></span></li>
                 </ol>
               </div>
               <div class="anno-rule-group impl-req" id="impl">
                 <h4 class="fn-h4">实现要求</h4>
                 <ol class="llms-anno-legend llms-anno-legend--dots">
-                  <li><span class="anno-dot" aria-hidden="true"></span><span><strong>图题可读取</strong><span class="anno-desc">图题应以独立文本呈现，并与对应图片关联，不应嵌入图片像素。配置图题时，应在首次返回的 HTML 中提供。</span></span></li>
-                  <li><span class="anno-dot" aria-hidden="true"></span><span><strong>图注可读取</strong><span class="anno-desc">图片承载结构关系、层级、过程或结论时，应通过 <code>figcaption</code> 或紧邻图片的说明文字进行解释，并在首次返回的 HTML 中提供。图注应表达图中关键信息，而不只是重复图题。</span></span></li>
-                  <li><span class="anno-dot" aria-hidden="true"></span><span><strong>alt 提供替代信息</strong><span class="anno-desc">图片应配置准确、简要的 <code>alt</code>，用于替代图片本身的内容；不应直接复制图题，也不应以 <code>alt</code> 代替图注中的完整说明。</span></span></li>
+                  <li><span class="anno-dot" aria-hidden="true"></span><span><strong>图题可读取</strong><span class="anno-desc">图题应以独立文本呈现，并与对应图片建立关联。配置图题时，应确保其在首次返回的 HTML 中可读取。</span></span></li>
+                  <li><span class="anno-dot" aria-hidden="true"></span><span><strong>图注可读取</strong><span class="anno-desc">图注用于补充结构关系、层级、过程或结论，应在首次返回的 HTML 中可读。可用 <code>figcaption</code> 写出，也可用紧邻的段落或列表；附近已有这些说明时，不必再单独配置 <code>figcaption</code>。</span></span></li>
+                  <li><span class="anno-dot" aria-hidden="true"></span><span><strong>替代文本 <code>alt</code> 可读取</strong><span class="anno-desc">图片建议配置准确、简要的 <code>alt</code> 文本，在图片无法呈现时提供文字替代。有信息价值的图片可描述其视觉内容及关键信息，并避免重复图题或图注；若受页面布局限制，无法配置独立说明，可在 <code>alt</code> 中适当补充图片所表达的关键信息。纯装饰性图片可使用空值 <code>alt=""</code>。</span></span></li>
                 </ol>
                 <p class="page-lead">HTML 结构示例</p>
                 <figure class="file-sample" aria-label="文档说明图 HTML 结构示例">
-                  <pre><code>&lt;figure&gt;
-  &lt;p&gt;图2 SIMD-Reg 矢量计算内存层级&lt;/p&gt;
+                  <pre><code class="language-html">&lt;figure&gt;
   &lt;img
-    src="simd-reg-memory-hierarchy.png"
-    alt="SIMD-Reg 矢量计算内存层级示意图"
+    src="simd-reg-memory-hierarchy.png" <span class="code-cmt">// 图片地址</span>
+    alt="SIMD Cube、SIMD Vector、SIMT 与 Global Memory 的层级关系示意图" <span class="code-cmt">// 替代文本：图无法呈现时读这段</span>
   &gt;
   &lt;figcaption&gt;
-    Device 侧 SIMD-Reg 矢量计算的内存层级：Local Memory
-    分为 SIMD Cube 内存、SIMD Vector 内存和 SIMT 内存；
-    Global Memory 位于 Local Memory 之下。
+    &lt;strong&gt;图2 SIMD-Reg 矢量计算内存层级&lt;/strong&gt; <span class="code-cmt">// 图题</span>
+    &lt;p&gt; <span class="code-cmt">// 图注</span>
+      Device 侧 SIMD-Reg 矢量计算的内存层级：Local Memory
+      分为 SIMD Cube 内存、SIMD Vector 内存和 SIMT 内存；
+      Global Memory 位于 Local Memory 之下。
+    &lt;/p&gt;
   &lt;/figcaption&gt;
 &lt;/figure&gt;</code></pre>
                 </figure>
-                <p class="page-lead">仅用于说明信息组织方式，实际实现可根据项目技术方案调整。</p>
+                <p class="page-lead">本示例仅用于说明信息组织方式，实际实现可根据项目技术方案调整。</p>
               </div>
             </div>
           </div>
@@ -1910,10 +1957,11 @@
 
       <div class="principle-example">
         <h3 class="fn-h3">官网架构图 <a class="fn-h3-link" href="https://www.hiascend.com/industries/internet" target="_blank" rel="noopener">查看示例来源</a></h3>
-        <p class="fn-h3-desc">官网架构图通常受页面布局限制，不单独设置图注。若图片包含需要被 AI 识别的结构关系、层级或结论，应通过楼层标题命名图片，并优先使用紧邻图片的说明文字转写关键信息；若页面无法容纳独立说明，可在 <code>alt</code> 中补充。</p>
+        <p class="fn-h3-desc">官网架构图通常受页面布局限制，不单独设置图注。若图片包含需要被 Agent 识别的结构关系、层级或结论，可通过楼层标题表达图片主题，并优先使用紧邻图片的说明文字转写关键信息；若页面布局不便于配置独立说明，可在 <code>alt</code> 中适当补充图片所承载的关键信息。</p>
         <div class="reach-col reach-theme ppt-anchor ppt-anchor--block ppt-anchor--pins-left">
           <div class="llms-anno" aria-label="官网架构图标注">
-            <div class="an-stage">
+            <div class="an-stage" data-shot="image-site-anatomy-2x.png">
+              <button type="button" class="shot-dl" aria-label="下载 2×" title="下载 2×"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.5v7.2M8 9.7 5.4 7.1M8 9.7l2.6-2.6M3.2 12.8h9.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
               <div class="ck-card an-chrome an-chrome--fig an-chrome--suite">
                 <p class="an-suite-h llms-row"><span class="llms-pin llms-pin--left" aria-hidden="true"><span class="anno-cap">楼层标题</span><span class="anno-num">1</span><span class="anno-leader"></span><span class="anno-tip"></span></span>昇腾全栈架构</p>
                 <figure class="an-fig an-fig--wide">
@@ -1925,27 +1973,25 @@
               <div class="anno-rule-group">
                 <h4 class="fn-h4">视觉规则</h4>
                 <ol class="llms-anno-legend">
-                  <li><span class="anno-num">1</span><span><strong>楼层标题</strong><span class="anno-desc">应明确指向图片的主题或对象，作用近似图题；使用具体名称，避免「解决方案」等泛化表述。</span></span></li>
-                  <li><span class="anno-num">2</span><span><strong>图片说明（按需）</strong><span class="anno-desc">用于解释图中的结构关系、层级或结论。优先采用紧邻图片的独立文字；若受页面布局限制无法配置，可将关键信息写入 <code>alt</code>。</span></span></li>
+                  <li><span class="anno-num">1</span><span><strong>楼层标题</strong><span class="anno-desc">应明确指向图片的主题或对象，作用近似图题。建议使用具体名称，避免「解决方案」等泛化表述。</span></span></li>
                 </ol>
               </div>
               <div class="anno-rule-group impl-req" id="impl-site">
                 <h4 class="fn-h4">实现要求</h4>
                 <ol class="llms-anno-legend llms-anno-legend--dots">
-                  <li><span class="anno-dot" aria-hidden="true"></span><span><strong>楼层标题可读取</strong><span class="anno-desc">楼层标题应以真实文本写在页面源码中，并在首次返回的 HTML 中提供，不应嵌入图片像素或仅由后续动态渲染生成。</span></span></li>
-                  <li><span class="anno-dot" aria-hidden="true"></span><span><strong>图片信息可读取</strong><span class="anno-desc">图中需要识别的结构关系、层级与结论，应通过紧邻图片的说明文字或 <code>alt</code> 表达，并在首次返回的 HTML 中提供。两者应分工明确，避免重复；不得只将关键信息保留在图片像素中。</span></span></li>
+                  <li><span class="anno-dot" aria-hidden="true"></span><span><strong>楼层标题可读取</strong><span class="anno-desc">楼层标题应以真实文本写在页面源码中，并在首次返回的 HTML 中提供。建议采用 HTML 标题或文本元素呈现，避免将标题嵌入图片像素，或仅依赖后续动态渲染生成。</span></span></li>
+                  <li><span class="anno-dot" aria-hidden="true"></span><span><strong>图片信息可读取</strong><span class="anno-desc">图片中需要识别的结构关系、层级与结论，建议通过紧邻图片的说明文字或 <code>alt</code> 表达，并在首次返回的 HTML 中提供。</span></span></li>
                 </ol>
-                <p class="page-lead">HTML 结构示例</p>
                 <figure class="file-sample" aria-label="官网架构图 HTML 结构示例">
-                  <pre><code>&lt;section&gt;
-  &lt;h2&gt;昇腾全栈架构&lt;/h2&gt;
+                  <pre><code class="language-html">&lt;section&gt;
+  &lt;h2&gt;昇腾全栈架构&lt;/h2&gt; <span class="code-cmt">// 楼层标题，作用近似图题</span>
   &lt;img
-    src="ascend-fullstack-architecture.png"
-    alt="昇腾全栈架构从上到下包括应用使能、AI 框架、硬件使能和昇腾系列硬件，右侧由 MindStudio 全流程工具链和 CCAE 集群自智引擎支撑。"
+    src="ascend-fullstack-architecture.png" <span class="code-cmt">// 图片地址</span>
+    alt="昇腾全栈架构从上到下包括应用使能、AI 框架、硬件使能和昇腾系列硬件，右侧由 MindStudio 全流程工具链和 CCAE 集群自智引擎支撑。" <span class="code-cmt">// 写不下独立说明时，关键信息放进 alt</span>
   &gt;
 &lt;/section&gt;</code></pre>
                 </figure>
-                <p class="page-lead">仅用于说明信息组织方式，实际实现可根据项目技术方案调整。</p>
+                <p class="page-lead">本示例仅用于说明信息组织方式，实际实现可根据项目技术方案调整。</p>
               </div>
             </div>
           </div>
@@ -1956,7 +2002,7 @@
     <section class="section" id="usage">
       <h2>适用边界</h2>
       <p class="page-lead">本原则适用于承载结构关系、层级信息、操作流程或判断结论，且这些信息需要被 AI 识别、检索或引用的图片。</p>
-      <p class="page-lead"><strong>装饰性图片例外：</strong>若图片仅用于装饰、氛围营造或页面分割，不承载需要独立识别的信息，可使用空 <code>alt</code>，不要求配置图注。</p>
+      <p class="page-lead"><strong>装饰性图片例外：</strong>若图片仅用于装饰、氛围营造或页面分割，不承载需要独立识别的信息，可使用空 <code>alt</code>，通常无需额外配置图注。</p>
     </section>
   </main>
 </div>
@@ -1964,5 +2010,6 @@
 <script src="assets/js/site-config.js"></script>
 <script src="assets/js/site-init.js?v=20261211a"></script>
 <script src="assets/js/module-sidebar.js?v=20261211a"></script>
+<script src="assets/js/shot-2x.js?v=20261215a"></script>
 </body>
 </html>

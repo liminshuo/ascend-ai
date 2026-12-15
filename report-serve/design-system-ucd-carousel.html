@@ -1697,6 +1697,7 @@
   }
   #impl .file-sample + .page-lead {
     font-style: italic;
+    font-weight: 400;
     color: var(--color-text-secondary);
   }
   #anatomy ol.bg-list,
@@ -1743,6 +1744,10 @@
   }
   .file-sample .code-line-hl.is-bad { background: rgba(180, 35, 24, 0.28); }
   .file-sample .code-line-hl.is-good { background: rgba(4, 120, 87, 0.28); }
+  .file-sample .code-cmt {
+    color: #8a8a8a;
+    font-weight: 400;
+  }
   .ex-card-title {
     margin: 0;
     padding: 0;
@@ -2041,8 +2046,8 @@
 
     <section class="section" id="definition">
       <h2>原则定义</h2>
-      <p class="page-lead">轮播中的关键信息，包括标题、正文说明和交互入口，应以独立文字和交互元素呈现，不得仅绘制在图片或底图中。图片可以辅助传达视觉信息，但不能替代文字内容。</p>
-      <p class="page-lead">在页面实现上，所有轮播帧的标题、说明和按钮文案都应存在于页面源码中，不应依赖切换轮播后才动态生成或注入，确保非当前展示帧的内容也能被搜索引擎和 AI Agent 识别与读取。</p>
+      <p class="page-lead">轮播中的关键信息，包括标题、正文说明和交互入口，应通过独立文本及交互元素呈现，避免仅以图片或底图形式承载。图片可辅助传达视觉信息，但不应替代文字内容及交互功能。</p>
+      <p class="page-lead">在页面实现上，所有轮播帧的标题、说明及按钮文案都应在页面源码中提供，不应仅依赖轮播切换后动态生成或注入，确保非当前展示帧的内容也具备被搜索引擎和 AI Agent 识别与读取的条件。</p>
     </section>
 
     <section class="section" id="types">
@@ -2110,25 +2115,25 @@
               </ol>
               <p class="page-lead">HTML 结构示例</p>
               <figure class="file-sample" aria-label="轮播 HTML 结构示例">
-                <pre><code>&lt;div class="carousel"&gt;
-  &lt;div class="slide"&gt;
-    &lt;h2&gt;昇腾开发者计划 2026&lt;/h2&gt;
-    &lt;p&gt;加入我们，加速 AI 梦想落地&lt;/p&gt;
-    &lt;a href="https://www.hiascend.com/developer-program"&gt;
+                <pre><code class="language-html">&lt;div class="carousel"&gt;
+  &lt;div class="slide"&gt; <span class="code-cmt">// 当前展示帧，标题/说明/入口都在源码里</span>
+    &lt;h2&gt;昇腾开发者计划 2026&lt;/h2&gt; <span class="code-cmt">// 标题，独立文本</span>
+    &lt;p&gt;加入我们，加速 AI 梦想落地&lt;/p&gt; <span class="code-cmt">// 正文说明</span>
+    &lt;a href="https://www.hiascend.com/developer-program"&gt; <span class="code-cmt">// 跳转入口</span>
       进入开发者计划
     &lt;/a&gt;
   &lt;/div&gt;
 
-  &lt;div class="slide"&gt;
-    &lt;h2&gt;昇腾开发者社区&lt;/h2&gt;
-    &lt;p&gt;探索 AI 技术与开发资源&lt;/p&gt;
-    &lt;a href="https://www.hiascend.com/developer"&gt;
+  &lt;div class="slide"&gt; <span class="code-cmt">// 非当前帧，同样写在首次返回的 HTML 中</span>
+    &lt;h2&gt;昇腾开发者社区&lt;/h2&gt; <span class="code-cmt">// 标题，独立文本</span>
+    &lt;p&gt;探索 AI 技术与开发资源&lt;/p&gt; <span class="code-cmt">// 正文说明</span>
+    &lt;a href="https://www.hiascend.com/developer"&gt; <span class="code-cmt">// 跳转入口</span>
       进入开发者社区
     &lt;/a&gt;
   &lt;/div&gt;
 &lt;/div&gt;</code></pre>
               </figure>
-              <p class="page-lead">仅用于说明信息组织方式，实际实现可根据项目技术方案调整。两个轮播帧的标题、说明和跳转入口均以独立 HTML 元素写在页面源码中，在首次抓取时即可读取，而不是将文字仅绘制在图片中，也不应依赖切换后再动态渲染或注入。非当前展示帧同样包含在首次返回的页面结构中，可供搜索引擎和 AI Agent 读取。</p>
+              <p class="page-lead">本示例仅用于说明信息组织方式，实际实现可根据项目技术方案调整。两个轮播帧的标题、说明和跳转入口均以独立 HTML 元素写在页面源码中，在首次抓取时即可读取，而不是将文字仅绘制在图片中，也不应依赖切换后再动态渲染或注入。非当前展示帧同样包含在首次返回的页面结构中，可供搜索引擎和 AI Agent 读取。</p>
             </div>
           </div>
         </div>
@@ -2137,8 +2142,8 @@
 
     <section class="section" id="usage">
       <h2>适用边界</h2>
-      <p class="page-lead">上述规则适用于以图片为背景、叠加标题、说明和按钮的 Banner 轮播，且其中内容需要被 AI 识别、检索或引用的场景。</p>
-      <p class="page-lead">装饰性文字例外：仅用于装饰、氛围营造或品牌情绪表达，且不承载独立信息的艺术字，可以保留在图像中。若文字包含产品名称、活动主题、功能卖点或其他需要被识别的信息，仍应提供独立文本。</p>
+      <p class="page-lead">上述规则适用于以图片为背景、叠加标题、说明和按钮的 Banner 轮播，且其中的信息需要被 Agent 识别、检索或引用的场景。</p>
+      <p class="page-lead"><strong>装饰性文字例外：</strong>仅用于装饰、氛围营造或品牌情绪表达，且不承载独立信息的艺术字，可保留在图像中。若文字包含产品名称、活动主题、功能卖点或其他需要被识别的信息，则应同时提供独立文本。</p>
     </section>
 
   </main>

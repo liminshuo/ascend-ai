@@ -1,5 +1,5 @@
 (function () {
-  var STAGE_SEL = "#types .an-stage[data-shot], #anatomy .an-shot-anno > .an-stage[data-shot]";
+  var STAGE_SEL = "#types .an-stage[data-shot], #anatomy .an-stage[data-shot]";
   var SCALE = 2;
 
   function originOf(el) {
@@ -74,6 +74,100 @@
     });
   }
 
+  function visibleText(el) {
+    var t = "";
+    el.childNodes.forEach(function (n) {
+      if (n.nodeType === 3) t += n.textContent;
+      else if (n.nodeType === 1 && !n.classList.contains("llms-pin")) t += n.textContent;
+    });
+    return t.replace(/\s+/g, " ").trim();
+  }
+
+  function wrapLines(ctx, text, maxWidth) {
+    var lines = [];
+    var line = "";
+    for (var i = 0; i < text.length; i++) {
+      var test = line + text[i];
+      if (line && ctx.measureText(test).width > maxWidth) {
+        lines.push(line);
+        line = text[i];
+      } else line = test;
+    }
+    if (line) lines.push(line);
+    return lines;
+  }
+
+  function drawWrapped(ctx, text, b, el) {
+    if (!text) return;
+    var cs = getComputedStyle(el);
+    var lh = parseFloat(cs.lineHeight) || 20;
+    ctx.fillStyle = cs.color;
+    ctx.font = fontOf(el);
+    ctx.textAlign = "left";
+    ctx.textBaseline = "top";
+    wrapLines(ctx, text, Math.max(8, b.w)).forEach(function (line, i) {
+      ctx.fillText(line, b.x, b.y + i * lh);
+    });
+  }
+
+  function paintFigStage(ctx, stage, origin) {
+    var card = stage.querySelector(".an-chrome, .anchor-card");
+    if (!card) return;
+    var c = box(card, origin);
+    var cs = getComputedStyle(card);
+    var radius = parseFloat(cs.borderRadius) || 8;
+    var bg = cs.backgroundColor;
+    if (!bg || bg === "transparent" || bg === "rgba(0, 0, 0, 0)") bg = "#fff";
+    fillRound(ctx, c.x, c.y, c.w, c.h, radius, bg);
+
+    card.querySelectorAll("img").forEach(function (img) {
+      if (!img.naturalWidth) return;
+      var ib = box(img, origin);
+      ctx.drawImage(img, ib.x, ib.y, ib.w, ib.h);
+    });
+
+    [".an-h", ".an-suite-h", ".anchor-h"].forEach(function (sel) {
+      var el = card.querySelector(sel);
+      if (!el) return;
+      var t = visibleText(el);
+      var b = box(el, origin);
+      var ecs = getComputedStyle(el);
+      ctx.fillStyle = ecs.color;
+      ctx.font = fontOf(el);
+      ctx.textAlign = ecs.textAlign === "center" ? "center" : "left";
+      ctx.textBaseline = "middle";
+      ctx.fillText(t, ecs.textAlign === "center" ? b.x + b.w / 2 : b.x, b.y + b.h / 2);
+    });
+
+    card.querySelectorAll(".an-fig-cap").forEach(function (cap) {
+      drawWrapped(ctx, visibleText(cap), box(cap, origin), cap);
+    });
+
+    stage.querySelectorAll(".llms-pin").forEach(function (pin) {
+      var ink = getComputedStyle(pin).color || "#191919";
+      var leader = pin.querySelector(".anno-leader");
+      var num = pin.querySelector(".anno-num");
+      var cap = pin.querySelector(".anno-cap");
+      if (leader) {
+        var s = box(leader, origin);
+        ctx.fillStyle = ink;
+        ctx.fillRect(s.x, s.y, s.w, Math.max(1.5, s.h));
+        ctx.beginPath();
+        ctx.arc(s.x + s.w, s.y + s.h / 2, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      if (num) {
+        var n = box(num, origin);
+        ctx.fillStyle = getComputedStyle(num).backgroundColor || ink;
+        ctx.beginPath();
+        ctx.arc(n.x + n.w / 2, n.y + n.h / 2, Math.min(n.w, n.h) / 2, 0, Math.PI * 2);
+        ctx.fill();
+        drawCenteredText(ctx, ownText(num), n.x + n.w / 2, n.y + n.h / 2, num);
+      }
+      if (cap) drawLeftText(ctx, ownText(cap) || cap.textContent.trim(), box(cap, origin), cap);
+    });
+  }
+
   function paintStage(stage) {
     var origin = originOf(stage);
     var canvas = document.createElement("canvas");
@@ -86,6 +180,11 @@
 
     var stageCs = getComputedStyle(stage);
     fillRound(ctx, 0, 0, origin.width, origin.height, 12, stageCs.backgroundColor || "#f4f4f5");
+
+    if (stage.querySelector(".an-chrome--fig, .anchor-card")) {
+      paintFigStage(ctx, stage, origin);
+      return canvas;
+    }
 
     var mock = stage.querySelector(".mock-carousel--shot");
     if (!mock) return canvas;
@@ -199,8 +298,8 @@
   function captureStage(stage, btn) {
     stage.classList.add("is-shot-exporting");
     btn.disabled = true;
-    var img = stage.querySelector(".frame-bg");
-    waitImage(img)
+    var imgs = stage.querySelectorAll("img");
+    Promise.all([].map.call(imgs, waitImage))
       .then(function () {
         downloadCanvas(paintStage(stage), stage.getAttribute("data-shot") || "shot-2x.png");
       })
