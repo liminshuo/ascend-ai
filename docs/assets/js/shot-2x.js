@@ -178,28 +178,35 @@
     });
 
     stage.querySelectorAll(".llms-pin").forEach(function (pin) {
-      var ink = getComputedStyle(pin).color || "#191919";
-      var leader = pin.querySelector(".anno-leader");
-      var num = pin.querySelector(".anno-num");
-      var cap = pin.querySelector(".anno-cap");
-      if (leader) {
-        var s = box(leader, origin);
-        ctx.fillStyle = ink;
-        ctx.fillRect(s.x, s.y, s.w, Math.max(1.5, s.h));
-        ctx.beginPath();
-        ctx.arc(s.x + s.w, s.y + s.h / 2, 2.5, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      if (num) {
-        var n = box(num, origin);
-        ctx.fillStyle = getComputedStyle(num).backgroundColor || ink;
-        ctx.beginPath();
-        ctx.arc(n.x + n.w / 2, n.y + n.h / 2, Math.min(n.w, n.h) / 2, 0, Math.PI * 2);
-        ctx.fill();
-        drawCenteredText(ctx, ownText(num), n.x + n.w / 2, n.y + n.h / 2, num);
-      }
-      if (cap) drawLeftText(ctx, ownText(cap) || cap.textContent.trim(), box(cap, origin), cap);
+      paintLlmsPin(ctx, pin, origin);
     });
+  }
+
+  function paintLlmsPin(ctx, pin, origin) {
+    var ink = getComputedStyle(pin).color || "#191919";
+    var leader = pin.querySelector(".anno-leader");
+    var num = pin.querySelector(".anno-num");
+    var cap = pin.querySelector(".anno-cap");
+    var right = pin.classList.contains("llms-pin--right");
+    if (leader) {
+      var s = box(leader, origin);
+      ctx.fillStyle = ink;
+      ctx.fillRect(s.x, s.y, s.w, Math.max(1.5, s.h));
+      var tx = right ? s.x : s.x + s.w;
+      var ty = s.y + s.h / 2;
+      ctx.beginPath();
+      ctx.arc(tx, ty, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    if (num) {
+      var n = box(num, origin);
+      ctx.fillStyle = getComputedStyle(num).backgroundColor || ink;
+      ctx.beginPath();
+      ctx.arc(n.x + n.w / 2, n.y + n.h / 2, Math.min(n.w, n.h) / 2, 0, Math.PI * 2);
+      ctx.fill();
+      drawCenteredText(ctx, ownText(num), n.x + n.w / 2, n.y + n.h / 2, num);
+    }
+    if (cap) drawLeftText(ctx, ownText(cap) || cap.textContent.trim(), box(cap, origin), cap);
   }
 
   function transparent(bg) {
@@ -277,18 +284,7 @@
     var w = parseFloat(cs.width) || 16;
     var h = parseFloat(cs.height) || 16;
     var b = box(svg, origin);
-    var x = b.x + (b.w - w) / 2;
-    var y = b.y + (b.h - h) / 2;
-    var parent = svg.parentElement;
-    if (parent && parent.classList.contains("an-bar-ico")) {
-      var pb = box(parent, origin);
-      y = pb.y + (pb.h - h) / 2;
-    } else if (parent && parent.classList.contains("mi")) {
-      var mb = box(parent, origin);
-      x = mb.x + (mb.w - w) / 2;
-      y = mb.y + (mb.h - h) / 2;
-    }
-    ctx.drawImage(img, x, y, w, h);
+    ctx.drawImage(img, b.x + (b.w - w) / 2, b.y + (b.h - h) / 2, w, h);
   }
 
   function paintPie(ctx, el, origin) {
@@ -313,9 +309,7 @@
 
   function textMidY(el, origin) {
     var row = null;
-    if (el.classList.contains("an-bar-lab") && el.parentElement && el.parentElement.classList.contains("an-bar-ico")) {
-      row = el.parentElement;
-    } else if (el.classList.contains("an-bar-date")) {
+    if (el.classList.contains("an-bar-date")) {
       row = el.closest(".an-bar");
     } else if (el.classList.contains("meta-lab") || el.classList.contains("meta-val")) {
       row = el.closest(".paper-card-row");
@@ -340,6 +334,7 @@
       paintSvg(ctx, el, origin, svgImgs && svgImgs.get(el));
       return;
     }
+    if (el.classList.contains("llms-pin")) return;
     var b = box(el, origin);
     var radius = parseFloat(cs.borderTopLeftRadius) || 0;
     if (cs.borderTopLeftRadius.indexOf("%") >= 0) {
@@ -446,6 +441,10 @@
     );
     [].forEach.call(stage.children, function (child) {
       paintChromeTree(ctx, child, origin, svgImgs);
+    });
+    stage.querySelectorAll(".llms-pin").forEach(function (pin) {
+      if (pin.closest(".shot-dl")) return;
+      paintLlmsPin(ctx, pin, origin);
     });
     return canvas;
   }
