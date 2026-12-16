@@ -969,6 +969,7 @@
     margin-top: var(--space-stack, 16px);
   }
   :is(#types, #anatomy) .an-stage {
+    position: relative;
     margin: 0;
     padding: 24px;
     background: #f4f4f5;
@@ -978,6 +979,30 @@
     box-sizing: border-box;
     overflow: visible;
   }
+  .shot-dl {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 8;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid var(--color-border, #dcdcdc);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--color-text);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    cursor: pointer;
+  }
+  .shot-dl svg { display: block; }
+  .shot-dl:hover { background: var(--color-bg, #f5f6f8); }
+  .shot-dl:disabled { opacity: 0.65; cursor: wait; }
+  :is(#types, #anatomy) .an-stage:hover > .shot-dl,
+  :is(#types, #anatomy) .an-stage:focus-within > .shot-dl { display: inline-flex; }
+  :is(#types, #anatomy) .an-stage.is-shot-exporting > .shot-dl { display: none !important; }
   #types .an-stage > .an-chrome,
   #anatomy .an-stage > .anchor-card,
   #anatomy .an-stage > .an-chrome {
@@ -2250,8 +2275,7 @@
 
     <section class="section" id="definition">
       <h2>原则定义</h2>
-      <p class="page-lead">图标常用来表达功能、状态或信息类别，但相同图形可能对应不同含义，AI Agent 未必能从外观直接识别。需要用可读取文本标明图标所代表的功能、状态或字段含义。</p>
-      <p class="page-lead">装饰性图标不承载独立信息时，不必额外补语义；已有清晰可见文本时，也无需重复说明。</p>
+      <p class="page-lead">图标常用于表达功能、状态或信息类别，但相同图形在不同场景中可能具有不同含义。对于承载信息的图标，建议通过页面可读取的文字明确其对应含义，帮助 Agent 准确理解图标所表达的信息。</p>
     </section>
 
     <section class="section" id="types">
@@ -2259,7 +2283,8 @@
 
       <div class="principle-example">
         <h3 class="fn-h3">字段图标</h3>
-        <div class="an-stage icon-pair">
+        <div class="an-stage icon-pair" data-shot="icon-field-2x.png">
+          <button type="button" class="shot-dl" aria-label="下载 2×" title="下载 2×"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.5v7.2M8 9.7 5.4 7.1M8 9.7l2.6-2.6M3.2 12.8h9.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           <div class="ck-card icon-chrome">
             <div class="an-bar">
               <span class="an-bar-ico">
@@ -2307,15 +2332,16 @@
       <h2>元素拆解</h2>
 
       <div class="principle-example">
-        <h3 class="fn-h3">类型图标 <a class="fn-h3-link" href="https://www.hiascend.com/developer" target="_blank" rel="noopener">查看示例来源</a></h3>
-        <p class="fn-h3-desc">类型图标（如公告、说明）应在旁写出类型名称，不依赖图形本身表达含义。</p>
+        <h3 class="fn-h3">字段图标 <a class="fn-h3-link" href="https://www.hiascend.com/developer" target="_blank" rel="noopener">查看示例来源</a></h3>
+        <p class="fn-h3-desc">字段图标用于标识信息字段，通过图标与文字组合呈现字段含义。</p>
         <div class="reach-col reach-theme ppt-anchor ppt-anchor--block">
           <div class="llms-anno" aria-label="类型图标标注">
-            <div class="an-stage">
+            <div class="an-stage" data-shot="icon-field-anatomy-2x.png">
+              <button type="button" class="shot-dl" aria-label="下载 2×" title="下载 2×"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.5v7.2M8 9.7 5.4 7.1M8 9.7l2.6-2.6M3.2 12.8h9.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
               <div class="ck-card icon-chrome">
                 <div class="an-bar">
                   <span class="an-bar-ico llms-row">
-                    <span class="llms-pin llms-pin--left" aria-hidden="true"><span class="anno-cap">类型名</span><span class="anno-num">1</span><span class="anno-leader"></span><span class="anno-tip"></span></span>
+                    <span class="llms-pin llms-pin--left" aria-hidden="true"><span class="anno-cap">字段名称</span><span class="anno-num">1</span><span class="anno-leader"></span><span class="anno-tip"></span></span>
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4h4l6 5V5L7 10H3z"/><path d="M16.2 8.2a4.5 4.5 0 0 1 0 7.6"/></svg>
                     <span class="an-bar-lab">公告</span>
                   </span>
@@ -2330,7 +2356,7 @@
               <div class="anno-rule-group">
                 <h4 class="fn-h4">视觉规则</h4>
                 <ol class="llms-anno-legend">
-                  <li><span class="anno-num">1</span><span><strong>类型名</strong><span class="anno-desc">用可见文字写出「公告」「说明」等类型，图形仅作辅助。</span></span></li>
+                  <li><span class="anno-num">1</span><span><strong>字段名称</strong><span class="anno-desc">使用「公告」「作者」「发布时间」等可见文字标明字段含义，图标仅作辅助。</span></span></li>
                 </ol>
               </div>
             </div>
@@ -2342,9 +2368,8 @@
 
     <section class="section" id="usage">
       <h2>适用边界</h2>
-      <p class="page-lead">适用于公告、提示、作者/时间元信息等字段与类型图标，以及需要被检索或引用的信息类图标。</p>
-      <p class="page-lead">装饰性图标不承载独立信息时，无需补充语义说明。</p>
-      <p class="page-lead">仅设置 <code>aria-label</code> 不足以保证各类 Agent 都能获取含义；关键信息应优先写成页面可见文本，并与实际状态保持一致、随数据同步更新。</p>
+      <p class="page-lead">适用于承载实际信息的图标，例如公告、提示、作者、发布时间等字段。此类图标应配合可见文字说明其含义。</p>
+      <p class="page-lead">仅用于装饰或氛围表达的图标，无需额外说明；若图标对应的信息已通过附近文字清晰表达，也无需重复标注。</p>
     </section>
   </main>
 </div>
@@ -2352,5 +2377,6 @@
 <script src="assets/js/site-config.js"></script>
 <script src="assets/js/site-init.js?v=20261211a"></script>
 <script src="assets/js/module-sidebar.js?v=20261211a"></script>
+<script src="assets/js/shot-2x.js?v=20261216b"></script>
 </body>
 </html>

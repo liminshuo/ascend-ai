@@ -969,6 +969,7 @@
     margin-top: var(--space-stack, 16px);
   }
   :is(#types, #anatomy) .an-stage {
+    position: relative;
     margin: 0;
     padding: 24px;
     background: #f4f4f5;
@@ -978,6 +979,30 @@
     box-sizing: border-box;
     overflow: visible;
   }
+  .shot-dl {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 8;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid var(--color-border, #dcdcdc);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--color-text);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    cursor: pointer;
+  }
+  .shot-dl svg { display: block; }
+  .shot-dl:hover { background: var(--color-bg, #f5f6f8); }
+  .shot-dl:disabled { opacity: 0.65; cursor: wait; }
+  :is(#types, #anatomy) .an-stage:hover > .shot-dl,
+  :is(#types, #anatomy) .an-stage:focus-within > .shot-dl { display: inline-flex; }
+  :is(#types, #anatomy) .an-stage.is-shot-exporting > .shot-dl { display: none !important; }
   #types .an-stage > .an-chrome,
   #anatomy .an-stage > .anchor-card,
   #anatomy .an-stage > .an-chrome {
@@ -1847,7 +1872,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 16px;
+    gap: 32px;
   }
   #types .color-legend-pie,
   #anatomy .color-legend-pie {
@@ -2019,8 +2044,8 @@
 
     <section class="section" id="definition">
       <h2>原则定义</h2>
-      <p class="page-lead">颜色常用来表达风险等级、运行状态或信息分类，但颜色本身的含义不一定能被 AI Agent 直接识别。需要用可读取文本标明颜色所代表的级别、状态或类别。</p>
-      <p class="page-lead">背景色、装饰色若不承载独立信息，不必额外补语义；颜色与文本须保持一致，并随状态同步更新。</p>
+      <p class="page-lead">颜色常用于表达风险等级、运行状态或信息分类，但相同颜色在不同场景中可能代表不同含义。对于承载信息的颜色，建议通过页面可读取的文字明确其对应的级别、状态或类别，帮助 Agent 准确理解颜色所表达的信息。</p>
+      <p class="page-lead">文字应表达实际业务含义，而非仅描述颜色本身（如「运行异常」，而非「红色状态」）。颜色与文字应保持一致，并随实际状态同步更新。</p>
     </section>
 
     <section class="section" id="types">
@@ -2028,7 +2053,8 @@
 
       <div class="principle-example">
         <h3 class="fn-h3">警示级别</h3>
-        <div class="an-stage">
+        <div class="an-stage" data-shot="color-alert-2x.png">
+          <button type="button" class="shot-dl" aria-label="下载 2×" title="下载 2×"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.5v7.2M8 9.7 5.4 7.1M8 9.7l2.6-2.6M3.2 12.8h9.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           <div class="ck-card color-chrome">
             <div class="st-card">
               <div class="ppt-sem-notes">
@@ -2042,8 +2068,9 @@
       </div>
 
       <div class="principle-example">
-        <h3 class="fn-h3">状态词</h3>
-        <div class="an-stage">
+        <h3 class="fn-h3">状态标识</h3>
+        <div class="an-stage" data-shot="color-status-2x.png">
+          <button type="button" class="shot-dl" aria-label="下载 2×" title="下载 2×"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.5v7.2M8 9.7 5.4 7.1M8 9.7l2.6-2.6M3.2 12.8h9.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           <div class="ck-card color-chrome">
             <div class="st-card">
               <div class="st-cap"><span class="st-cap-name">设备管理服务</span><span class="st-word-row"><span class="st-cap-mark is-ok-green" aria-hidden="true"><span class="st-dot"></span></span><span class="st-word">运行中</span></span></div>
@@ -2055,7 +2082,8 @@
 
       <div class="principle-example">
         <h3 class="fn-h3">图例分类</h3>
-        <div class="an-stage">
+        <div class="an-stage" data-shot="color-legend-2x.png">
+          <button type="button" class="shot-dl" aria-label="下载 2×" title="下载 2×"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.5v7.2M8 9.7 5.4 7.1M8 9.7l2.6-2.6M3.2 12.8h9.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           <div class="ck-card color-chrome">
             <div class="st-card color-legend">
               <div class="color-legend-pie" aria-hidden="true"></div>
@@ -2075,15 +2103,16 @@
 
       <div class="principle-example">
         <h3 class="fn-h3">警示级别</h3>
-        <p class="fn-h3-desc">警示条可用颜色强调，但必须用「警告」「注意」「提示」等可见文字写出级别；不要只靠色块传递风险等级。</p>
+        <p class="fn-h3-desc">警示条通过文字标明风险级别，并以颜色辅助区分不同级别。</p>
         <div class="reach-col reach-theme ppt-anchor ppt-anchor--block">
           <div class="llms-anno" aria-label="警示级别标注">
-            <div class="an-stage">
+            <div class="an-stage" data-shot="color-alert-anatomy-2x.png">
+              <button type="button" class="shot-dl" aria-label="下载 2×" title="下载 2×"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.5v7.2M8 9.7 5.4 7.1M8 9.7l2.6-2.6M3.2 12.8h9.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
               <div class="ck-card color-chrome">
                 <div class="st-card">
                   <div class="ppt-sem-notes">
                     <div class="ppt-sem-note is-warn"><i aria-hidden="true"></i><p><strong>警告：</strong>请勿在生产环境使用未验证驱动。</p></div>
-                    <div class="ppt-sem-note-wrap llms-row"><span class="llms-pin llms-pin--left" aria-hidden="true"><span class="anno-cap">警示级别词</span><span class="anno-num">1</span><span class="anno-leader"></span><span class="anno-tip"></span></span><div class="ppt-sem-note is-caution"><i aria-hidden="true"></i><p><strong>注意：</strong>更换驱动前请备份配置。</p></div></div>
+                    <div class="ppt-sem-note-wrap llms-row"><span class="llms-pin llms-pin--left" aria-hidden="true"><span class="anno-cap">警示级别</span><span class="anno-num">1</span><span class="anno-leader"></span><span class="anno-tip"></span></span><div class="ppt-sem-note is-caution"><i aria-hidden="true"></i><p><strong>注意：</strong>更换驱动前请备份配置。</p></div></div>
                     <div class="ppt-sem-note is-tip"><i aria-hidden="true"></i><p><strong>提示：</strong>安装完成后请重启设备。</p></div>
                   </div>
                 </div>
@@ -2093,7 +2122,7 @@
               <div class="anno-rule-group">
                 <h4 class="fn-h4">视觉规则</h4>
                 <ol class="llms-anno-legend">
-                  <li><span class="anno-num">1</span><span><strong>警示级别词</strong><span class="anno-desc">用「警告」「注意」「提示」等写出颜色意义；色条仅作辅助强调。</span></span></li>
+                  <li><span class="anno-num">1</span><span><strong>警示级别</strong><span class="anno-desc">使用「警告」「注意」「提示」等文字标明级别，避免仅通过颜色区分风险程度。</span></span></li>
                 </ol>
               </div>
             </div>
@@ -2102,11 +2131,12 @@
       </div>
 
       <div class="principle-example">
-        <h3 class="fn-h3">状态词</h3>
-        <p class="fn-h3-desc">禁用、运行等状态须写成「已禁用」「运行中」「已停止」；灰色或色点只作辅助，不得作为唯一含义来源。</p>
+        <h3 class="fn-h3">状态标识</h3>
+        <p class="fn-h3-desc">状态标识通过文字标明设备或服务的当前状态，并以颜色辅助区分不同状态。</p>
         <div class="reach-col reach-theme ppt-anchor ppt-anchor--block">
-          <div class="llms-anno" aria-label="状态词标注">
-            <div class="an-stage">
+          <div class="llms-anno" aria-label="状态标识标注">
+            <div class="an-stage" data-shot="color-status-anatomy-2x.png">
+              <button type="button" class="shot-dl" aria-label="下载 2×" title="下载 2×"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.5v7.2M8 9.7 5.4 7.1M8 9.7l2.6-2.6M3.2 12.8h9.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
               <div class="ck-card color-chrome">
                 <div class="st-cap">
                   <span class="st-cap-name">设备管理服务</span>
@@ -2129,7 +2159,7 @@
               <div class="anno-rule-group">
                 <h4 class="fn-h4">视觉规则</h4>
                 <ol class="llms-anno-legend">
-                  <li><span class="anno-num">1</span><span><strong>状态词</strong><span class="anno-desc">用「运行中」「已停止」「已禁用」等写出业务含义；色点仅作辅助。</span></span></li>
+                  <li><span class="anno-num">1</span><span><strong>状态词</strong><span class="anno-desc">使用「运行中」「已停止」「已禁用」等文字明确表达业务状态，避免仅通过颜色或色点传递状态信息。</span></span></li>
                 </ol>
               </div>
             </div>
@@ -2139,15 +2169,16 @@
 
       <div class="principle-example">
         <h3 class="fn-h3">图例分类</h3>
-        <p class="fn-h3-desc">图表图例须写清类别名称，并与数值一一对应；颜色只作辅助区分。</p>
+        <p class="fn-h3-desc">图表图例通过文字标明数据类别，并与对应数值关联，以颜色辅助区分不同类别。</p>
         <div class="reach-col reach-theme ppt-anchor ppt-anchor--block">
           <div class="llms-anno" aria-label="图例分类标注">
-            <div class="an-stage">
+            <div class="an-stage" data-shot="color-legend-anatomy-2x.png">
+              <button type="button" class="shot-dl" aria-label="下载 2×" title="下载 2×"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.5v7.2M8 9.7 5.4 7.1M8 9.7l2.6-2.6M3.2 12.8h9.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
               <div class="ck-card color-chrome">
                 <div class="st-card color-legend">
                   <div class="color-legend-pie" aria-hidden="true"></div>
                   <div class="color-legend-list">
-                    <p class="llms-row"><span class="color-dot" style="background:#8BB5A6" aria-hidden="true"></span>训练 · 32<span class="llms-pin llms-pin--right" aria-hidden="true"><span class="anno-tip"></span><span class="anno-leader"></span><span class="anno-num">1</span><span class="anno-cap">图例名</span></span></p>
+                    <p class="llms-row"><span class="color-dot" style="background:#8BB5A6" aria-hidden="true"></span>训练 · 32<span class="llms-pin llms-pin--right" aria-hidden="true"><span class="anno-tip"></span><span class="anno-leader"></span><span class="anno-num">1</span><span class="anno-cap">图例名称</span></span></p>
                     <p><span class="color-dot" style="background:#6E9BC3" aria-hidden="true"></span>推理 · 18</p>
                     <p><span class="color-dot" style="background:#D4B896" aria-hidden="true"></span>微调 · 9</p>
                   </div>
@@ -2158,7 +2189,7 @@
               <div class="anno-rule-group">
                 <h4 class="fn-h4">视觉规则</h4>
                 <ol class="llms-anno-legend">
-                  <li><span class="anno-num">1</span><span><strong>图例名</strong><span class="anno-desc">图例写出「训练」「推理」等名称，并与数值对应；勿只留色点与数字。</span></span></li>
+                  <li><span class="anno-num">1</span><span><strong>图例名称</strong><span class="anno-desc">使用「训练」「推理」「微调」等文字标明类别，并与对应数值关联，避免仅以色点和数字呈现。</span></span></li>
                 </ol>
               </div>
             </div>
@@ -2169,9 +2200,8 @@
 
     <section class="section" id="usage">
       <h2>适用边界</h2>
-      <p class="page-lead">适用于警示条、禁用态、运行态、图表图例等需要被 Agent 识别级别、状态或分类的场景。</p>
-      <p class="page-lead">不承载独立信息的背景色、装饰色无需补充语义说明。</p>
-      <p class="page-lead">文字应表达业务含义（如「运行异常」），而非仅描述颜色本身（如「红色状态」）；状态变化时同步更新颜色与文本。</p>
+      <p class="page-lead">适用于警示级别、运行状态、禁用状态及图表图例等需要 Agent 识别风险等级、业务状态或信息分类的场景。</p>
+      <p class="page-lead">仅用于背景或装饰、不承载独立信息的颜色，无需补充语义说明。</p>
     </section>
   </main>
 </div>
@@ -2179,5 +2209,6 @@
 <script src="assets/js/site-config.js"></script>
 <script src="assets/js/site-init.js?v=20261211a"></script>
 <script src="assets/js/module-sidebar.js?v=20261211a"></script>
+<script src="assets/js/shot-2x.js?v=20261216b"></script>
 </body>
 </html>

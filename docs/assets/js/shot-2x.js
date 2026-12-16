@@ -202,6 +202,77 @@
     });
   }
 
+  function cloneWithStyles(el) {
+    var clone = el.cloneNode(true);
+    function walk(src, dst) {
+      if (src.nodeType !== 1 || dst.nodeType !== 1) return;
+      var cs = getComputedStyle(src);
+      for (var i = 0; i < cs.length; i++) {
+        var p = cs.item(i);
+        dst.style.setProperty(p, cs.getPropertyValue(p));
+      }
+      var sc = src.children;
+      var dc = dst.children;
+      for (var j = 0; j < sc.length && j < dc.length; j++) walk(sc[j], dc[j]);
+    }
+    walk(el, clone);
+    clone.querySelectorAll(".shot-dl").forEach(function (n) { n.remove(); });
+    clone.classList.remove("is-shot-exporting");
+    clone.setAttribute("xmlns", "http://www.w3.org/1999/xhtml");
+    clone.style.margin = "0";
+    clone.style.transform = "none";
+    clone.style.position = "relative";
+    clone.style.left = "0";
+    clone.style.top = "0";
+    clone.style.right = "auto";
+    clone.style.bottom = "auto";
+    return clone;
+  }
+
+  function rasterizeStage(stage) {
+    var r = stage.getBoundingClientRect();
+    var w = Math.max(1, Math.round(r.width));
+    var h = Math.max(1, Math.round(r.height));
+    var clone = cloneWithStyles(stage);
+    clone.style.width = w + "px";
+    clone.style.height = h + "px";
+    clone.style.overflow = "visible";
+    var html = new XMLSerializer().serializeToString(clone);
+    var svg =
+      '<svg xmlns="http://www.w3.org/2000/svg" width="' +
+      w * SCALE +
+      '" height="' +
+      h * SCALE +
+      '"><g transform="scale(' +
+      SCALE +
+      ')"><foreignObject width="' +
+      w +
+      '" height="' +
+      h +
+      '">' +
+      html +
+      "</foreignObject></g></svg>";
+    return new Promise(function (resolve, reject) {
+      var blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var img = new Image();
+      img.onload = function () {
+        var canvas = document.createElement("canvas");
+        canvas.width = w * SCALE;
+        canvas.height = h * SCALE;
+        var ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0);
+        URL.revokeObjectURL(url);
+        resolve(canvas);
+      };
+      img.onerror = function () {
+        URL.revokeObjectURL(url);
+        reject(new Error("rasterize"));
+      };
+      img.src = url;
+    });
+  }
+
   function paintStage(stage) {
     var origin = originOf(stage);
     var canvas = document.createElement("canvas");
@@ -359,19 +430,29 @@
   function captureStage(stage, btn) {
     stage.classList.add("is-shot-exporting");
     btn.disabled = true;
+    var name = stage.getAttribute("data-shot") || "shot-2x.png";
+    var done = function (canvas) {
+      downloadCanvas(canvas, name);
+    };
+    var fail = function () {
+      btn.title = "导出失败";
+      setTimeout(function () { btn.title = "下载 2×"; }, 1600);
+    };
+    var finish = function () {
+      stage.classList.remove("is-shot-exporting");
+      btn.disabled = false;
+    };
+    if (stage.querySelector(".icon-chrome, .color-chrome")) {
+      rasterizeStage(stage).then(done).catch(fail).then(finish);
+      return;
+    }
     var imgs = stage.querySelectorAll("img");
     Promise.all([].map.call(imgs, waitImage))
       .then(function () {
-        downloadCanvas(paintStage(stage), stage.getAttribute("data-shot") || "shot-2x.png");
+        done(paintStage(stage));
       })
-      .catch(function () {
-        btn.title = "导出失败";
-        setTimeout(function () { btn.title = "下载 2×"; }, 1600);
-      })
-      .then(function () {
-        stage.classList.remove("is-shot-exporting");
-        btn.disabled = false;
-      });
+      .catch(fail)
+      .then(finish);
   }
 
   document.addEventListener("click", function (e) {
