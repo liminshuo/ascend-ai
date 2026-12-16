@@ -969,6 +969,7 @@
     margin-top: var(--space-stack, 16px);
   }
   :is(#types, #anatomy) .an-stage {
+    position: relative;
     margin: 0;
     padding: 24px;
     background: #f4f4f5;
@@ -978,6 +979,30 @@
     box-sizing: border-box;
     overflow: visible;
   }
+  .shot-dl {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 8;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid var(--color-border, #dcdcdc);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--color-text);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    cursor: pointer;
+  }
+  .shot-dl svg { display: block; }
+  .shot-dl:hover { background: var(--color-bg, #f5f6f8); }
+  .shot-dl:disabled { opacity: 0.65; cursor: wait; }
+  :is(#types, #anatomy) .an-stage:hover > .shot-dl,
+  :is(#types, #anatomy) .an-stage:focus-within > .shot-dl { display: inline-flex; }
+  :is(#types, #anatomy) .an-stage.is-shot-exporting > .shot-dl { display: none !important; }
   #types .an-stage > .an-chrome,
   #anatomy .an-stage > .anchor-card,
   #anatomy .an-stage > .an-chrome {
@@ -1432,6 +1457,9 @@
     line-height: 22px;
     color: var(--color-text-secondary);
   }
+  :is(#anatomy, #interaction) .ppt-anchor .llms-anno-legend > li > .anno-num {
+    margin-top: 2px;
+  }
   :is(#anatomy, #interaction) .ppt-anchor .llms-anno-legend > li > span:last-child {
     display: flex;
     flex-direction: column;
@@ -1790,7 +1818,8 @@
   #types .table-chrome table,
   #anatomy .table-chrome table {
     width: 100%;
-    border-collapse: collapse;
+    border-collapse: separate;
+    border-spacing: 0;
     table-layout: auto;
     font-size: 14px;
     line-height: 22px;
@@ -1803,7 +1832,7 @@
     font-size: 14px;
     font-weight: 650;
     line-height: 22px;
-    margin: 0 0 10px;
+    margin: 0 0 16px;
     color: var(--color-text);
   }
   #types .table-chrome th,
@@ -1818,6 +1847,43 @@
     font-weight: 400;
     vertical-align: middle;
     white-space: nowrap;
+    box-sizing: border-box;
+    border-width: 0 1px 1px 0;
+  }
+  #types .table-chrome thead th,
+  #anatomy .table-chrome thead th {
+    height: 36px;
+    padding-top: 0;
+    padding-bottom: 0;
+    border-top-width: 1px;
+  }
+  #types .table-chrome tbody th,
+  #types .table-chrome tbody td,
+  #anatomy .table-chrome tbody th,
+  #anatomy .table-chrome tbody td {
+    height: 40px;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+  #types .table-chrome tr > :first-child,
+  #anatomy .table-chrome tr > :first-child {
+    border-left-width: 1px;
+  }
+  #types .table-chrome thead th:first-child,
+  #anatomy .table-chrome thead th:first-child {
+    border-top-left-radius: 4px;
+  }
+  #types .table-chrome thead th:last-child,
+  #anatomy .table-chrome thead th:last-child {
+    border-top-right-radius: 4px;
+  }
+  #types .table-chrome tbody tr:last-child > :first-child,
+  #anatomy .table-chrome tbody tr:last-child > :first-child {
+    border-bottom-left-radius: 4px;
+  }
+  #types .table-chrome tbody tr:last-child > :last-child,
+  #anatomy .table-chrome tbody tr:last-child > :last-child {
+    border-bottom-right-radius: 4px;
   }
   #types .table-chrome th,
   #anatomy .table-chrome th {
@@ -1828,26 +1894,47 @@
   #anatomy .table-chrome .ck {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    justify-content: center;
     color: var(--color-primary);
     font-weight: 500;
-  }
-  #types .table-chrome .ck-txt,
-  #anatomy .table-chrome .ck-txt {
-    font-weight: 400;
-    color: var(--color-text);
   }
   #types .table-chrome .ck-no,
   #anatomy .table-chrome .ck-no {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    color: var(--color-text-secondary);
-    font-weight: 400;
-  }
-  #types .table-chrome .ck-no > [aria-hidden],
-  #anatomy .table-chrome .ck-no > [aria-hidden] {
+    justify-content: center;
     color: #dc2626;
+    font-weight: 500;
+  }
+  #types .table-chrome td:has(.ck),
+  #types .table-chrome td:has(.ck-no),
+  #anatomy .table-chrome td:has(.ck),
+  #anatomy .table-chrome td:has(.ck-no) {
+    text-align: center;
+  }
+  #types .table-chrome .table-key,
+  #anatomy .table-chrome .table-key {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin: 12px 0 0;
+    padding: 0;
+    font-size: 13px;
+    line-height: 20px;
+    color: var(--color-text);
+  }
+  #types .table-chrome .table-key-item,
+  #anatomy .table-chrome .table-key-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  #types .table-chrome .table-key .ck,
+  #anatomy .table-chrome .table-key .ck,
+  #types .table-chrome .table-key .ck-no,
+  #anatomy .table-chrome .table-key .ck-no {
+    width: 1em;
   }
   #anatomy .table-chrome caption.llms-row {
     position: relative;
@@ -1858,22 +1945,41 @@
   #anatomy .an-stage > .table-chrome {
     position: relative;
     overflow: visible;
-    width: min(100%, 560px);
+    width: min(100%, 720px);
   }
-  #anatomy .table-chrome > .llms-pin--right {
+  #anatomy .table-chrome thead th.llms-row {
+    display: table-cell;
+    position: relative;
+    overflow: visible;
+    vertical-align: middle;
+  }
+  #anatomy .table-chrome thead .llms-pin--right {
     position: absolute;
     left: 100%;
-    margin-left: 20px;
+    top: 0;
+    bottom: 0;
+    height: 18px;
+    margin-top: auto;
+    margin-bottom: auto;
+    margin-left: 10px;
     display: flex;
+    align-items: center;
+    transform: none;
     z-index: 2;
     white-space: nowrap;
     pointer-events: none;
   }
-  #anatomy .table-chrome > .llms-pin--col {
-    top: 48px;
+  #anatomy .table-chrome thead .llms-pin--right .anno-cap {
+    align-items: center;
+    line-height: 18px;
   }
-  #anatomy .table-chrome > .llms-pin--status {
-    top: 130px;
+  #anatomy .table-chrome .table-key.llms-row {
+    position: relative;
+    overflow: visible;
+  }
+  #anatomy .table-chrome .table-key .llms-pin--left {
+    top: 50%;
+    transform: translateY(-50%);
   }
   #types .table-chrome th,
   #types .table-chrome td,
@@ -1881,11 +1987,11 @@
   #anatomy .table-chrome td {
     text-align: left;
   }
-  #types .table-chrome .ck,
-  #types .table-chrome .ck-no,
-  #anatomy .table-chrome .ck,
-  #anatomy .table-chrome .ck-no {
-    justify-content: flex-start;
+  #types .table-chrome .table-key .ck,
+  #types .table-chrome .table-key .ck-no,
+  #anatomy .table-chrome .table-key .ck,
+  #anatomy .table-chrome .table-key .ck-no {
+    justify-content: center;
   }
 
 </style>
@@ -1920,8 +2026,8 @@
 
     <section class="section" id="definition">
       <h2>原则定义</h2>
-      <p class="page-lead">表格常用来表达规格、能力对照和场景矩阵，但视觉上整齐的表格不一定能被 AI Agent 准确还原。需要把表标题、表头、行列归属和单元格含义写成可读取结构，便于 Agent 读取、查询和引用。</p>
-      <p class="page-lead">仅靠空白模拟合并、颜色或勾叉不足以传递含义；字段与数值应一一对应，并随数据更新保持同步。</p>
+      <p class="page-lead">表格常用于表达规格参数、能力对照和数据关系，但相同的表格布局在不同场景中可能承载不同的信息结构。对于表格中的标题、表头、行列关系及单元格内容，建议通过明确的结构和文字进行表达，帮助 Agent 准确理解表格中的字段归属与数据含义。</p>
+      <p class="page-lead">表格中的字段、数值与状态应保持明确对应，避免依赖不明确的视觉表达传递关键信息，并确保数据更新时同步维护。</p>
     </section>
 
     <section class="section" id="types">
@@ -1929,7 +2035,8 @@
 
       <div class="principle-example">
         <h3 class="fn-h3">能力矩阵</h3>
-        <div class="an-stage">
+        <div class="an-stage" data-shot="table-matrix-2x.png">
+          <button type="button" class="shot-dl" aria-label="下载 2×" title="下载 2×"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.5v7.2M8 9.7 5.4 7.1M8 9.7l2.6-2.6M3.2 12.8h9.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           <div class="ck-card table-chrome">
             <table>
               <caption>表2 场景 × 芯片能力矩阵</caption>
@@ -1945,23 +2052,24 @@
                 <tr>
                   <th scope="row">预训练</th>
                   <td>DeepSeek V3</td>
-                  <td><span class="ck"><span aria-hidden="true">✓</span><span class="ck-txt">支持</span></span></td>
-                  <td><span class="ck"><span aria-hidden="true">✓</span><span class="ck-txt">支持</span></span></td>
+                  <td><span class="ck" aria-hidden="true">✓</span></td>
+                  <td><span class="ck" aria-hidden="true">✓</span></td>
                 </tr>
                 <tr>
                   <th scope="row">推理</th>
                   <td>DeepSeek-Janus-Pro</td>
-                  <td><span class="ck-no"><span aria-hidden="true">✗</span><span class="ck-txt">不支持</span></span></td>
-                  <td><span class="ck"><span aria-hidden="true">✓</span><span class="ck-txt">支持</span></span></td>
+                  <td><span class="ck-no" aria-hidden="true">✗</span></td>
+                  <td><span class="ck" aria-hidden="true">✓</span></td>
                 </tr>
                 <tr>
                   <th scope="row">推理</th>
                   <td>Qwen2</td>
-                  <td><span class="ck"><span aria-hidden="true">✓</span><span class="ck-txt">支持</span></span></td>
-                  <td><span class="ck"><span aria-hidden="true">✓</span><span class="ck-txt">支持</span></span></td>
+                  <td><span class="ck" aria-hidden="true">✓</span></td>
+                  <td><span class="ck" aria-hidden="true">✓</span></td>
                 </tr>
               </tbody>
             </table>
+            <p class="table-key"><span class="table-key-item"><span class="ck" aria-hidden="true">✓</span>支持</span><span class="table-key-item"><span class="ck-no" aria-hidden="true">✗</span>不支持</span></p>
           </div>
         </div>
       </div>
@@ -1972,10 +2080,11 @@
 
       <div class="principle-example">
         <h3 class="fn-h3">能力矩阵</h3>
-        <p class="fn-h3-desc">列名与规格须写全称，勿用「A2」「A3」等缩写；文档中须有可见表标题；格内符号须跟随「支持」「不支持」等文字。</p>
+        <p class="fn-h3-desc">表格应提供清晰的可见标题，列名应完整、明确；若使用符号表示单元格内容，应在表格附近提供图例，说明符号含义。</p>
         <div class="reach-col reach-theme ppt-anchor ppt-anchor--block">
           <div class="llms-anno" aria-label="能力矩阵标注">
-            <div class="an-stage">
+            <div class="an-stage" data-shot="table-matrix-anatomy-2x.png">
+              <button type="button" class="shot-dl" aria-label="下载 2×" title="下载 2×"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.5v7.2M8 9.7 5.4 7.1M8 9.7l2.6-2.6M3.2 12.8h9.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
               <div class="ck-card table-chrome">
                 <table>
                   <caption class="llms-row">表2 场景 × 芯片能力矩阵<span class="llms-pin llms-pin--left" aria-hidden="true"><span class="anno-cap">表标题</span><span class="anno-num">1</span><span class="anno-leader"></span><span class="anno-tip"></span></span></caption>
@@ -1984,41 +2093,40 @@
                       <th scope="col">场景</th>
                       <th scope="col">模型</th>
                       <th scope="col">Atlas 800T 900 A2</th>
-                      <th scope="col">Atlas 800T A3</th>
+                      <th scope="col" class="llms-row">Atlas 800T A3<span class="llms-pin llms-pin--right" aria-hidden="true"><span class="anno-tip"></span><span class="anno-leader"></span><span class="anno-num">2</span><span class="anno-cap">列名与规格</span></span></th>
                     </tr>
                   </thead>
                   <tbody>
                     <tr>
                       <th scope="row">预训练</th>
                       <td>DeepSeek V3</td>
-                      <td><span class="ck"><span aria-hidden="true">✓</span><span class="ck-txt">支持</span></span></td>
-                      <td><span class="ck"><span aria-hidden="true">✓</span><span class="ck-txt">支持</span></span></td>
+                      <td><span class="ck" aria-hidden="true">✓</span></td>
+                      <td><span class="ck" aria-hidden="true">✓</span></td>
                     </tr>
                     <tr>
                       <th scope="row">推理</th>
                       <td>DeepSeek-Janus-Pro</td>
-                      <td><span class="ck-no"><span aria-hidden="true">✗</span><span class="ck-txt">不支持</span></span></td>
-                      <td><span class="ck"><span aria-hidden="true">✓</span><span class="ck-txt">支持</span></span></td>
+                      <td><span class="ck-no" aria-hidden="true">✗</span></td>
+                      <td><span class="ck" aria-hidden="true">✓</span></td>
                     </tr>
                     <tr>
                       <th scope="row">推理</th>
                       <td>Qwen2</td>
-                      <td><span class="ck"><span aria-hidden="true">✓</span><span class="ck-txt">支持</span></span></td>
-                      <td><span class="ck"><span aria-hidden="true">✓</span><span class="ck-txt">支持</span></span></td>
+                      <td><span class="ck" aria-hidden="true">✓</span></td>
+                      <td><span class="ck" aria-hidden="true">✓</span></td>
                     </tr>
                   </tbody>
                 </table>
-                <span class="llms-pin llms-pin--right llms-pin--col" aria-hidden="true"><span class="anno-tip"></span><span class="anno-leader"></span><span class="anno-num">2</span><span class="anno-cap">列名写全</span></span>
-                <span class="llms-pin llms-pin--right llms-pin--status" aria-hidden="true"><span class="anno-tip"></span><span class="anno-leader"></span><span class="anno-num">3</span><span class="anno-cap">表体</span></span>
+                <p class="table-key llms-row"><span class="llms-pin llms-pin--left" aria-hidden="true"><span class="anno-cap">图例说明</span><span class="anno-num">3</span><span class="anno-leader"></span><span class="anno-tip"></span></span><span class="table-key-item"><span class="ck" aria-hidden="true">✓</span>支持</span><span class="table-key-item"><span class="ck-no" aria-hidden="true">✗</span>不支持</span></p>
               </div>
             </div>
             <div class="anno-rule-groups">
               <div class="anno-rule-group">
                 <h4 class="fn-h4">视觉规则</h4>
                 <ol class="llms-anno-legend">
-                  <li><span class="anno-num">1</span><span><strong>表标题</strong><span class="anno-desc">文档中须有可见表标题，写清表格主题。</span></span></li>
-                  <li><span class="anno-num">2</span><span><strong>列名写全</strong><span class="anno-desc">列头与规格写全称，勿用「A2」「A3」等缩写，避免模型无法理解。</span></span></li>
-                  <li><span class="anno-num">3</span><span><strong>表体</strong><span class="anno-desc">单元格内容写清含义；符号后须跟随「支持」「不支持」等文字，空白不得单独表示状态。</span></span></li>
+                  <li><span class="anno-num">1</span><span><strong>表标题</strong><span class="anno-desc">提供可见表标题，明确说明表格主题。</span></span></li>
+                  <li><span class="anno-num">2</span><span><strong>列名与规格</strong><span class="anno-desc">列头及规格名称应使用完整、明确的名称，避免仅使用「A2」「A3」等缩写。</span></span></li>
+                  <li><span class="anno-num">3</span><span><strong>图例说明</strong><span class="anno-desc">单元格使用符号表示状态时，应在表格附近提供图例，明确说明符号含义；避免仅通过空白单元格表示状态。</span></span></li>
                 </ol>
               </div>
             </div>
@@ -2029,9 +2137,8 @@
 
     <section class="section" id="usage">
       <h2>适用边界</h2>
-      <p class="page-lead">适用于呈现具有明确行列关系的规格、能力对照和场景矩阵；不宜将大段正文直接放入表格。</p>
-      <p class="page-lead">多级表头或复杂合并应保证归属清晰，必要时拆成多个简单表，或改用结构规范的 HTML；不要依赖空白、颜色或单一符号表达关键含义。</p>
-      <p class="page-lead">表格与正文及其他格式的同源内容应保持一致，数据更新时同步维护。</p>
+      <p class="page-lead">适用于呈现具有明确行列关系的规格参数、能力对照和场景矩阵等信息；不宜将大段正文直接放入表格。</p>
+      <p class="page-lead">对于多级表头或复杂合并，应确保行列关系及字段归属清晰。必要时可拆分为多个简单表格，或采用结构规范的 HTML 表格实现。避免仅依靠空白、颜色或缺少图例的符号表达关键含义。</p>
     </section>
   </main>
 </div>
@@ -2039,5 +2146,6 @@
 <script src="assets/js/site-config.js"></script>
 <script src="assets/js/site-init.js?v=20261211a"></script>
 <script src="assets/js/module-sidebar.js?v=20261211a"></script>
+<script src="assets/js/shot-2x.js?v=20261216l"></script>
 </body>
 </html>

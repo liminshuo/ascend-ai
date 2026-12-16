@@ -384,7 +384,7 @@
     <section class="section" id="overview">
       <h2>这个 Skill 做什么</h2>
       <p class="page-lead"><strong>面向用户：</strong>GEO、网站运营、研发或运维。</p>
-      <p class="page-lead">检查网站 <code>sitemap.xml</code> 路径清单，识别不可访问、结构异常或发现入口不一致等问题。核验按分项给出档位并收成总体结论。修改建议分三态：足够优秀则切法不改，可给把问题改掉的参考稿；空白只出一套（urlset 或分册，禁止「保持」）；不完善则方案一贴近当前、方案二可更优。对照与处理事项随三态变化。配置落地由研发或运维执行。核验依据见<a href="principles-sitemap.html">提供可发现的 sitemap 路径清单</a>。robots Skill 只核验「有没有声明」；本 Skill 核验清单本体，并对照声明是否指向本文件。</p>
+      <p class="page-lead">检查网站 <code>sitemap.xml</code> 路径清单，识别不可访问、结构异常或发现入口不一致等问题。诊断按分项给出档位并收成总体结论。修改建议按场景 A–J：无 Sitemap 只出分册；有声明但拿不到则先恢复可达；切法合法但组织可优化时先写清建议切法，再问用户按什么逻辑切；有清单且足够优秀时，无改写只写保持现状；只缺 robots 声明不出清单稿；清单正文有改写则保持现状并附优化总结与一个 zip；不完善才方案一贴近当前、方案二可更优。配置落地由研发或运维执行。诊断依据见<a href="principles-sitemap.html">提供可发现的 sitemap 路径清单</a>。robots Skill 只诊断「有没有声明」；本 Skill 诊断清单本体，并对照声明是否指向本文件。</p>
       <h3 class="section-subh">总体诊断档位</h3>
       <p class="page-lead">针对本次诊断。由分项诊断档位与问题优先级收成一档，对应报告开头结论句。</p>
       <table class="probe-table" id="grade-items">
@@ -410,10 +410,10 @@
         </tbody>
       </table>
       <h3 class="section-subh">分项诊断要素</h3>
-      <p class="page-lead">分别核验以下五项，与报告结论表一一对应。站点可以没有 Sitemap；约定路径不存在时记未配置，不向用户索要全站 URL，也不代为补清单。</p>
+      <p class="page-lead">分别诊断以下五项，与报告结论表一一对应。站点可以没有 Sitemap；约定路径不存在时记未配置，不向用户索要全站 URL，也不代为补清单。</p>
       <ol class="bg-list">
         <li><strong>文件可达</strong>：Sitemap 是否可获取、可解析。</li>
-        <li><strong>清单组织方式</strong>：<code>urlset</code> 或 <code>sitemapindex</code>，以及规模与路径簇信号。</li>
+        <li><strong>清单组织方式</strong>：结构（<code>urlset</code> / <code>sitemapindex</code>、规模是否超协议上限）与分册语义（文件名和切分是否对应互斥路径族）。分册文件名用根上 <code>sitemap-{语义}.xml</code>，不要写成 <code>/{栏目}/sitemap.xml</code> 去对齐 llms。不要单列「语义化」。</li>
         <li><strong>URL 协议一致性</strong>：<code>loc</code> 的 http/https 是否与现网访问协议一致。</li>
         <li><strong>时效信号</strong>：<code>lastmod</code> 是否存在、分布是否异常集中或陈旧。</li>
         <li><strong>robots.txt 声明</strong>：robots.txt 是否以绝对 URL 声明本清单。</li>
@@ -446,7 +446,7 @@
           </tr>
           <tr>
             <td><span class="sev sev-miss">未配置</span></td>
-            <td>确认 404，或无正文因而无法核验该项。404 不单独将总体降为尚不完整。</td>
+            <td>确认 404，或无正文因而无法诊断该项。404 不单独将总体降为尚不完整。</td>
           </tr>
         </tbody>
       </table>
@@ -455,20 +455,53 @@
         <thead>
           <tr>
             <th>交付物</th>
-            <th>触发条件</th>
+            <th>触发场景</th>
+            <th>交付物状态</th>
             <th>描述</th>
           </tr>
         </thead>
         <tbody>
           <tr>
             <td>诊断报告</td>
-            <td>每次核验</td>
-            <td>独立 HTML，包含诊断结论、问题说明、修改建议、配置对照和待确认事项，支持 PDF 导出</td>
+            <td>每次诊断</td>
+            <td>必出</td>
+            <td>呈现结论、问题与建议；需改写时附对照；支持导出 PDF。抓取表缺口不另出方案；未诊断地址不写入确定性配置</td>
           </tr>
           <tr>
-            <td>配置调整参考稿</td>
-            <td>现网不完善，或空白且要给结构方案时</td>
-            <td>足够优秀：切法不改，可给把问题改掉的参考稿。空白：只出一套（urlset 或分册），禁止「保持」。不完善：方案一贴近当前，方案二可更优。对照与处理事项随三态变化。未核验地址不写入确定性配置</td>
+            <td rowspan="7">配置调整参考稿</td>
+            <td>无可读文件</td>
+            <td>新出一份</td>
+            <td>只出分册结构；禁止写「保持」；不编造 loc</td>
+          </tr>
+          <tr>
+            <td>有声明但不可达</td>
+            <td>不出清单稿</td>
+            <td>先恢复可达与合法 XML；等 200 再诊断</td>
+          </tr>
+          <tr>
+            <td>现网足够优秀，无需改写</td>
+            <td>不出</td>
+            <td>仅说明保持现状</td>
+          </tr>
+          <tr>
+            <td>只缺 robots 声明</td>
+            <td>不出清单稿</td>
+            <td>切法与正文不改；只写对照与处理事项里的 Sitemap: 行</td>
+          </tr>
+          <tr>
+            <td>切法可保持，需改写清单</td>
+            <td>改写一份</td>
+            <td>保持现状 + 总结 + 一个 zip</td>
+          </tr>
+          <tr>
+            <td>切法合法，组织可优化</td>
+            <td>先问再出</td>
+            <td>先写建议切法，再问按什么逻辑切；未确认不出分册 zip</td>
+          </tr>
+          <tr>
+            <td>现网不完善</td>
+            <td>出两套</td>
+            <td>方案一贴近当前，方案二可更优；每册不超过 50,000 条 URL、未压缩 50 MB</td>
           </tr>
         </tbody>
       </table>
@@ -479,7 +512,7 @@
 
     <section class="section" id="examples">
       <h2>示例报告</h2>
-      <p class="page-lead">以下示例展示实际诊断报告的结构和呈现方式。各站点的诊断结论均依据实际核验结果生成。</p>
+      <p class="page-lead">以下示例展示实际诊断报告的结构和呈现方式。各站点的诊断结论均依据实际诊断结果生成。</p>
       <table class="probe-table">
         <thead>
           <tr>
@@ -495,22 +528,36 @@
             <td>华为云</td>
             <td><a href="https://www.huaweicloud.com/sitemap.xml" target="_blank" rel="noopener">查看 sitemap.xml</a></td>
             <td><span class="sev sev-fair">基本完整</span></td>
-            <td>2026-10-19</td>
+            <td>2026-12-01</td>
             <td><a href="sitemap-audit-huaweicloud.html">查看报告</a></td>
+          </tr>
+          <tr>
+            <td>华为云帮助中心</td>
+            <td><a href="https://support.huaweicloud.com/sitemap.xml" target="_blank" rel="noopener">查看 sitemap.xml</a></td>
+            <td><span class="sev sev-fair">基本完整</span></td>
+            <td>2026-12-01</td>
+            <td><a href="sitemap-audit-huaweicloud-support.html">查看报告</a></td>
           </tr>
           <tr>
             <td>openEuler</td>
             <td><a href="https://www.openeuler.org/sitemap.xml" target="_blank" rel="noopener">查看 sitemap.xml</a></td>
-            <td><span class="sev sev-ok">整体完整</span></td>
-            <td>2026-11-26</td>
+            <td><span class="sev sev-fair">基本完整</span></td>
+            <td>2026-12-01</td>
             <td><a href="sitemap-audit-openeuler.html">查看报告</a></td>
           </tr>
           <tr>
             <td>MindSpore</td>
             <td><a href="https://www.mindspore.cn/sitemap.xml" target="_blank" rel="noopener">查看 sitemap.xml</a></td>
             <td><span class="sev sev-fair">基本完整</span></td>
-            <td>2026-11-26</td>
+            <td>2026-12-01</td>
             <td><a href="sitemap-audit-mindspore.html">查看报告</a></td>
+          </tr>
+          <tr>
+            <td>昇腾社区</td>
+            <td><a href="https://www.hiascend.com/robots.txt" target="_blank" rel="noopener">查看 robots.txt</a></td>
+            <td><span class="sev sev-fair">基本完整</span></td>
+            <td>2026-12-01</td>
+            <td><a href="sitemap-audit-hiascend.html">查看报告</a></td>
           </tr>
         </tbody>
       </table>
@@ -521,7 +568,7 @@
       <ol class="bg-list">
         <li>下载 Skill 包，放入 Agent 可读取的 Skills 目录，例如 <code>.cursor/skills/sitemap-audit/</code>。</li>
         <li>在对话中输入 <code>/sitemap-audit</code>，并提供站点根或 Sitemap URL。只给根地址时，先看 robots 的 <code>Sitemap:</code>，没有再请求 <code>/sitemap.xml</code>。未提供地址时，Agent 会先询问。</li>
-        <li>Agent 完成核验后，生成独立 HTML 诊断报告。建议稿是否出现、出一套还是两套，按现网三态决定。</li>
+        <li>Agent 完成诊断后，生成独立 HTML 诊断报告。建议稿是否出现、出一套还是两套，按现网场景决定。</li>
       </ol>
       <div class="prompt-card" aria-label="用户输入示例">
         <p class="prompt-card-label">输入示例</p>
@@ -534,6 +581,6 @@
 </div>
 
 <script src="assets/js/site-config.js"></script>
-<script src="assets/js/site-init.js?v=20261120c"></script>
+<script src="assets/js/site-init.js?v=20261211a"></script>
 </body>
 </html>

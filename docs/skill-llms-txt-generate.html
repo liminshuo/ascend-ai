@@ -377,7 +377,7 @@
     <section class="section" id="overview">
       <h2>这个 Skill 做什么</h2>
       <p class="page-lead"><strong>面向用户：</strong>GEO、内容运营、研发或运维。</p>
-      <p class="page-lead">检查约定路径下的 <code>llms.txt</code>，识别入口不可读、精选形态及声明缺失等问题。核验按分项给出档位并收成总体结论。修改建议分三态：足够优秀则切法不改，可给把问题改掉的文本建议稿；空白只出一套直接方案（禁止「保持」）；不完善则方案一贴近当前、方案二可更优。对照与处理事项随三态变化。配置落地由研发或运维执行。核验依据见<a href="principles-llms.html">部署 llms.txt 索引目录</a>。Sitemap 不能当作精选索引。</p>
+      <p class="page-lead">检查约定路径下的 <code>llms.txt</code>，识别入口不可读、精选形态及声明缺失等问题。诊断按分项给出档位并收成总体结论。修改建议分三态：足够优秀则切法不改，可给把问题改掉的文本建议稿；空白或不完善要分册时，必须先向用户确认切法，未确认报告不出分册表 / 示意 / zip；确认后空白只出一套（禁止「保持」），不完善方案一贴近当前、分册作为可选方案。对照与处理事项随三态变化。配置落地由研发或运维执行。诊断依据见<a href="principles-llms.html">部署 llms.txt 索引目录</a>。Sitemap 不能当作精选索引。</p>
       <h3 class="section-subh">总体诊断档位</h3>
       <p class="page-lead">针对本次诊断。由分项诊断档位与问题优先级收成一档，对应报告开头结论句。约定路径 404 记未配置，不单独降为尚不完整；403 记不满足，按表收成。</p>
       <table class="probe-table" id="grade-items">
@@ -403,13 +403,13 @@
         </tbody>
       </table>
       <h3 class="section-subh">分项诊断要素</h3>
-      <p class="page-lead">分别核验以下五项，与报告结论表一一对应。</p>
+      <p class="page-lead">分别诊断以下五项，与报告结论表一一对应。</p>
       <ol class="bg-list">
         <li><strong>入口可达</strong>：约定路径 <code>/llms.txt</code> 是否可获取、正文是否可读。</li>
         <li><strong>精选形态</strong>：是否为站点名 + 栏目 + 条目的精选索引，而不是 Sitemap 全量拷贝。</li>
         <li><strong>robots.txt 声明</strong>：是否以绝对 URL 声明本文件。声明不是文件有效的必要条件。</li>
-        <li><strong>索引边界</strong>：是否把 Sitemap 全量当作精选；条目是否可核验。</li>
-        <li><strong>收录范围</strong>：文档站、分册等是否纳入，需业务确认。</li>
+        <li><strong>索引边界</strong>：是否把 Sitemap 全量当作精选；条目是否可诊断。</li>
+        <li><strong>收录范围</strong>：文档站、分册等是否纳入，需业务确认。切法点名的独立 host 须先 GET 该站 <code>/llms.txt</code>，有正文则沿用现网，不得只凭主站 Sitemap 写成待补。分册列命名：根 <code>/llms.txt</code>、同站 <code>/{栏目}/llms.txt</code>、分站点 <code>{host}/llms.txt</code>；不要写成 <code>llms-intl.txt</code>，也不要对齐 Sitemap 的 <code>sitemap-{语义}.xml</code>。</li>
       </ol>
       <h3 class="section-subh">分项诊断档位</h3>
       <p class="page-lead">针对每一项诊断要素，对应结论表。</p>
@@ -439,7 +439,7 @@
           </tr>
           <tr>
             <td><span class="sev sev-miss">未配置</span></td>
-            <td>确认 404，或无正文因而无法核验该项。无正文时精选形态、索引边界记未配置，不得写成已满足。</td>
+            <td>确认 404，或无正文因而无法诊断该项。无正文时精选形态、索引边界记未配置，不得写成已满足。</td>
           </tr>
         </tbody>
       </table>
@@ -448,20 +448,33 @@
         <thead>
           <tr>
             <th>交付物</th>
-            <th>触发条件</th>
+            <th>触发场景</th>
+            <th>交付物状态</th>
             <th>描述</th>
           </tr>
         </thead>
         <tbody>
           <tr>
             <td>诊断报告</td>
-            <td>每次核验</td>
-            <td>独立 HTML，包含诊断结论、问题说明、修改建议、配置对照和待确认事项，支持 PDF 导出</td>
+            <td>每次诊断</td>
+            <td>必出</td>
+            <td>呈现结论、问题与建议；需改写时附对照；支持导出 PDF。仅已诊断绝对 URL，不编造，不把 Sitemap 全量拷入。问题说明五张卡同构 robots：无 <code>.dim-stack</code>，卡头 <code>8px 24px</code>，字段用诊断结果 / 判断依据 / 优化建议</td>
           </tr>
           <tr>
-            <td>配置建议稿</td>
-            <td>现网不完善，或空白且要给结构方案时</td>
-            <td>足够优秀：切法不改，可给把问题改掉的文本建议稿。空白：只出一套（精选单文件或根门户 + 分册），禁止「保持」。不完善：方案一贴近当前，方案二可更优。对照与处理事项随三态变化。仅已核验绝对 URL，不编造，不把 Sitemap 全量拷入</td>
+            <td rowspan="3">配置建议稿</td>
+            <td>现网足够优秀</td>
+            <td>可出文本稿</td>
+            <td>切法不改；需要时只补说明或 robots 的 <code>LLMs.txt:</code> 声明，不出另一套切法</td>
+          </tr>
+          <tr>
+            <td>无可读文件</td>
+            <td>先问再出</td>
+            <td>必须先向用户确认分册逻辑：1 采用建议切法，2 用户指定规则。不要把精选单文件列为分册选项。未确认不出分册表 / zip。对话一次一问。分站点领队表必写，主站测完再问要不要另测。分册列：同站相对路径，分站点写 <code>{host}/llms.txt</code>。总结构只看领队分册表</td>
+          </tr>
+          <tr>
+            <td>现网不完善</td>
+            <td>方案一先出；分册先问</td>
+            <td>方案一贴近当前，只修已证实问题。若要分册，先问切法；确认后方案二才出。对照只写方案一要动的项</td>
           </tr>
         </tbody>
       </table>
@@ -472,7 +485,7 @@
 
     <section class="section" id="examples">
       <h2>示例报告</h2>
-      <p class="page-lead">以下示例展示实际诊断报告的结构和呈现方式。各站点的诊断结论均依据实际核验结果生成。</p>
+      <p class="page-lead">以下示例展示实际诊断报告的结构和呈现方式。各站点的诊断结论均依据实际诊断结果生成。</p>
       <table class="probe-table">
         <thead>
           <tr>
@@ -488,22 +501,29 @@
             <td>华为云</td>
             <td><a href="https://www.huaweicloud.com/llms.txt" target="_blank" rel="noopener">查看 llms.txt</a></td>
             <td><span class="sev sev-p1">尚不完整</span></td>
-            <td>2026-10-19</td>
+            <td>2026-12-01</td>
             <td><a href="llms-audit-huaweicloud.html">查看报告</a></td>
           </tr>
           <tr>
             <td>华为云文档</td>
             <td><a href="https://support.huaweicloud.com/llms.txt" target="_blank" rel="noopener">查看 llms.txt</a></td>
             <td><span class="sev sev-fair">基本完整</span></td>
-            <td>2026-11-26</td>
+            <td>2026-12-01</td>
             <td><a href="llms-audit-support-huaweicloud.html">查看报告</a></td>
           </tr>
           <tr>
             <td>openEuler</td>
             <td><a href="https://www.openeuler.openatom.cn/llms.txt" target="_blank" rel="noopener">查看 llms.txt</a></td>
             <td><span class="sev sev-fair">基本完整</span></td>
-            <td>2026-11-26</td>
+            <td>2026-12-01</td>
             <td><a href="llms-audit-openeuler.html">查看报告</a></td>
+          </tr>
+          <tr>
+            <td>openEuler 文档中心</td>
+            <td><a href="https://docs.openeuler.org/llms.txt" target="_blank" rel="noopener">查看 llms.txt</a></td>
+            <td><span class="sev sev-fair">基本完整</span></td>
+            <td>2026-12-01</td>
+            <td><a href="llms-audit-docs-openeuler.html">查看报告</a></td>
           </tr>
         </tbody>
       </table>
@@ -514,7 +534,7 @@
       <ol class="bg-list">
         <li>下载 Skill 包，放入 Agent 可读取的 Skills 目录，例如 <code>.cursor/skills/llms-txt-generate/</code>。</li>
         <li>在对话中输入 <code>/llms-txt-generate</code>，并提供站点根地址。未提供地址时，Agent 会先询问。Sitemap 由 Skill 自行发现，不必另交。</li>
-        <li>Agent 完成核验后，生成独立 HTML 诊断报告。建议稿是否出现、出一套还是两套，按现网三态决定。</li>
+        <li>Agent 完成诊断后，生成独立 HTML 诊断报告。要分册时先问切法，确认后再出分册稿。建议稿是否出现、出一套还是两套，按现网三态与切法确认决定。</li>
       </ol>
       <div class="prompt-card" aria-label="用户输入示例">
         <p class="prompt-card-label">输入示例</p>
@@ -527,6 +547,6 @@
 </div>
 
 <script src="assets/js/site-config.js"></script>
-<script src="assets/js/site-init.js?v=20261120c"></script>
+<script src="assets/js/site-init.js?v=20261211a"></script>
 </body>
 </html>
