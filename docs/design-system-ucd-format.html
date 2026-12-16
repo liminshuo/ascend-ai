@@ -451,6 +451,27 @@
   #anatomy .ppt-anchor .llms-anno-legend > li > .anno-num {
     margin-top: 2px;
   }
+  #anatomy .ppt-anchor .llms-anno-legend .anno-points {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 8px;
+  }
+  #anatomy .ppt-anchor .llms-anno-legend .anno-points li {
+    display: block;
+    padding-left: 1em;
+    position: relative;
+  }
+  #anatomy .ppt-anchor .llms-anno-legend .anno-points li::before {
+    content: "·";
+    position: absolute;
+    left: 0;
+    color: var(--color-text-secondary);
+  }
+  #anatomy .ppt-anchor .llms-anno-legend .anno-points strong {
+    display: inline;
+  }
   #anatomy .ppt-anchor .llms-anno-legend--dots > li { align-items: flex-start; }
   #anatomy .ppt-anchor .llms-anno-legend--dots .anno-dot {
     flex: 0 0 18px;
@@ -701,15 +722,15 @@
 
     <section class="section" id="definition">
       <h2>原则定义</h2>
-      <p class="page-lead">文档页应在页面上给出指向本页 Markdown 平行稿的真实链接，让人和 Agent 都能打开整页正文，而不是只看到 HTML 排版。</p>
-      <p class="page-lead">入口写在标题附近，文案写清动作（如「打开 Markdown」），默认露出，用 <code>&lt;a href&gt;</code> 指向稳定的 <code>.md</code> 地址。「复制 Markdown」「下载 Markdown」方便人用，不算发现入口。</p>
+      <p class="page-lead">文档页如果提供 Markdown 平行稿，建议设置明确的访问入口，并通过真实链接指向对应的 <code>.md</code> 文件，使人和 Agent 能够直接获取完整的 Markdown 正文。</p>
+      <p class="page-lead">页面可根据用户的使用习惯，将复制 Markdown 作为主要交互入口，并提供打开、下载等辅助操作。其中，打开 Markdown 应提供可直接访问的链接，不应仅依赖复制或下载功能替代。</p>
     </section>
 
     <section class="section" id="types">
       <h2>组件类型</h2>
 
       <div class="principle-example">
-        <h3 class="fn-h3">页级打开 Markdown</h3>
+        <h3 class="fn-h3">页级 Markdown 入口</h3>
         <div class="an-stage">
           <div class="ac-face">
             <p class="ac-face-crumb" aria-hidden="true">
@@ -757,8 +778,8 @@
       <h2>元素拆解</h2>
 
       <div class="principle-example">
-        <h3 class="fn-h3">页级打开 Markdown</h3>
-        <p class="fn-h3-desc">下拉默认展开，作为页内 Markdown 操作入口。</p>
+        <h3 class="fn-h3">页级 Markdown 入口</h3>
+        <p class="fn-h3-desc">页级 Markdown 入口用于提供当前文档的 Markdown 相关操作。以「复制 Markdown」作为主要交互入口，并通过下拉菜单提供打开和下载等辅助操作。</p>
         <div class="reach-col reach-theme ppt-anchor ppt-anchor--block">
           <div class="llms-anno" aria-label="Markdown 入口标注">
             <div class="an-stage">
@@ -780,7 +801,7 @@
                         </button>
                       </div>
                       <div class="ac-face-drop">
-                        <span class="llms-pin llms-pin--right llms-pin--label" aria-hidden="true"><span class="anno-leader"></span><span class="anno-num">1</span><span class="anno-cap">Markdown操作</span></span>
+                        <span class="llms-pin llms-pin--right llms-pin--label" aria-hidden="true"><span class="anno-leader"></span><span class="anno-num">1</span><span class="anno-cap">Markdown 操作</span></span>
                         <a href="#mock-copy-md">复制Markdown内容</a>
                         <a href="https://www.hiascend.com/docs/ascend-c.md">打开Markdown链接</a>
                         <a href="#mock-download-md">下载Markdown文件</a>
@@ -806,7 +827,13 @@
               <div class="anno-rule-group">
                 <h4 class="fn-h4">视觉规则</h4>
                 <ol class="llms-anno-legend">
-                  <li><span class="anno-num">1</span><span><strong>Markdown操作</strong><span class="anno-desc">复制Markdown内容：人要把本页正文粘贴到对话、笔记或工单。</span><span class="anno-desc">打开Markdown链接：人或 Agent 要在浏览器打开本页平行稿。</span><span class="anno-desc">下载Markdown文件：人要本地保存、离线编辑或导入知识库。</span></span></li>
+                  <li><span class="anno-num">1</span><span><strong>Markdown 操作</strong><span class="anno-desc">在页面标题附近提供 Markdown 操作入口，以「复制 Markdown」作为主要交互按钮，并通过下拉菜单提供其他操作：</span>
+                    <ul class="anno-points">
+                      <li><strong>复制 Markdown 内容：</strong> 复制当前页面的完整 Markdown 正文。</li>
+                      <li><strong>打开 Markdown 链接：</strong> 通过真实链接打开当前页面对应的 Markdown 平行稿，供人和 Agent 直接访问。</li>
+                      <li><strong>下载 Markdown 文件：</strong> 将当前页面的 Markdown 正文保存为文件，方便本地使用。</li>
+                    </ul>
+                  </span></li>
                 </ol>
               </div>
             </div>
@@ -817,8 +844,9 @@
 
     <section class="section" id="usage">
       <h2>适用边界</h2>
-      <p class="page-lead">适用于有 Markdown 平行稿的文档页、教程页。入口放在页级标题附近即可；内容块级入口按需增加，不必每段都给。</p>
-      <p class="page-lead">「复制」「下载」可保留给人用，但不要当成 Agent 发现 Markdown 的唯一入口。源码里的 <code>rel="alternate"</code>、<code>llms.txt</code> 属于工程侧，不在本页展开。</p>
+      <p class="page-lead">适用于提供 Markdown 平行稿的文档页、教程页等内容页面。页级 Markdown 入口建议放在页面标题附近，便于用户和 Agent 发现与访问。</p>
+      <p class="page-lead">复制和下载主要用于满足用户的内容使用需求，不能替代指向 Markdown 正文的直接访问链接。</p>
+      <p class="page-lead"><code>rel="alternate"</code>、<code>llms.txt</code> 等属于网站工程侧的 Markdown 发现机制，不属于本原则的页面组件设计范围。</p>
     </section>
   </main>
 </div>

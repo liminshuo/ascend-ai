@@ -168,6 +168,7 @@
     margin-top: var(--space-stack, 16px);
   }
   :is(#types, #anatomy) .an-stage {
+    position: relative;
     margin: 0;
     padding: 24px;
     background: #f4f4f5;
@@ -177,6 +178,30 @@
     box-sizing: border-box;
     overflow: visible;
   }
+  .shot-dl {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 8;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid var(--color-border, #dcdcdc);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--color-text);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    cursor: pointer;
+  }
+  .shot-dl svg { display: block; }
+  .shot-dl:hover { background: var(--color-bg, #f5f6f8); }
+  .shot-dl:disabled { opacity: 0.65; cursor: wait; }
+  :is(#types, #anatomy) .an-stage:hover > .shot-dl,
+  :is(#types, #anatomy) .an-stage:focus-within > .shot-dl { display: inline-flex; }
+  :is(#types, #anatomy) .an-stage.is-shot-exporting > .shot-dl { display: none !important; }
   #types .an-stage > .an-chrome,
   #anatomy .an-stage > .anchor-card,
   #anatomy .an-stage > .an-chrome {
@@ -857,7 +882,7 @@
     margin: 0 0 8px;
     font-size: 14px;
     line-height: 22px;
-    font-weight: 650;
+    font-weight: 400;
   }
   #anatomy .ctrl-chrome--progress .num-bar-track {
     position: relative;
@@ -913,8 +938,8 @@
 
     <section class="section" id="definition">
       <h2>原则定义</h2>
-      <p class="page-lead">进度、滑块和评分等控件，若当前值或状态只靠图形填充、滑块位置或星标表达，AI Agent 难以准确识别。</p>
-      <p class="page-lead">用途、数值、单位与统计口径须写成可读文本或语义属性；图形控件只作视觉辅助。</p>
+      <p class="page-lead">进度、滑块和评分等控件常用于表达数值、状态或评价结果，但如果当前值或状态仅通过图形填充、滑块位置或星标呈现，不利于 AI Agent 准确识别其含义。</p>
+      <p class="page-lead">建议通过可读取的文字或语义属性，明确控件的用途、当前值及必要的单位和统计口径；图形控件仅作为视觉辅助。</p>
     </section>
 
     <section class="section" id="types">
@@ -922,7 +947,8 @@
 
       <div class="principle-example">
         <h3 class="fn-h3">进度</h3>
-        <div class="an-stage">
+        <div class="an-stage" data-shot="ctrl-progress-2x.png">
+          <button type="button" class="shot-dl" aria-label="下载 2×" title="下载 2×"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.5v7.2M8 9.7 5.4 7.1M8 9.7l2.6-2.6M3.2 12.8h9.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           <div class="ck-card ctrl-chrome">
             <div class="num-face-inner">
               <p class="num-face-label">训练进度 60% · 已完成 3/5 步</p>
@@ -934,7 +960,8 @@
 
       <div class="principle-example">
         <h3 class="fn-h3">滑块</h3>
-        <div class="an-stage">
+        <div class="an-stage" data-shot="ctrl-slider-2x.png">
+          <button type="button" class="shot-dl" aria-label="下载 2×" title="下载 2×"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.5v7.2M8 9.7 5.4 7.1M8 9.7l2.6-2.6M3.2 12.8h9.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           <div class="ck-card ctrl-chrome">
             <div class="num-face-inner">
               <p class="num-face-label">批大小：8</p>
@@ -946,7 +973,8 @@
 
       <div class="principle-example">
         <h3 class="fn-h3">评分</h3>
-        <div class="an-stage">
+        <div class="an-stage" data-shot="ctrl-rating-2x.png">
+          <button type="button" class="shot-dl" aria-label="下载 2×" title="下载 2×"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.5v7.2M8 9.7 5.4 7.1M8 9.7l2.6-2.6M3.2 12.8h9.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           <div class="ck-card ctrl-chrome">
             <div class="num-face-inner">
               <div class="st-stars" aria-hidden="true">★★★★☆</div>
@@ -962,10 +990,11 @@
 
       <div class="principle-example">
         <h3 class="fn-h3">进度</h3>
-        <p class="fn-h3-desc">进度由可读数值文案与进度条构成。百分比、步骤数等口径须写成可见文字；进度条只作辅助。</p>
+        <p class="fn-h3-desc">进度由数值文案与进度条构成。应通过可见文字明确当前进度及其统计口径，进度条仅作为比例的视觉辅助。</p>
         <div class="reach-col reach-theme ppt-anchor ppt-anchor--block">
           <div class="llms-anno" aria-label="进度标注">
-            <div class="an-stage">
+            <div class="an-stage" data-shot="ctrl-progress-anatomy-2x.png">
+              <button type="button" class="shot-dl" aria-label="下载 2×" title="下载 2×"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.5v7.2M8 9.7 5.4 7.1M8 9.7l2.6-2.6M3.2 12.8h9.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
               <div class="ck-card ctrl-chrome ctrl-chrome--progress">
                 <p class="num-face-label llms-row"><span class="llms-pin llms-pin--left" aria-hidden="true"><span class="anno-cap">数值文案</span><span class="anno-num">1</span><span class="anno-leader"></span><span class="anno-tip"></span></span>训练进度 60% · 已完成 3/5 步</p>
                 <div class="num-bar-track" aria-hidden="true">
@@ -978,8 +1007,8 @@
               <div class="anno-rule-group">
                 <h4 class="fn-h4">视觉规则</h4>
                 <ol class="llms-anno-legend">
-                  <li><span class="anno-num">1</span><span><strong>数值文案</strong><span class="anno-desc">写出当前进度及必要单位或总量（如百分比、已完成步数）。</span></span></li>
-                  <li><span class="anno-num">2</span><span><strong>进度条</strong><span class="anno-desc">仅辅助展示比例，不单独承载可读数值。</span></span></li>
+                  <li><span class="anno-num">1</span><span><strong>数值文案</strong><span class="anno-desc">明确标注当前进度及必要的单位或总量，如百分比、已完成步数。</span></span></li>
+                  <li><span class="anno-num">2</span><span><strong>进度条</strong><span class="anno-desc">仅辅助展示进度比例，不单独承载当前数值。</span></span></li>
                 </ol>
               </div>
             </div>
@@ -989,10 +1018,11 @@
 
       <div class="principle-example">
         <h3 class="fn-h3">滑块</h3>
-        <p class="fn-h3-desc">滑块由当前值文案与滑轨构成。须写出参数名与数值；滑块图形只作辅助。</p>
+        <p class="fn-h3-desc">滑块由参数名称、当前值与滑轨构成。应通过可见文字明确参数含义及当前取值，滑轨仅作为数值调整的视觉辅助。</p>
         <div class="reach-col reach-theme ppt-anchor ppt-anchor--block">
           <div class="llms-anno" aria-label="滑块标注">
-            <div class="an-stage">
+            <div class="an-stage" data-shot="ctrl-slider-anatomy-2x.png">
+              <button type="button" class="shot-dl" aria-label="下载 2×" title="下载 2×"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.5v7.2M8 9.7 5.4 7.1M8 9.7l2.6-2.6M3.2 12.8h9.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
               <div class="ck-card ctrl-chrome ctrl-chrome--slider">
                 <p class="num-face-label llms-row"><span class="llms-pin llms-pin--left" aria-hidden="true"><span class="anno-cap">当前值</span><span class="anno-num">1</span><span class="anno-leader"></span><span class="anno-tip"></span></span>批大小：8</p>
                 <div class="num-slider-track" aria-hidden="true">
@@ -1005,8 +1035,8 @@
               <div class="anno-rule-group">
                 <h4 class="fn-h4">视觉规则</h4>
                 <ol class="llms-anno-legend">
-                  <li><span class="anno-num">1</span><span><strong>当前值</strong><span class="anno-desc">写成「参数名：数值」，必要时标注单位或可调范围，并随拖动同步更新。</span></span></li>
-                  <li><span class="anno-num">2</span><span><strong>滑轨</strong><span class="anno-desc">仅辅助表达位置，不单独承载可读数值。</span></span></li>
+                  <li><span class="anno-num">1</span><span><strong>当前值</strong><span class="anno-desc">使用「参数名：数值」明确标注当前取值，必要时补充单位或可调范围，并随滑块调整同步更新。</span></span></li>
+                  <li><span class="anno-num">2</span><span><strong>滑轨</strong><span class="anno-desc">仅辅助表达数值的相对位置，不单独承载当前值。</span></span></li>
                 </ol>
               </div>
             </div>
@@ -1016,10 +1046,11 @@
 
       <div class="principle-example">
         <h3 class="fn-h3">评分</h3>
-        <p class="fn-h3-desc">评分由分值文案与星形装饰构成。须写出分数及人数等统计口径；星标只作视觉辅助。</p>
+        <p class="fn-h3-desc">评分由分值文案与星标构成。应通过可见文字明确评分结果及评价统计口径，星标仅作为评分等级的视觉辅助。</p>
         <div class="reach-col reach-theme ppt-anchor ppt-anchor--block">
           <div class="llms-anno" aria-label="评分标注">
-            <div class="an-stage">
+            <div class="an-stage" data-shot="ctrl-rating-anatomy-2x.png">
+              <button type="button" class="shot-dl" aria-label="下载 2×" title="下载 2×"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.5v7.2M8 9.7 5.4 7.1M8 9.7l2.6-2.6M3.2 12.8h9.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
               <div class="ck-card ctrl-chrome">
                 <div class="num-face-inner">
                   <div class="st-stars llms-row" aria-hidden="true"><span class="llms-pin llms-pin--left" aria-hidden="true"><span class="anno-cap">星标</span><span class="anno-num">1</span><span class="anno-leader"></span><span class="anno-tip"></span></span>★★★★☆</div>
@@ -1031,8 +1062,8 @@
               <div class="anno-rule-group">
                 <h4 class="fn-h4">视觉规则</h4>
                 <ol class="llms-anno-legend">
-                  <li><span class="anno-num">1</span><span><strong>星标</strong><span class="anno-desc">仅作视觉辅助，不单独承载可读分值。</span></span></li>
-                  <li><span class="anno-num">2</span><span><strong>分值文案</strong><span class="anno-desc">写成可读分数与统计口径（如人数、评价次数）。</span></span></li>
+                  <li><span class="anno-num">1</span><span><strong>星标</strong><span class="anno-desc">仅作为评分等级的视觉辅助，不单独承载评分结果。</span></span></li>
+                  <li><span class="anno-num">2</span><span><strong>分值文案</strong><span class="anno-desc">明确标注评分数值及必要的统计口径，如评价人数或评价次数。</span></span></li>
                 </ol>
               </div>
             </div>
@@ -1052,5 +1083,6 @@
 <script src="assets/js/site-config.js"></script>
 <script src="assets/js/site-init.js?v=20261211a"></script>
 <script src="assets/js/module-sidebar.js?v=20261211a"></script>
+<script src="assets/js/shot-2x.js?v=20261216r"></script>
 </body>
 </html>

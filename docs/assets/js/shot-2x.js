@@ -26,7 +26,9 @@
 
   function fontOf(el) {
     var cs = getComputedStyle(el);
-    return cs.fontWeight + " " + cs.fontSize + " " + cs.fontFamily;
+    var weight = cs.fontWeight;
+    if (weight === "650") weight = "600";
+    return weight + " " + cs.fontSize + " " + cs.fontFamily;
   }
 
   function roundPath(ctx, x, y, w, h, r) {
@@ -120,6 +122,47 @@
     if (rbr > 0) corner(b.x + b.w - rbr, b.y + b.h - rbr, rbr, 0, Math.PI * 0.5, Math.max(bw, rw), cs.borderBottomColor);
     if (rbl > 0) corner(b.x + rbl, b.y + b.h - rbl, rbl, Math.PI * 0.5, Math.PI, Math.max(bw, lw), cs.borderBottomColor);
     ctx.restore();
+  }
+
+  function letterSpacingOf(el) {
+    var raw = getComputedStyle(el).letterSpacing;
+    if (!raw || raw === "normal") return 0;
+    return parseFloat(raw) || 0;
+  }
+
+  function fillTextSpaced(ctx, text, x, y, spacing) {
+    if (!text) return;
+    if (!spacing) {
+      ctx.fillText(text, x, y);
+      return;
+    }
+    for (var i = 0; i < text.length; i++) {
+      ctx.fillText(text[i], x, y);
+      x += ctx.measureText(text[i]).width + spacing;
+    }
+  }
+
+  function paintTextNodeChars(ctx, node, el, origin) {
+    var text = node.textContent;
+    if (!text || !text.trim()) return;
+    var cs = getComputedStyle(el);
+    ctx.fillStyle = cs.color;
+    ctx.font = fontOf(el);
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    var range = document.createRange();
+    for (var i = 0; i < text.length; i++) {
+      if (text[i] === "\n") continue;
+      range.setStart(node, i);
+      range.setEnd(node, i + 1);
+      var r = range.getBoundingClientRect();
+      if (!r.width && !r.height) continue;
+      ctx.fillText(
+        text[i],
+        r.left - origin.left,
+        r.top - origin.top + r.height / 2
+      );
+    }
   }
 
   function drawCenteredText(ctx, text, x, y, el) {
@@ -402,6 +445,13 @@
       row = el.closest("td") || el.closest(".table-key-item") || el;
     } else if (el.classList.contains("table-key-item") || el.tagName === "TH" || el.tagName === "TD" || el.tagName === "CAPTION") {
       row = el;
+    } else if (
+      el.classList.contains("num-face-label") ||
+      el.classList.contains("st-rate") ||
+      el.classList.contains("st-stars") ||
+      el.classList.contains("anno-cap")
+    ) {
+      row = el;
     }
     if (!row) return null;
     var b = box(row, origin);
@@ -489,31 +539,7 @@
     });
     el.childNodes.forEach(function (n) {
       if (n.nodeType !== 3) return;
-      var text = n.textContent;
-      if (!text || !text.trim()) return;
-      var range = document.createRange();
-      range.selectNodeContents(n);
-      var rects = range.getClientRects();
-      if (!rects.length) return;
-      ctx.fillStyle = cs.color;
-      ctx.font = fontOf(el);
-      ctx.textAlign = "left";
-      var midY = textMidY(el, origin);
-      ctx.textBaseline = midY != null ? "middle" : "top";
-      var parts = text.split("\n");
-      var ri = 0;
-      for (var i = 0; i < parts.length; i++) {
-        if (i === parts.length - 1 && parts[i] === "") continue;
-        var r = rects[ri++];
-        if (!r) break;
-        if (parts[i]) {
-          ctx.fillText(
-            parts[i],
-            r.left - origin.left,
-            midY != null ? midY : r.top - origin.top
-          );
-        }
-      }
+      paintTextNodeChars(ctx, n, el, origin);
     });
     if (clipKids) ctx.restore();
   }
@@ -629,7 +655,11 @@
         ctx.fill();
         drawCenteredText(ctx, ownText(num), n.x + n.w / 2, n.y + n.h / 2, num);
       }
-      if (cap) drawLeftText(ctx, ownText(cap) || cap.textContent.trim(), box(cap, origin), cap);
+      if (cap) {
+        cap.childNodes.forEach(function (n) {
+          if (n.nodeType === 3) paintTextNodeChars(ctx, n, cap, origin);
+        });
+      }
     });
 
     return canvas;
@@ -719,7 +749,7 @@
       stage.classList.remove("is-shot-exporting");
       btn.disabled = false;
     };
-    if (stage.querySelector(".icon-chrome, .color-chrome, .table-chrome, .code-chrome")) {
+    if (stage.querySelector(".icon-chrome, .color-chrome, .table-chrome, .code-chrome, .ctrl-chrome")) {
       var svgs = [].filter.call(stage.querySelectorAll("svg"), function (s) {
         return !s.closest(".shot-dl");
       });
@@ -777,4 +807,8 @@
     e.stopPropagation();
     captureNum(num);
   });
+
+  window.__shotPaintStage = function (stage) {
+    return paintChromeStage(stage, new Map());
+  };
 })();
