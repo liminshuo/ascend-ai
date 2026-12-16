@@ -772,7 +772,7 @@
     document.querySelectorAll("#mechanism .reach-chart--h").forEach(function (chart, i) {
       layoutChartH(chart, "rc-arr-h-" + i);
     });
-    document.querySelectorAll("#practices .ppt-dual, #vendor-analysis .ppt-dual").forEach(layoutDual);
+    document.querySelectorAll("#practices .ppt-dual, #vendor-analysis .ppt-dual, #anatomy .ppt-dual").forEach(layoutDual);
     document.querySelectorAll("#practices .ppt-hier:has(.ppt-dual-shot--vecprog)").forEach(layoutImgdocCallout);
     document.querySelectorAll("#practices .llms-dual").forEach(layoutLlmsJump);
     document.querySelectorAll("#practices .ssr-pair, #stages .ssr-pair").forEach(layoutSsrPair);
@@ -821,7 +821,7 @@
     document.querySelectorAll("#stages .ssr-pair").forEach(function (el) {
       new ResizeObserver(layout).observe(el);
     });
-    document.querySelectorAll("#vendor-analysis .ppt-dual, #practices .ppt-dual").forEach(function (el) {
+    document.querySelectorAll("#vendor-analysis .ppt-dual, #practices .ppt-dual, #anatomy .ppt-dual").forEach(function (el) {
       new ResizeObserver(layout).observe(el);
     });
     document.querySelectorAll("#mechanism .reach-chart--h").forEach(function (el) {

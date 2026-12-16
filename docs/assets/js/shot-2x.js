@@ -26,6 +26,7 @@
 
   function fontOf(el) {
     var cs = getComputedStyle(el);
+    if (cs.font && cs.font !== "inherit") return cs.font;
     var weight = cs.fontWeight;
     if (weight === "650") weight = "600";
     return weight + " " + cs.fontSize + " " + cs.fontFamily;
@@ -149,7 +150,8 @@
     ctx.fillStyle = cs.color;
     ctx.font = fontOf(el);
     ctx.textAlign = "left";
-    ctx.textBaseline = "middle";
+    ctx.textBaseline = "top";
+    var fs = parseFloat(cs.fontSize) || 14;
     var range = document.createRange();
     for (var i = 0; i < text.length; i++) {
       if (text[i] === "\n") continue;
@@ -160,7 +162,7 @@
       ctx.fillText(
         text[i],
         r.left - origin.left,
-        r.top - origin.top + r.height / 2
+        r.top - origin.top + Math.max(0, (r.height - fs) / 2)
       );
     }
   }
@@ -301,6 +303,48 @@
     });
   }
 
+  function paintHeroEllipsis(ctx, el, origin) {
+    var cs = getComputedStyle(el, "::after");
+    if (!cs || !cs.content || cs.content === "none") return;
+    var b = box(el, origin);
+    var h = parseFloat(cs.height) || 28;
+    var inset = 8;
+    var x = b.x + inset;
+    var w = Math.max(0, b.w - inset * 2);
+    var y = b.y + b.h - h;
+    var grad = ctx.createLinearGradient(0, y, 0, y + h);
+    grad.addColorStop(0, "rgba(221, 242, 252, 0)");
+    grad.addColorStop(0.45, "rgba(221, 242, 252, 0.92)");
+    grad.addColorStop(0.7, "#ddf2fc");
+    ctx.fillStyle = grad;
+    ctx.fillRect(x, y, w, h);
+    var text = cs.content.replace(/^["']|["']$/g, "");
+    if (!text) return;
+    ctx.fillStyle = getComputedStyle(el).color || "#191919";
+    ctx.font = fontOf(el);
+    ctx.textAlign = "left";
+    ctx.textBaseline = "top";
+    ctx.fillText(text, x, y + (parseFloat(cs.paddingTop) || 10));
+  }
+
+  function paintLeaderTip(ctx, el, origin) {
+    var pin = el.closest(".llms-pin");
+    if (!pin) return;
+    var right = pin.classList.contains("llms-pin--right");
+    var cs = getComputedStyle(el, right ? "::before" : "::after");
+    var content = cs && cs.content;
+    if (!content || content === "none") return;
+    var s = box(el, origin);
+    var tw = parseFloat(cs.width) || 5;
+    var th = parseFloat(cs.height) || 5;
+    var cx = right ? s.x : s.x + s.w;
+    var cy = s.y + s.h / 2;
+    ctx.fillStyle = cs.backgroundColor && !transparent(cs.backgroundColor) ? cs.backgroundColor : getComputedStyle(pin).color || "#191919";
+    ctx.beginPath();
+    ctx.arc(cx, cy, Math.min(tw, th) / 2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
   function paintLlmsPin(ctx, pin, origin) {
     var ink = getComputedStyle(pin).color || "#191919";
     var leader = pin.querySelector(".anno-leader");
@@ -330,6 +374,61 @@
 
   function transparent(bg) {
     return !bg || bg === "transparent" || bg === "rgba(0, 0, 0, 0)";
+  }
+
+  function gradientFromCss(ctx, img, b) {
+    var inner = String(img).replace(/^.*linear-gradient\(/, "").replace(/\)\s*$/, "");
+    var deg = 180;
+    var dm = inner.match(/^(-?\d+(?:\.\d+)?)deg,\s*/);
+    if (dm) {
+      deg = parseFloat(dm[1]);
+      inner = inner.slice(dm[0].length);
+    }
+    var stops = inner.split(/,(?![^(]*\))/);
+    var rad = ((deg - 90) * Math.PI) / 180;
+    var cx = b.x + b.w / 2;
+    var cy = b.y + b.h / 2;
+    var len = Math.abs(b.w * Math.cos(rad)) + Math.abs(b.h * Math.sin(rad));
+    var g = ctx.createLinearGradient(
+      cx - (Math.cos(rad) * len) / 2,
+      cy - (Math.sin(rad) * len) / 2,
+      cx + (Math.cos(rad) * len) / 2,
+      cy + (Math.sin(rad) * len) / 2
+    );
+    var ok = false;
+    stops.forEach(function (s, i) {
+      s = s.trim();
+      var m = s.match(/^(rgba?\([^)]+\)|hsla?\([^)]+\)|#[0-9a-fA-F]+)\s*(-?\d+(?:\.\d+)?)?%?/);
+      if (!m) return;
+      var t = m[2] !== undefined && m[2] !== "" ? parseFloat(m[2]) / 100 : i / Math.max(1, stops.length - 1);
+      t = Math.max(0, Math.min(1, t));
+      g.addColorStop(t, m[1]);
+      ok = true;
+    });
+    return ok ? g : null;
+  }
+
+  function paintFill(ctx, b, radius, cs) {
+    var shadow = cs.boxShadow;
+    if (shadow && shadow !== "none") {
+      var sm = shadow.match(
+        /(-?\d+(?:\.\d+)?)px\s+(-?\d+(?:\.\d+)?)px\s+(-?\d+(?:\.\d+)?)px(?:\s+(-?\d+(?:\.\d+)?)px)?\s+(rgba?\([^)]+\)|hsla?\([^)]+\)|#[0-9a-fA-F]+)/
+      );
+      if (sm) {
+        ctx.save();
+        ctx.shadowOffsetX = parseFloat(sm[1]);
+        ctx.shadowOffsetY = parseFloat(sm[2]);
+        ctx.shadowBlur = parseFloat(sm[3]);
+        ctx.shadowColor = sm[5];
+        fillRound(ctx, b.x, b.y, b.w, b.h, radius, "#fff");
+        ctx.restore();
+      }
+    }
+    var fill = null;
+    var img = cs.backgroundImage;
+    if (img && img.indexOf("linear-gradient") >= 0) fill = gradientFromCss(ctx, img, b);
+    if (!fill && !transparent(cs.backgroundColor)) fill = cs.backgroundColor;
+    if (fill) fillRound(ctx, b.x, b.y, b.w, b.h, radius, fill);
   }
 
   var SVG_STYLE_PROPS = [
@@ -367,8 +466,16 @@
     var w = parseFloat(cs.width) || svg.getBoundingClientRect().width;
     var h = parseFloat(cs.height) || svg.getBoundingClientRect().height;
     clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
-    clone.setAttribute("viewBox", svg.getAttribute("viewBox") || "0 0 24 24");
-    clone.setAttribute("preserveAspectRatio", "xMidYMid meet");
+    var vb = svg.getAttribute("viewBox");
+    if (!vb) {
+      try {
+        var bb = svg.getBBox();
+        if (bb && bb.width && bb.height) vb = bb.x + " " + bb.y + " " + bb.width + " " + bb.height;
+      } catch (e) {}
+      if (!vb) vb = "0 0 " + w + " " + h;
+    }
+    clone.setAttribute("viewBox", vb);
+    clone.setAttribute("preserveAspectRatio", svg.getAttribute("preserveAspectRatio") || "none");
     clone.setAttribute("width", String(w));
     clone.setAttribute("height", String(h));
     clone.style.margin = "0";
@@ -467,8 +574,11 @@
       paintSvg(ctx, el, origin, svgImgs && svgImgs.get(el));
       return;
     }
-    if (el.classList.contains("llms-pin")) return;
     var b = box(el, origin);
+    if (el.tagName.toLowerCase() === "img") {
+      paintFittedImage(ctx, el, b);
+      return;
+    }
     var radius = parseFloat(cs.borderTopLeftRadius) || 0;
     if (cs.borderTopLeftRadius.indexOf("%") >= 0) {
       radius = Math.min(b.w, b.h) * (parseFloat(cs.borderTopLeftRadius) / 100);
@@ -508,9 +618,7 @@
       }
       paintBoxFrame(ctx, b, cs);
     } else {
-      if (!transparent(cs.backgroundColor) && b.w > 0 && b.h > 0) {
-        fillRound(ctx, b.x, b.y, b.w, b.h, radius, cs.backgroundColor);
-      }
+      if (b.w > 0 && b.h > 0) paintFill(ctx, b, radius, cs);
       var bw = parseFloat(cs.borderTopWidth) || 0;
       if (bw > 0 && cs.borderTopStyle && cs.borderTopStyle !== "none" && b.w > 0 && b.h > 0) {
         ctx.save();
@@ -528,7 +636,7 @@
         ctx.restore();
       }
     }
-    var clipKids = radius > 0 && (cs.overflow === "hidden" || cs.overflowX === "hidden");
+    var clipKids = cs.overflow === "hidden" || cs.overflowX === "hidden" || cs.overflowY === "hidden";
     if (clipKids) {
       ctx.save();
       roundPath(ctx, b.x, b.y, b.w, b.h, radius);
@@ -541,6 +649,8 @@
       if (n.nodeType !== 3) return;
       paintTextNodeChars(ctx, n, el, origin);
     });
+    if (el.classList.contains("anno-leader")) paintLeaderTip(ctx, el, origin);
+    if (el.classList.contains("ppt-dual-block--hero")) paintHeroEllipsis(ctx, el, origin);
     if (clipKids) ctx.restore();
   }
 
@@ -566,9 +676,8 @@
     [].forEach.call(stage.children, function (child) {
       paintChromeTree(ctx, child, origin, svgImgs);
     });
-    stage.querySelectorAll(".llms-pin").forEach(function (pin) {
-      if (pin.closest(".shot-dl")) return;
-      paintLlmsPin(ctx, pin, origin);
+    stage.querySelectorAll(".ac-face-menu").forEach(function (menu) {
+      paintChromeTree(ctx, menu, origin, svgImgs);
     });
     return canvas;
   }
@@ -734,6 +843,35 @@
     downloadCanvas(canvas, "carousel-anno-" + label + "-2x.png");
   }
 
+  function paintFittedImage(ctx, el, b) {
+    if (!el.naturalWidth || b.w <= 0 || b.h <= 0) return;
+    var fit = (getComputedStyle(el).objectFit || "fill").toLowerCase();
+    var nw = el.naturalWidth;
+    var nh = el.naturalHeight;
+    var dx = b.x;
+    var dy = b.y;
+    var dw = b.w;
+    var dh = b.h;
+    if (fit === "contain" || fit === "cover") {
+      var scale = fit === "contain" ? Math.min(b.w / nw, b.h / nh) : Math.max(b.w / nw, b.h / nh);
+      dw = nw * scale;
+      dh = nh * scale;
+      dx = b.x + (b.w - dw) / 2;
+      dy = b.y + (b.h - dh) / 2;
+    } else if (fit === "none") {
+      dw = nw;
+      dh = nh;
+      dx = b.x + (b.w - dw) / 2;
+      dy = b.y + (b.h - dh) / 2;
+    }
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(b.x, b.y, b.w, b.h);
+    ctx.clip();
+    ctx.drawImage(el, dx, dy, dw, dh);
+    ctx.restore();
+  }
+
   function captureStage(stage, btn) {
     stage.classList.add("is-shot-exporting");
     btn.disabled = true;
@@ -749,15 +887,18 @@
       stage.classList.remove("is-shot-exporting");
       btn.disabled = false;
     };
-    if (stage.querySelector(".icon-chrome, .color-chrome, .table-chrome, .code-chrome, .ctrl-chrome")) {
+    if (stage.querySelector(".icon-chrome, .color-chrome, .table-chrome, .code-chrome, .ctrl-chrome, .hier-chrome, .ac-face, .ppt-dual")) {
       var svgs = [].filter.call(stage.querySelectorAll("svg"), function (s) {
         return !s.closest(".shot-dl");
       });
-      Promise.all(svgs.map(loadSvgImage))
-        .then(function (imgs) {
+      var photos = [].filter.call(stage.querySelectorAll("img"), function (i) {
+        return !i.closest(".shot-dl");
+      });
+      Promise.all(svgs.map(loadSvgImage).concat(photos.map(waitImage)))
+        .then(function (loaded) {
           var map = new Map();
           svgs.forEach(function (s, i) {
-            map.set(s, imgs[i]);
+            map.set(s, loaded[i]);
           });
           done(paintChromeStage(stage, map));
         })

@@ -169,6 +169,7 @@
     margin-top: var(--space-stack, 16px);
   }
   :is(#types, #anatomy) .an-stage {
+    position: relative;
     margin: 0;
     padding: 24px;
     background: #f4f4f5;
@@ -178,6 +179,30 @@
     box-sizing: border-box;
     overflow: visible;
   }
+  .shot-dl {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 8;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid var(--color-border, #dcdcdc);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--color-text);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    cursor: pointer;
+  }
+  .shot-dl svg { display: block; }
+  .shot-dl:hover { background: var(--color-bg, #f5f6f8); }
+  .shot-dl:disabled { opacity: 0.65; cursor: wait; }
+  :is(#types, #anatomy) .an-stage:hover > .shot-dl,
+  :is(#types, #anatomy) .an-stage:focus-within > .shot-dl { display: inline-flex; }
+  :is(#types, #anatomy) .an-stage.is-shot-exporting > .shot-dl { display: none !important; }
   #types .an-stage > .an-chrome,
   #anatomy .an-stage > .anchor-card,
   #anatomy .an-stage > .an-chrome {
@@ -842,8 +867,8 @@
 
     <section class="section" id="definition">
       <h2>原则定义</h2>
-      <p class="page-lead">标题层级用于表达页面主题、层次与从属关系。仅靠字号、粗细或排版区分，或使用「概述」「介绍」等空泛标题，AI Agent 难以准确识别结构与章节意图。</p>
-      <p class="page-lead">须使用规范的标题标签、连续的层级，以及描述性、面向任务或概念的标题文案，便于定位与引用。</p>
+      <p class="page-lead">标题层级用于表达页面主题、章节结构与内容从属关系。仅依靠字号、粗细或排版区分标题，或者使用「概述」「介绍」等缺乏具体指向的标题，不利于 AI Agent 准确识别页面结构与章节意图。</p>
+      <p class="page-lead">建议使用规范的 HTML 标题标签表达层级关系，并保持标题层级连续、从属清晰。同时，标题文案应具体、明确，能够概括对应章节的主题或内容，便于 AI Agent 定位、理解与引用。</p>
     </section>
 
     <section class="section" id="types">
@@ -851,7 +876,8 @@
 
       <div class="principle-example">
         <h3 class="fn-h3">级别标题</h3>
-        <div class="an-stage">
+        <div class="an-stage" data-shot="hier-level-2x.png">
+          <button type="button" class="shot-dl" aria-label="下载 2×" title="下载 2×"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.5v7.2M8 9.7 5.4 7.1M8 9.7l2.6-2.6M3.2 12.8h9.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           <div class="ck-card hier-chrome">
             <div class="hd-skel">
               <div class="hd-skel-block">
@@ -897,7 +923,8 @@
 
       <div class="principle-example">
         <h3 class="fn-h3">编号标题</h3>
-        <div class="an-stage">
+        <div class="an-stage" data-shot="hier-num-2x.png">
+          <button type="button" class="shot-dl" aria-label="下载 2×" title="下载 2×"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.5v7.2M8 9.7 5.4 7.1M8 9.7l2.6-2.6M3.2 12.8h9.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           <div class="ck-card hier-chrome">
             <div class="hd-skel hd-skel-num">
               <div class="hd-skel-block">
@@ -947,10 +974,11 @@
 
       <div class="principle-example">
         <h3 class="fn-h3">级别标题</h3>
-        <p class="fn-h3-desc">层级由标题标签表达；字号仅作视觉呈现。标题文案须具体可描述，反映下方内容意图。</p>
+        <p class="fn-h3-desc">级别标题通过 H1、H2、H3 等标题标签表达内容层级，字号和字重用于辅助呈现视觉层次。标题文案应具体、明确，能够反映对应章节的主题与内容。</p>
         <div class="reach-col reach-theme ppt-anchor ppt-anchor--block">
           <div class="llms-anno" aria-label="级别标题标注">
-            <div class="an-stage">
+            <div class="an-stage" data-shot="hier-level-anatomy-2x.png">
+              <button type="button" class="shot-dl" aria-label="下载 2×" title="下载 2×"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.5v7.2M8 9.7 5.4 7.1M8 9.7l2.6-2.6M3.2 12.8h9.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
               <div class="ck-card hier-chrome">
                 <div class="hd-skel">
                   <div class="hd-skel-block">
@@ -996,9 +1024,17 @@
               <div class="anno-rule-group">
                 <h4 class="fn-h4">视觉规则</h4>
                 <ol class="llms-anno-legend">
-                  <li><span class="anno-num">1</span><span><strong>H1</strong><span class="anno-desc">页面主旨标题；文案具体，不使用「概述」等空泛词。</span></span></li>
-                  <li><span class="anno-num">2</span><span><strong>H2</strong><span class="anno-desc">一级分节；与 H1 从属连续，不跳级。</span></span></li>
-                  <li><span class="anno-num">3</span><span><strong>H3</strong><span class="anno-desc">章节下的细分主题；标题可独立理解下方内容意图。</span></span></li>
+                  <li><span class="anno-num">1</span><span><strong>H1 主标题：</strong><span class="anno-desc">用于表达页面核心主题，原则上每页设置一个，标题文案应明确页面主要内容。</span></span></li>
+                  <li><span class="anno-num">2</span><span><strong>H2 一级标题：</strong><span class="anno-desc">用于划分页面主要章节，与 H1 保持从属关系，不跳级使用。</span></span></li>
+                  <li><span class="anno-num">3</span><span><strong>H3 二级标题：</strong><span class="anno-desc">用于细分 H2 下的内容，标题应具体描述对应的小节主题。</span></span></li>
+                </ol>
+              </div>
+              <div class="anno-rule-group impl-req" id="impl">
+                <h4 class="fn-h4">实现要求</h4>
+                <ol class="llms-anno-legend llms-anno-legend--dots">
+                  <li><span class="anno-dot" aria-hidden="true"></span><span><strong>标题标签语义正确：</strong><span class="anno-desc">根据实际内容层级使用对应的 HTML 标题标签（<code>h1</code>–<code>h6</code>），不应仅通过字号、字重或普通文本样式模拟标题。</span></span></li>
+                  <li><span class="anno-dot" aria-hidden="true"></span><span><strong>标题层级连续：</strong><span class="anno-desc">按照实际内容从属关系组织标题标签，避免跳级使用，例如从 <code>h1</code> 直接跳到 <code>h3</code>。</span></span></li>
+                  <li><span class="anno-dot" aria-hidden="true"></span><span><strong>标题文案可读取：</strong><span class="anno-desc">标题文本应存在于页面源码中，不应仅通过图片、背景图或 CSS 伪元素呈现。</span></span></li>
                 </ol>
               </div>
             </div>
@@ -1008,10 +1044,11 @@
 
       <div class="principle-example">
         <h3 class="fn-h3">编号标题</h3>
-        <p class="fn-h3-desc">用数字序号写出从属关系（如 1 / 1.1 / 1.2.1）。字号可统一，不靠字号区分层级；与级别标题二选一，不叠加。</p>
+        <p class="fn-h3-desc">编号标题通过数字序号辅助表达章节的从属关系，序号应与对应的 HTML 标题标签配合使用，不以编号替代标题语义标签。字号可根据页面设计统一设置，不必单独依靠字号区分层级。</p>
         <div class="reach-col reach-theme ppt-anchor ppt-anchor--block">
           <div class="llms-anno" aria-label="编号标题标注">
-            <div class="an-stage">
+            <div class="an-stage" data-shot="hier-num-anatomy-2x.png">
+              <button type="button" class="shot-dl" aria-label="下载 2×" title="下载 2×"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.5v7.2M8 9.7 5.4 7.1M8 9.7l2.6-2.6M3.2 12.8h9.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
               <div class="ck-card hier-chrome">
                 <div class="hd-skel hd-skel-num">
                   <div class="hd-skel-block">
@@ -1057,9 +1094,17 @@
               <div class="anno-rule-group">
                 <h4 class="fn-h4">视觉规则</h4>
                 <ol class="llms-anno-legend">
-                  <li><span class="anno-num">1</span><span><strong>一级</strong><span class="anno-desc">写成「1 标题」；序号进入可读文本，不单靠缩进表达层级。</span></span></li>
-                  <li><span class="anno-num">2</span><span><strong>二级</strong><span class="anno-desc">写成「1.1 / 1.2」；与一级从属可直接读出。</span></span></li>
-                  <li><span class="anno-num">3</span><span><strong>三级</strong><span class="anno-desc">写成「1.2.1」；与上级编号连续，不跳号。</span></span></li>
+                  <li><span class="anno-num">1</span><span><strong>一级标题：</strong><span class="anno-desc">使用「1 标题」的形式，序号应进入可读取的标题文本。</span></span></li>
+                  <li><span class="anno-num">2</span><span><strong>二级标题：</strong><span class="anno-desc">使用「1.1」「1.2」等形式，体现与上级章节的从属关系。</span></span></li>
+                  <li><span class="anno-num">3</span><span><strong>三级标题：</strong><span class="anno-desc">使用「1.2.1」等形式，体现与上级章节的层级关系，编号应与实际章节结构保持一致。</span></span></li>
+                </ol>
+              </div>
+              <div class="anno-rule-group impl-req" id="impl-num">
+                <h4 class="fn-h4">实现要求</h4>
+                <ol class="llms-anno-legend llms-anno-legend--dots">
+                  <li><span class="anno-dot" aria-hidden="true"></span><span><strong>标题标签语义正确：</strong><span class="anno-desc">编号标题同样应使用对应的 HTML 标题标签（<code>h1</code>–<code>h6</code>），不能仅依靠数字序号表达标题层级。</span></span></li>
+                  <li><span class="anno-dot" aria-hidden="true"></span><span><strong>编号关系一致：</strong><span class="anno-desc">标题编号应与实际章节层级及从属关系保持一致，避免出现编号跳跃、重复或与标题结构不匹配的情况。</span></span></li>
+                  <li><span class="anno-dot" aria-hidden="true"></span><span><strong>编号可读取：</strong><span class="anno-desc">章节序号应作为标题文本的一部分存在于页面源码中，不应仅通过 CSS 计数器或视觉装饰生成。</span></span></li>
                 </ol>
               </div>
             </div>
@@ -1070,8 +1115,8 @@
 
     <section class="section" id="usage">
       <h2>适用边界</h2>
-      <p class="page-lead">上述规则适用于文档与产品页中，标题大纲需要被 AI 识别、检索或引用的场景。</p>
-      <p class="page-lead">级别标题与编号标题二选一表达从属，不叠加；层级依据内容结构确定，不为纯视觉排版而设。</p>
+      <p class="page-lead">适用于文档、教程及产品内容页面中，需要通过标题大纲表达章节结构，并支持 AI Agent 识别、检索或引用的场景。</p>
+      <p class="page-lead">级别标题与编号标题可根据内容组织方式二选一，不建议叠加使用。标题层级应依据实际内容结构确定，不应仅为视觉排版而设置。</p>
     </section>
   </main>
 </div>
@@ -1079,5 +1124,6 @@
 <script src="assets/js/site-config.js"></script>
 <script src="assets/js/site-init.js?v=20261211a"></script>
 <script src="assets/js/module-sidebar.js?v=20261211a"></script>
+<script src="assets/js/shot-2x.js?v=20261216x"></script>
 </body>
 </html>

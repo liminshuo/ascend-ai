@@ -146,11 +146,19 @@
   #usage > p.page-lead { margin-bottom: var(--space-stack, 16px); }
   #definition > p.page-lead + p.page-lead,
   #usage > p.page-lead + p.page-lead { margin-top: 0; }
-  #definition > p.page-lead + p.page-lead { margin-bottom: 0; }
-  #usage > p.page-lead + p.page-lead:last-child { margin-bottom: 0; }
+  #definition > p.page-lead:last-child,
+  #usage > p.page-lead:last-child { margin-bottom: 0; }
+  #definition .page-lead a,
+  #usage .page-lead a {
+    color: var(--color-primary);
+    text-decoration: none;
+  }
+  #definition .page-lead a:hover,
+  #usage .page-lead a:hover { text-decoration: underline; }
   #types .principle-example > .fn-h3 + .an-stage,
   #anatomy .principle-example > .fn-h3-desc + .ppt-anchor { margin-top: var(--space-stack, 16px); }
   :is(#types, #anatomy) .an-stage {
+    position: relative;
     margin: 0;
     padding: 24px;
     background: #f4f4f5;
@@ -160,6 +168,30 @@
     box-sizing: border-box;
     overflow: visible;
   }
+  .shot-dl {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 8;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid var(--color-border, #dcdcdc);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--color-text);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    cursor: pointer;
+  }
+  .shot-dl svg { display: block; }
+  .shot-dl:hover { background: var(--color-bg, #f5f6f8); }
+  .shot-dl:disabled { opacity: 0.65; cursor: wait; }
+  :is(#types, #anatomy) .an-stage:hover > .shot-dl,
+  :is(#types, #anatomy) .an-stage:focus-within > .shot-dl { display: inline-flex; }
+  :is(#types, #anatomy) .an-stage.is-shot-exporting > .shot-dl { display: none !important; }
   .ck-card {
     background: #fff;
     border: 1px solid var(--color-border);
@@ -419,6 +451,9 @@
     padding-bottom: 0 !important;
   }
   #anatomy .ppt-anchor .anno-rule-group:first-child > .fn-h4 { padding-top: 0 !important; }
+  #anatomy .ppt-anchor .anno-rule-group > .fn-h4 + .fn-h3-desc {
+    margin-top: var(--space-stack, 16px);
+  }
   #anatomy .ppt-anchor .anno-rule-group .llms-anno-legend {
     list-style: none;
     margin: var(--space-stack, 16px) 0 0;
@@ -471,6 +506,300 @@
   }
   #anatomy .ppt-anchor .llms-anno-legend .anno-points strong {
     display: inline;
+  }
+  #anatomy .anno-rule-group > .an-stage {
+    display: block;
+    width: 100%;
+    margin: var(--space-stack, 16px) 0 0;
+    padding: 24px;
+    overflow: visible;
+  }
+  #anatomy .anno-rule-group > .an-stage .ppt-dual {
+    margin-top: 0;
+  }
+  #anatomy .ppt-dual {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 96px;
+    align-items: stretch;
+    box-sizing: border-box;
+    height: auto;
+    width: 100%;
+    margin: var(--space-stack, 16px) 0 0;
+    overflow: visible;
+  }
+  #anatomy .ppt-dual-wires {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    overflow: visible;
+    z-index: 6;
+  }
+  #anatomy .ppt-dual-link { display: none; }
+  #anatomy .ppt-dual-pane {
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  #anatomy .ppt-dual-pane figcaption {
+    margin: 0;
+    padding: 0 0 16px;
+    font-size: 14px;
+    line-height: 22px;
+    font-weight: 650;
+    color: var(--color-text);
+    text-align: left;
+  }
+  #anatomy .ppt-dual-shot,
+  #anatomy .ppt-dual-md {
+    flex: 1 1 auto;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    overflow: hidden;
+    border-radius: 12px;
+    border: 1px solid #e5e5e5;
+    box-sizing: border-box;
+  }
+  #anatomy .ppt-dual-shot {
+    position: relative;
+    isolation: isolate;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+  }
+  #anatomy .ppt-dual-shot-fit {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1440 / 1768;
+    flex: 0 0 auto;
+  }
+  #anatomy .ppt-dual-shot img {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: fill;
+    object-position: top center;
+  }
+  #anatomy .ppt-dual-mask {
+    position: absolute;
+    left: 24%;
+    width: 56%;
+    border-radius: 4px;
+    pointer-events: none;
+  }
+  #anatomy .ppt-dual-mask--hero {
+    top: 7.8%;
+    height: 51.5%;
+    background: rgba(14, 165, 233, 0.12);
+  }
+  #anatomy .ppt-dual-mask--body { display: none; }
+  #anatomy .ppt-dual-mask--more {
+    top: 61.4%;
+    height: 8.2%;
+    background: rgba(167, 139, 250, 0.13);
+  }
+  #anatomy .ppt-dual-mask--map {
+    top: 69.6%;
+    height: 30.4%;
+    background: rgba(167, 139, 250, 0.12);
+  }
+  #anatomy .ppt-dual-md {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 8px;
+    background: #fff;
+    height: 100%;
+  }
+  #anatomy .ppt-dual-md .llms-sec {
+    position: relative;
+    flex: 1 1 0;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  #anatomy .ppt-dual-md .llms-sec:has(.ppt-dual-block--idx) {
+    flex: 0 0 auto;
+  }
+  #anatomy .ppt-dual-md .llms-sec:has(.ppt-dual-block--hero) {
+    flex: 5.15 1 0;
+  }
+  #anatomy .ppt-dual-md .llms-sec:has(.ppt-dual-block--more) {
+    flex: 1.2 1 0;
+    min-height: 72px;
+  }
+  #anatomy .ppt-dual-md .llms-sec:has(.ppt-dual-block--map) {
+    flex: 3.04 1 0;
+  }
+  #anatomy .ppt-dual-block {
+    margin: 0;
+    padding: 6px 8px;
+    border-radius: 6px;
+    font-family: var(--font-mono, "SF Mono", ui-monospace, monospace);
+    font-size: 10px;
+    line-height: 18px;
+    white-space: pre-wrap;
+    word-break: break-word;
+    color: #191919;
+    overflow: hidden;
+  }
+  #anatomy .ppt-dual-block--idx {
+    background: #f4f4f5;
+    border-radius: 12px;
+    padding-right: 72px;
+    height: 100%;
+    box-sizing: border-box;
+  }
+  #anatomy .ppt-dual-badge {
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    height: 18px;
+    padding: 0 7px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 650;
+    line-height: 18px;
+    color: #525252;
+    background: rgba(25, 25, 25, 0.08);
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  #anatomy .ppt-dual-block--hero,
+  #anatomy .ppt-dual-block--more,
+  #anatomy .ppt-dual-block--map {
+    flex: 1 1 auto;
+    height: 100%;
+    max-height: none;
+    box-sizing: border-box;
+  }
+  #anatomy .ppt-dual-block--hero {
+    position: relative;
+    background: rgba(14, 165, 233, 0.14);
+    padding-bottom: 24px;
+  }
+  #anatomy .ppt-dual-block--hero::after {
+    content: "...";
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    bottom: 0;
+    height: 28px;
+    padding: 10px 0 6px;
+    box-sizing: border-box;
+    font-family: inherit;
+    font-size: inherit;
+    line-height: 18px;
+    color: inherit;
+    background: linear-gradient(180deg, rgba(221, 242, 252, 0) 0%, rgba(221, 242, 252, 0.92) 45%, #ddf2fc 70%);
+    pointer-events: none;
+  }
+  #anatomy .ppt-dual-block--more,
+  #anatomy .ppt-dual-block--map {
+    background: rgba(167, 139, 250, 0.14);
+  }
+  @media (max-width: 900px) {
+    #anatomy .ppt-dual {
+      grid-template-columns: 1fr;
+      row-gap: 16px;
+      column-gap: 0;
+      height: auto;
+    }
+    #anatomy .ppt-dual-wires { display: none; }
+    #anatomy .ppt-dual-shot,
+    #anatomy .ppt-dual-md {
+      height: auto;
+      aspect-ratio: auto;
+    }
+    #anatomy .ppt-dual-shot-fit {
+      height: 100%;
+      aspect-ratio: auto;
+    }
+  }
+  .impl-req > .fn-h4 + .llms-anno-legend,
+  .impl-req .llms-anno-legend + .page-lead,
+  .impl-req .llms-anno-legend + .file-sample,
+  .impl-req .page-lead + .file-sample,
+  .impl-req .file-sample + .page-lead {
+    margin-top: var(--space-stack, 16px);
+  }
+  .impl-req .llms-anno-legend + .page-lead {
+    color: var(--color-text);
+    font-weight: 650;
+    margin-bottom: 0;
+  }
+  .impl-req .file-sample + .page-lead {
+    font-style: italic;
+    color: var(--color-text-secondary);
+    margin-bottom: 0;
+  }
+  .impl-req .page-lead a {
+    color: var(--color-primary);
+    text-decoration: none;
+  }
+  .impl-req .page-lead a:hover { text-decoration: underline; }
+  #anatomy .ppt-anchor .llms-anno-legend code {
+    font-family: var(--font-mono, "SF Mono", ui-monospace, monospace);
+    font-size: 0.92em;
+  }
+  .file-sample {
+    position: relative;
+    margin: 0;
+    padding: 0;
+    background: #1e1e1e;
+    border: 1px solid #111;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .file-sample pre {
+    margin: 0;
+    padding: 12px 14px 14px;
+    font-family: var(--font-mono, "SF Mono", ui-monospace, monospace);
+    font-size: var(--text-auxiliary);
+    line-height: 20px;
+    color: #e8e8e8;
+    background: transparent;
+    white-space: pre;
+    overflow-x: auto;
+  }
+  .file-sample pre code {
+    display: block;
+    padding: 0;
+    margin: 0;
+    background: transparent;
+    color: inherit;
+    font-size: inherit;
+    line-height: inherit;
+    font-family: inherit;
+    white-space: inherit;
+  }
+  .file-sample .code-cmt {
+    color: #8a8a8a;
+    font-weight: 400;
+  }
+  #anatomy .ppt-anchor .file-sample,
+  #anatomy .ppt-anchor .file-sample pre {
+    min-width: 0;
+    max-width: 100%;
+  }
+  #anatomy .impl-req > .file-sample {
+    width: 100%;
   }
   #anatomy .ppt-anchor .llms-anno-legend--dots > li { align-items: flex-start; }
   #anatomy .ppt-anchor .llms-anno-legend--dots .anno-dot {
@@ -722,8 +1051,8 @@
 
     <section class="section" id="definition">
       <h2>原则定义</h2>
-      <p class="page-lead">文档页如果提供 Markdown 平行稿，建议设置明确的访问入口，并通过真实链接指向对应的 <code>.md</code> 文件，使人和 Agent 能够直接获取完整的 Markdown 正文。</p>
-      <p class="page-lead">页面可根据用户的使用习惯，将复制 Markdown 作为主要交互入口，并提供打开、下载等辅助操作。其中，打开 Markdown 应提供可直接访问的链接，不应仅依赖复制或下载功能替代。</p>
+      <p class="page-lead">文档页如果提供 Markdown 平行稿，建议设置明确的访问入口，并通过真实链接指向对应的 <code>.md</code> 文件，使人和 Agent 能够直接获取完整、结构清晰的 Markdown 正文，减少对页面排版和渲染形式的依赖。</p>
+      <p class="page-lead">页面可根据用户的使用习惯，将「复制 Markdown」作为主要交互入口，并提供打开、下载等辅助操作。其中，「打开 Markdown」应提供可直接访问的真实链接；同时，建议建立页面与 Markdown 文件之间的明确关联，方便检索系统发现和访问对应的正文资源。</p>
     </section>
 
     <section class="section" id="types">
@@ -731,7 +1060,8 @@
 
       <div class="principle-example">
         <h3 class="fn-h3">页级 Markdown 入口</h3>
-        <div class="an-stage">
+        <div class="an-stage" data-shot="format-entry-2x.png">
+          <button type="button" class="shot-dl" aria-label="下载 2×" title="下载 2×"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.5v7.2M8 9.7 5.4 7.1M8 9.7l2.6-2.6M3.2 12.8h9.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           <div class="ac-face">
             <p class="ac-face-crumb" aria-hidden="true">
               <span class="is-link">CANN</span><span class="sep">/</span>
@@ -779,10 +1109,11 @@
 
       <div class="principle-example">
         <h3 class="fn-h3">页级 Markdown 入口</h3>
-        <p class="fn-h3-desc">页级 Markdown 入口用于提供当前文档的 Markdown 相关操作。以「复制 Markdown」作为主要交互入口，并通过下拉菜单提供打开和下载等辅助操作。</p>
+        <p class="fn-h3-desc">页级 Markdown 入口用于提供当前文档的 Markdown 相关操作。其中，「复制 Markdown」作为主要交互入口，方便用户获取和使用正文内容；下拉菜单提供打开、下载等辅助操作。「打开 Markdown」通过真实链接指向对应的 Markdown 文件，方便直接访问正文，也便于 Agent 发现和读取。</p>
         <div class="reach-col reach-theme ppt-anchor ppt-anchor--block">
           <div class="llms-anno" aria-label="Markdown 入口标注">
-            <div class="an-stage">
+            <div class="an-stage" data-shot="format-entry-anatomy-2x.png">
+              <button type="button" class="shot-dl" aria-label="下载 2×" title="下载 2×"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.5v7.2M8 9.7 5.4 7.1M8 9.7l2.6-2.6M3.2 12.8h9.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
               <div class="ac-face">
                 <p class="ac-face-crumb" aria-hidden="true">
                   <span class="is-link">CANN</span><span class="sep">/</span>
@@ -827,7 +1158,7 @@
               <div class="anno-rule-group">
                 <h4 class="fn-h4">视觉规则</h4>
                 <ol class="llms-anno-legend">
-                  <li><span class="anno-num">1</span><span><strong>Markdown 操作</strong><span class="anno-desc">在页面标题附近提供 Markdown 操作入口，以「复制 Markdown」作为主要交互按钮，并通过下拉菜单提供其他操作：</span>
+                  <li><span class="anno-num">1</span><span><strong>Markdown 操作</strong><span class="anno-desc">页面标题附近提供 Markdown 操作入口，以「复制 Markdown」作为主要交互按钮，并通过下拉菜单提供其他操作：</span>
                     <ul class="anno-points">
                       <li><strong>复制 Markdown 内容：</strong> 复制当前页面的完整 Markdown 正文。</li>
                       <li><strong>打开 Markdown 链接：</strong> 通过真实链接打开当前页面对应的 Markdown 平行稿，供人和 Agent 直接访问。</li>
@@ -835,6 +1166,107 @@
                     </ul>
                   </span></li>
                 </ol>
+              </div>
+              <div class="anno-rule-group">
+                <h4 class="fn-h4">Markdown 示例</h4>
+                <p class="fn-h3-desc">Markdown 平行稿应保留原文的主要内容与结构，包括标题层级、正文段落、列表、表格、代码块、超链接及必要的图片引用等，避免仅提供纯文本摘要或丢失必要的内容关系。</p>
+                <div class="an-stage" data-shot="format-md-sample-2x.png">
+                  <button type="button" class="shot-dl" aria-label="下载 2×" title="下载 2×"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.5v7.2M8 9.7 5.4 7.1M8 9.7l2.6-2.6M3.2 12.8h9.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                <div class="ppt-dual ppt-dual--ascend">
+                  <svg class="ppt-dual-wires" aria-hidden="true"></svg>
+                  <span class="ppt-dual-link ppt-dual-link--hero">标题与标语</span>
+                  <span class="ppt-dual-link ppt-dual-link--body">开篇</span>
+                  <span class="ppt-dual-link ppt-dual-link--more">章节</span>
+                  <figure class="ppt-dual-pane">
+                    <figcaption>文档-渲染页</figcaption>
+                    <div class="ppt-dual-shot">
+                      <div class="ppt-dual-shot-fit">
+                      <img src="assets/cases-html/ascend-c-overview.png?v=6" alt="什么是 Ascend C 人读页">
+                      <span class="ppt-dual-mask ppt-dual-mask--hero" aria-hidden="true"></span>
+                      <span class="ppt-dual-mask ppt-dual-mask--body" aria-hidden="true"></span>
+                      <span class="ppt-dual-mask ppt-dual-mask--more" aria-hidden="true"></span>
+                      <span class="ppt-dual-mask ppt-dual-mask--map" aria-hidden="true"></span>
+                      </div>
+                    </div>
+                  </figure>
+                  <figure class="ppt-dual-pane ppt-dual-pane--md">
+                    <figcaption>机器轨纯净正文</figcaption>
+                    <div class="ppt-dual-md">
+                      <div class="llms-sec">
+                      <span class="ppt-dual-badge">页顶索引</span>
+                      <pre class="ppt-dual-block ppt-dual-block--idx">&gt; ## 文档分册
+&gt; 查 CANN 算子开发时打开：
+&gt; https://www.hiascend.com/cann/llms.txt
+&gt; 根索引：
+&gt; https://www.hiascend.com/llms.txt</pre>
+                      </div>
+                      <div class="llms-sec">
+                      <pre class="ppt-dual-block ppt-dual-block--hero"># 什么是 Ascend C
+
+Ascend C 是 CANN 针对算子开发场景推出的编程语言，原生支持 C 和 C++ 标准规范，兼具开发效率和运行性能。基于 Ascend C 编写的算子程序，通过编译器编译和运行时调度，运行在昇腾 AI 处理器上。
+
+使用 Ascend C，开发者可以基于昇腾 AI 硬件，高效地实现自定义的创新算法。您可以通过 [Ascend C 主页](https://www.hiascend.com/cann/ascend-c) 了解更详细的内容。
+
+Ascend C 提供多层级 API，满足多维场景算子开发诉求。
+
+- **语言扩展层 C API：** 开放芯片完备编程能力，支持数组分配内存，一般基于指针编程，提供与业界一致的 C 语言编程体验。
+- **基础 API：** 基于 Tensor 进行编程的 C++ 类库 API，实现单指令级抽象，为底层算子开发提供灵活控制能力。
+- **高阶 API：** 封装单核公共算法，涵盖一些常见的计算算法（如卷积、矩阵运算等），显著降低复杂算法开发门槛。
+- **算子模板库：** 基于模板提供算子完整实现参考，简化 Tiling（切分算法）开发，支撑用户自定义扩展。
+- **Python 前端：** [PyAsc 编程语言](https://gitcode.com/cann/pyasc) 基于 Python 原生接口，提供芯片底层完备编程能力，支持基于 Python 接口开发高性能 Ascend C 算子。
+
+![Ascend C Python 多层 API 体系](./figure/zh-cn_image_0000002552136265.png)</pre>
+                      </div>
+                      <div class="llms-sec">
+                      <pre class="ppt-dual-block ppt-dual-block--more">## 快速入门
+
+从一个简单的样例出发，带您体验 Ascend C 算子开发的基本流程。
+
+...</pre>
+                      </div>
+                      <div class="llms-sec">
+                      <pre class="ppt-dual-block ppt-dual-block--map">## 成长地图
+
+- [环境准备](https://www.hiascend.com/document/detail/zh/CANNCommunityEdition/900beta1/opdevg/Ascendcopdevg/atlas_ascendc_map_10_0003.html)</pre>
+                      </div>
+                    </div>
+                  </figure>
+                </div>
+                </div>
+              </div>
+              <div class="anno-rule-group impl-req" id="impl">
+                <h4 class="fn-h4">实现要求</h4>
+                <ol class="llms-anno-legend llms-anno-legend--dots">
+                  <li><span class="anno-dot" aria-hidden="true"></span><span><strong><code>&lt;head&gt;</code> 声明路径可读取</strong><span class="anno-desc">在页级 HTML 的 <code>&lt;head&gt;</code> 中使用 <code>rel="alternate"</code> 和 <code>type="text/markdown"</code> 声明本页 Markdown 文件路径，供检索系统从页面源码中发现对应资源。</span></span></li>
+                  <li><span class="anno-dot" aria-hidden="true"></span><span><strong><code>&lt;body&gt;</code> 打开入口可读取</strong><span class="anno-desc">在页面标题附近提供「打开 Markdown」入口，并使用可直接访问的真实链接指向 Markdown 文件。仅提供头部声明，或仅提供复制、下载功能，均不能替代这一入口。</span></span></li>
+                  <li><span class="anno-dot" aria-hidden="true"></span><span><strong>两处地址保持一致</strong><span class="anno-desc"><code>&lt;head&gt;</code> 中声明的 <code>href</code> 与 <code>&lt;body&gt;</code> 中「打开 Markdown」的 <code>href</code> 应指向同一份 Markdown 平行稿，确保页面声明与实际访问入口一致。</span></span></li>
+                  <li><span class="anno-dot" aria-hidden="true"></span><span><strong>Markdown 资源可直接访问</strong><span class="anno-desc">Markdown 文件应通过对应 URL 正常访问，并返回 Markdown 正文内容，而非仅返回页面摘要或 HTML 页面。</span></span></li>
+                  <li><span class="anno-dot" aria-hidden="true"></span><span><strong>正文资源引用有效</strong><span class="anno-desc">Markdown 正文中的图片、超链接及其他资源引用应保持有效，避免因路径变化或依赖原页面环境而导致内容缺失。</span></span></li>
+                </ol>
+                <p class="page-lead">HTML 结构示例</p>
+                <figure class="file-sample" aria-label="页级 Markdown 路径声明与打开入口 HTML 结构示例">
+                  <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="zh-CN"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;title&gt;文档标题&lt;/title&gt;
+
+  <span class="code-cmt">&lt;!-- 声明本页对应的 Markdown 资源 --&gt;</span>
+  &lt;link rel="alternate" type="text/markdown" href="/docs/atlas_ascendc_map_10_0002.md"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;main&gt;
+    &lt;h1&gt;文档标题&lt;/h1&gt;
+
+    <span class="code-cmt">&lt;!-- 提供可直接访问的 Markdown 链接 --&gt;</span>
+    &lt;a href="/docs/atlas_ascendc_map_10_0002.md"&gt;打开 Markdown&lt;/a&gt;
+
+    <span class="code-cmt">&lt;!-- 页面正文 --&gt;</span>
+  &lt;/main&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+                </figure>
+                <p class="page-lead">本示例仅用于说明 Markdown 资源声明与页面访问入口的组织方式，实际实现可根据项目技术方案调整。<code>&lt;head&gt;</code> 中的资源声明与 <code>&lt;body&gt;</code> 中的可见链接均应保留，并指向同一份 Markdown 文件。</p>
               </div>
             </div>
           </div>
@@ -846,7 +1278,7 @@
       <h2>适用边界</h2>
       <p class="page-lead">适用于提供 Markdown 平行稿的文档页、教程页等内容页面。页级 Markdown 入口建议放在页面标题附近，便于用户和 Agent 发现与访问。</p>
       <p class="page-lead">复制和下载主要用于满足用户的内容使用需求，不能替代指向 Markdown 正文的直接访问链接。</p>
-      <p class="page-lead"><code>rel="alternate"</code>、<code>llms.txt</code> 等属于网站工程侧的 Markdown 发现机制，不属于本原则的页面组件设计范围。</p>
+      <p class="page-lead"><code>rel="alternate"</code> 属于页面级资源发现机制，<code>llms.txt</code> 属于站点级内容发现机制，两者作用范围不同。<code>llms.txt</code> 不能替代页面自身的 Markdown 访问入口。相关要求见 <a href="principles-llms.html">部署 llms.txt 索引目录</a>。</p>
     </section>
   </main>
 </div>
@@ -881,5 +1313,7 @@
 <script src="assets/js/site-config.js"></script>
 <script src="assets/js/site-init.js?v=20261211a"></script>
 <script src="assets/js/module-sidebar.js?v=20261211a"></script>
+<script src="assets/js/reach-wires.js"></script>
+<script src="assets/js/shot-2x.js?v=20261216x"></script>
 </body>
 </html>
