@@ -206,58 +206,89 @@
     return !bg || bg === "transparent" || bg === "rgba(0, 0, 0, 0)";
   }
 
-  function paintSvg(ctx, svg, origin) {
-    var b = box(svg, origin);
-    if (b.w < 0.5 || b.h < 0.5) return;
-    var vb = svg.viewBox && svg.viewBox.baseVal;
-    var vw = vb && vb.width ? vb.width : 24;
-    var vh = vb && vb.height ? vb.height : 24;
-    var sx = b.w / vw;
-    var sy = b.h / vh;
-    ctx.save();
-    ctx.translate(b.x, b.y);
-    ctx.scale(sx, sy);
-    [].forEach.call(svg.querySelectorAll("path, circle"), function (node) {
-      var cs = getComputedStyle(node);
-      var fill = cs.fill;
-      var stroke = cs.stroke;
-      var doFill = fill && fill !== "none";
-      var doStroke = stroke && stroke !== "none";
-      ctx.lineCap = cs.strokeLinecap || "round";
-      ctx.lineJoin = cs.strokeLinejoin || "round";
-      ctx.lineWidth = (parseFloat(cs.strokeWidth) || 1.5) / Math.max(sx, 0.001);
-      if (node.tagName.toLowerCase() === "circle") {
-        ctx.beginPath();
-        ctx.arc(
-          parseFloat(node.getAttribute("cx")) || 0,
-          parseFloat(node.getAttribute("cy")) || 0,
-          parseFloat(node.getAttribute("r")) || 0,
-          0,
-          Math.PI * 2
-        );
-        if (doFill) {
-          ctx.fillStyle = fill;
-          ctx.fill();
-        }
-        if (doStroke) {
-          ctx.strokeStyle = stroke;
-          ctx.stroke();
-        }
-        return;
-      }
-      var d = node.getAttribute("d");
-      if (!d) return;
-      var p = new Path2D(d);
-      if (doFill) {
-        ctx.fillStyle = fill;
-        ctx.fill(p);
-      }
-      if (doStroke) {
-        ctx.strokeStyle = stroke;
-        ctx.stroke(p);
-      }
+  var SVG_STYLE_PROPS = [
+    "fill",
+    "stroke",
+    "stroke-width",
+    "stroke-linecap",
+    "stroke-linejoin",
+    "stroke-miterlimit",
+    "stroke-dasharray",
+    "stroke-dashoffset",
+    "stroke-opacity",
+    "fill-opacity",
+    "fill-rule",
+    "opacity",
+    "color",
+    "display",
+    "visibility"
+  ];
+
+  function cloneSvgForPaint(svg) {
+    var clone = svg.cloneNode(true);
+    function walk(src, dst) {
+      if (src.nodeType !== 1 || dst.nodeType !== 1) return;
+      var cs = getComputedStyle(src);
+      SVG_STYLE_PROPS.forEach(function (p) {
+        dst.style.setProperty(p, cs.getPropertyValue(p));
+      });
+      var sc = src.children;
+      var dc = dst.children;
+      for (var i = 0; i < sc.length && i < dc.length; i++) walk(sc[i], dc[i]);
+    }
+    walk(svg, clone);
+    var cs = getComputedStyle(svg);
+    var w = parseFloat(cs.width) || svg.getBoundingClientRect().width;
+    var h = parseFloat(cs.height) || svg.getBoundingClientRect().height;
+    clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+    clone.setAttribute("viewBox", svg.getAttribute("viewBox") || "0 0 24 24");
+    clone.setAttribute("preserveAspectRatio", "xMidYMid meet");
+    clone.setAttribute("width", String(w));
+    clone.setAttribute("height", String(h));
+    clone.style.margin = "0";
+    clone.style.position = "static";
+    clone.style.transform = "none";
+    clone.style.width = w + "px";
+    clone.style.height = h + "px";
+    return clone;
+  }
+
+  function loadSvgImage(svg) {
+    return new Promise(function (resolve, reject) {
+      var xml = new XMLSerializer().serializeToString(cloneSvgForPaint(svg));
+      var blob = new Blob([xml], { type: "image/svg+xml;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var img = new Image();
+      img.onload = function () {
+        URL.revokeObjectURL(url);
+        resolve(img);
+      };
+      img.onerror = function () {
+        URL.revokeObjectURL(url);
+        reject(new Error("svg"));
+      };
+      img.src = url;
     });
-    ctx.restore();
+  }
+
+  function paintSvg(ctx, svg, origin, img) {
+    if (!img) return;
+    var cs = getComputedStyle(svg);
+    var w = parseFloat(cs.width) || 16;
+    var h = parseFloat(cs.height) || 16;
+    var b = box(svg, origin);
+    var x = b.x + (b.w - w) / 2;
+    var y = b.y + (b.h - h) / 2;
+    var parent = svg.parentElement;
+    if (parent && parent.classList.contains("an-bar-ico")) {
+      var pb = box(parent, origin);
+      y = pb.y + (pb.h - h) / 2;
+    } else if (parent && parent.classList.contains("mi")) {
+      var mb = box(parent, origin);
+      x = mb.x + (mb.w - w) / 2;
+      y = mb.y + (mb.h - h) / 2;
+    }
+    ctx.drawImage(img, x, y, w, h);
   }
 
   function paintPie(ctx, el, origin) {
@@ -280,20 +311,62 @@
     });
   }
 
-  function paintChromeTree(ctx, el, origin) {
+  function textMidY(el, origin) {
+    var row = null;
+    if (el.classList.contains("an-bar-lab") && el.parentElement && el.parentElement.classList.contains("an-bar-ico")) {
+      row = el.parentElement;
+    } else if (el.classList.contains("an-bar-date")) {
+      row = el.closest(".an-bar");
+    } else if (el.classList.contains("meta-lab") || el.classList.contains("meta-val")) {
+      row = el.closest(".paper-card-row");
+    } else if (el.classList.contains("st-cap-name") || el.classList.contains("st-word")) {
+      row = el.closest(".st-cap");
+    } else if (el.closest(".ppt-sem-note")) {
+      row = el.closest(".ppt-sem-note p") || el.closest(".ppt-sem-note");
+    } else if (el.closest(".color-legend-list")) {
+      row = el.closest("p") || el;
+    }
+    if (!row) return null;
+    var b = box(row, origin);
+    return b.y + b.h / 2;
+  }
+
+  function paintChromeTree(ctx, el, origin, svgImgs) {
     if (el.nodeType !== 1) return;
     if (el.classList.contains("shot-dl")) return;
     var cs = getComputedStyle(el);
     if (cs.display === "none" || cs.visibility === "hidden" || parseFloat(cs.opacity) === 0) return;
     if (el.tagName.toLowerCase() === "svg") {
-      paintSvg(ctx, el, origin);
+      paintSvg(ctx, el, origin, svgImgs && svgImgs.get(el));
       return;
     }
     var b = box(el, origin);
     var radius = parseFloat(cs.borderTopLeftRadius) || 0;
+    if (cs.borderTopLeftRadius.indexOf("%") >= 0) {
+      radius = Math.min(b.w, b.h) * (parseFloat(cs.borderTopLeftRadius) / 100);
+    }
+    if (el.classList.contains("st-dot") || el.classList.contains("color-dot")) {
+      var dw = parseFloat(cs.width) || b.w;
+      var dh = parseFloat(cs.height) || b.h;
+      var align = el.parentElement;
+      if (el.classList.contains("color-dot")) align = el.closest("p") || align;
+      var ab = box(align, origin);
+      fillRound(
+        ctx,
+        b.x + (b.w - dw) / 2,
+        ab.y + (ab.h - dh) / 2,
+        dw,
+        dh,
+        Math.min(dw, dh) / 2,
+        cs.backgroundColor && !transparent(cs.backgroundColor) ? cs.backgroundColor : cs.color
+      );
+      return;
+    }
     if (el.classList.contains("color-legend-pie")) {
       paintPie(ctx, el, origin);
-    } else if (!transparent(cs.backgroundColor) && b.w > 0 && b.h > 0) {
+      return;
+    }
+    if (!transparent(cs.backgroundColor) && b.w > 0 && b.h > 0) {
       fillRound(ctx, b.x, b.y, b.w, b.h, radius, cs.backgroundColor);
     }
     var bw = parseFloat(cs.borderTopWidth) || 0;
@@ -312,8 +385,14 @@
       ctx.stroke();
       ctx.restore();
     }
+    var clipKids = radius > 0 && (cs.overflow === "hidden" || cs.overflowX === "hidden");
+    if (clipKids) {
+      ctx.save();
+      roundPath(ctx, b.x, b.y, b.w, b.h, radius);
+      ctx.clip();
+    }
     [].forEach.call(el.children, function (child) {
-      paintChromeTree(ctx, child, origin);
+      paintChromeTree(ctx, child, origin, svgImgs);
     });
     el.childNodes.forEach(function (n) {
       if (n.nodeType !== 3) return;
@@ -326,19 +405,27 @@
       ctx.fillStyle = cs.color;
       ctx.font = fontOf(el);
       ctx.textAlign = "left";
-      ctx.textBaseline = "top";
+      var midY = textMidY(el, origin);
+      ctx.textBaseline = midY != null ? "middle" : "top";
       var parts = text.split("\n");
       var ri = 0;
       for (var i = 0; i < parts.length; i++) {
         if (i === parts.length - 1 && parts[i] === "") continue;
         var r = rects[ri++];
         if (!r) break;
-        if (parts[i]) ctx.fillText(parts[i], r.left - origin.left, r.top - origin.top);
+        if (parts[i]) {
+          ctx.fillText(
+            parts[i],
+            r.left - origin.left,
+            midY != null ? midY : r.top - origin.top
+          );
+        }
       }
     });
+    if (clipKids) ctx.restore();
   }
 
-  function paintChromeStage(stage) {
+  function paintChromeStage(stage, svgImgs) {
     var origin = originOf(stage);
     var canvas = document.createElement("canvas");
     canvas.width = Math.max(1, Math.round(origin.width * SCALE));
@@ -358,7 +445,7 @@
       stageCs.backgroundColor || "#f4f4f5"
     );
     [].forEach.call(stage.children, function (child) {
-      paintChromeTree(ctx, child, origin);
+      paintChromeTree(ctx, child, origin, svgImgs);
     });
     return canvas;
   }
@@ -536,12 +623,19 @@
       btn.disabled = false;
     };
     if (stage.querySelector(".icon-chrome, .color-chrome")) {
-      try {
-        done(paintChromeStage(stage));
-      } catch (err) {
-        fail();
-      }
-      finish();
+      var svgs = [].filter.call(stage.querySelectorAll("svg"), function (s) {
+        return !s.closest(".shot-dl");
+      });
+      Promise.all(svgs.map(loadSvgImage))
+        .then(function (imgs) {
+          var map = new Map();
+          svgs.forEach(function (s, i) {
+            map.set(s, imgs[i]);
+          });
+          done(paintChromeStage(stage, map));
+        })
+        .catch(fail)
+        .then(finish);
       return;
     }
     var imgs = stage.querySelectorAll("img");
