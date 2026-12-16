@@ -212,15 +212,20 @@
     var vb = svg.viewBox && svg.viewBox.baseVal;
     var vw = vb && vb.width ? vb.width : 24;
     var vh = vb && vb.height ? vb.height : 24;
-    var csSvg = getComputedStyle(svg);
+    var sx = b.w / vw;
+    var sy = b.h / vh;
     ctx.save();
     ctx.translate(b.x, b.y);
-    ctx.scale(b.w / vw, b.h / vh);
+    ctx.scale(sx, sy);
     [].forEach.call(svg.querySelectorAll("path, circle"), function (node) {
       var cs = getComputedStyle(node);
       var fill = cs.fill;
-      if (!fill || fill === "none") fill = csSvg.color;
-      ctx.fillStyle = fill;
+      var stroke = cs.stroke;
+      var doFill = fill && fill !== "none";
+      var doStroke = stroke && stroke !== "none";
+      ctx.lineCap = cs.strokeLinecap || "round";
+      ctx.lineJoin = cs.strokeLinejoin || "round";
+      ctx.lineWidth = (parseFloat(cs.strokeWidth) || 1.5) / Math.max(sx, 0.001);
       if (node.tagName.toLowerCase() === "circle") {
         ctx.beginPath();
         ctx.arc(
@@ -230,19 +235,25 @@
           0,
           Math.PI * 2
         );
-        if (fill && fill !== "none") ctx.fill();
+        if (doFill) {
+          ctx.fillStyle = fill;
+          ctx.fill();
+        }
+        if (doStroke) {
+          ctx.strokeStyle = stroke;
+          ctx.stroke();
+        }
         return;
       }
       var d = node.getAttribute("d");
       if (!d) return;
       var p = new Path2D(d);
-      if (fill && fill !== "none") ctx.fill(p);
-      var stroke = cs.stroke;
-      if (stroke && stroke !== "none") {
+      if (doFill) {
+        ctx.fillStyle = fill;
+        ctx.fill(p);
+      }
+      if (doStroke) {
         ctx.strokeStyle = stroke;
-        ctx.lineWidth = parseFloat(cs.strokeWidth) || 1;
-        ctx.lineCap = cs.strokeLinecap || "butt";
-        ctx.lineJoin = cs.strokeLinejoin || "miter";
         ctx.stroke(p);
       }
     });
