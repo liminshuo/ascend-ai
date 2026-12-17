@@ -150,8 +150,7 @@
     ctx.fillStyle = cs.color;
     ctx.font = fontOf(el);
     ctx.textAlign = "left";
-    ctx.textBaseline = "top";
-    var fs = parseFloat(cs.fontSize) || 14;
+    ctx.textBaseline = "middle";
     var range = document.createRange();
     for (var i = 0; i < text.length; i++) {
       if (text[i] === "\n") continue;
@@ -159,11 +158,7 @@
       range.setEnd(node, i + 1);
       var r = range.getBoundingClientRect();
       if (!r.width && !r.height) continue;
-      ctx.fillText(
-        text[i],
-        r.left - origin.left,
-        r.top - origin.top + Math.max(0, (r.height - fs) / 2)
-      );
+      ctx.fillText(text[i], r.left - origin.left, r.top - origin.top + r.height / 2);
     }
   }
 
@@ -475,7 +470,7 @@
       if (!vb) vb = "0 0 " + w + " " + h;
     }
     clone.setAttribute("viewBox", vb);
-    clone.setAttribute("preserveAspectRatio", svg.getAttribute("preserveAspectRatio") || "none");
+    clone.setAttribute("preserveAspectRatio", svg.getAttribute("preserveAspectRatio") || "xMidYMid meet");
     clone.setAttribute("width", String(w));
     clone.setAttribute("height", String(h));
     clone.style.margin = "0";
@@ -506,11 +501,9 @@
 
   function paintSvg(ctx, svg, origin, img) {
     if (!img) return;
-    var cs = getComputedStyle(svg);
-    var w = parseFloat(cs.width) || 16;
-    var h = parseFloat(cs.height) || 16;
     var b = box(svg, origin);
-    ctx.drawImage(img, b.x + (b.w - w) / 2, b.y + (b.h - h) / 2, w, h);
+    if (b.w <= 0 || b.h <= 0) return;
+    ctx.drawImage(img, b.x, b.y, b.w, b.h);
   }
 
   function paintPie(ctx, el, origin) {
@@ -843,26 +836,44 @@
     downloadCanvas(canvas, "carousel-anno-" + label + "-2x.png");
   }
 
+  function objectPos(token, box, drawn, isY) {
+    if (token === "left" || token === "top") return 0;
+    if (token === "right" || token === "bottom") return box - drawn;
+    if (token === "center") return (box - drawn) / 2;
+    if (/%$/.test(token)) return ((box - drawn) * parseFloat(token)) / 100;
+    var n = parseFloat(token);
+    return isNaN(n) ? (box - drawn) / 2 : n;
+  }
+
   function paintFittedImage(ctx, el, b) {
     if (!el.naturalWidth || b.w <= 0 || b.h <= 0) return;
-    var fit = (getComputedStyle(el).objectFit || "fill").toLowerCase();
+    var cs = getComputedStyle(el);
+    var fit = (cs.objectFit || "fill").toLowerCase();
     var nw = el.naturalWidth;
     var nh = el.naturalHeight;
     var dx = b.x;
     var dy = b.y;
     var dw = b.w;
     var dh = b.h;
-    if (fit === "contain" || fit === "cover") {
-      var scale = fit === "contain" ? Math.min(b.w / nw, b.h / nh) : Math.max(b.w / nw, b.h / nh);
+    if (fit === "contain" || fit === "cover" || fit === "none" || fit === "scale-down") {
+      var scale;
+      if (fit === "none") scale = 1;
+      else if (fit === "contain" || fit === "scale-down") {
+        scale = Math.min(b.w / nw, b.h / nh);
+        if (fit === "scale-down") scale = Math.min(1, scale);
+      } else scale = Math.max(b.w / nw, b.h / nh);
       dw = nw * scale;
       dh = nh * scale;
-      dx = b.x + (b.w - dw) / 2;
-      dy = b.y + (b.h - dh) / 2;
-    } else if (fit === "none") {
-      dw = nw;
-      dh = nh;
-      dx = b.x + (b.w - dw) / 2;
-      dy = b.y + (b.h - dh) / 2;
+      var parts = (cs.objectPosition || "50% 50%").trim().split(/\s+/);
+      var px = parts[0] || "50%";
+      var py = parts[1] || "50%";
+      if ((px === "top" || px === "bottom") && (py === "left" || py === "right" || py === "center" || !parts[1])) {
+        var swap = px;
+        px = parts[1] || "center";
+        py = swap;
+      }
+      dx = b.x + objectPos(px, b.w, dw, false);
+      dy = b.y + objectPos(py, b.h, dh, true);
     }
     ctx.save();
     ctx.beginPath();
@@ -887,7 +898,7 @@
       stage.classList.remove("is-shot-exporting");
       btn.disabled = false;
     };
-    if (stage.querySelector(".icon-chrome, .color-chrome, .table-chrome, .code-chrome, .ctrl-chrome, .hier-chrome, .ac-face, .ppt-dual, .inline-link-chrome")) {
+    if (stage.querySelector(".icon-chrome, .color-chrome, .table-chrome, .code-chrome, .ctrl-chrome, .hier-chrome, .ac-face, .ppt-dual, .inline-link-chrome, .pat-chrome, .ver-chrome, .doc-shot-chrome, .align-duo-chrome, .exp-step-chrome, .exp-pair-chrome")) {
       var svgs = [].filter.call(stage.querySelectorAll("svg"), function (s) {
         return !s.closest(".shot-dl");
       });
@@ -926,6 +937,14 @@
       e.stopPropagation();
       var stage = dl.closest(STAGE_SEL);
       if (stage) captureStage(stage, dl);
+      return;
+    }
+    var stageHit = e.target.closest(STAGE_SEL);
+    if (stageHit) {
+      if (e.target.closest("a, input, textarea, select, button:not(.shot-dl)")) return;
+      e.preventDefault();
+      e.stopPropagation();
+      captureStage(stageHit, stageHit.querySelector(".shot-dl") || stageHit);
       return;
     }
     var dot = e.target.closest(".shot-dot");
