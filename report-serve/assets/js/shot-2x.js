@@ -887,7 +887,7 @@
       stage.classList.remove("is-shot-exporting");
       btn.disabled = false;
     };
-    if (stage.querySelector(".icon-chrome, .color-chrome, .table-chrome, .code-chrome, .ctrl-chrome, .hier-chrome, .ac-face, .ppt-dual")) {
+    if (stage.querySelector(".icon-chrome, .color-chrome, .table-chrome, .code-chrome, .ctrl-chrome, .hier-chrome, .ac-face, .ppt-dual, .inline-link-chrome")) {
       var svgs = [].filter.call(stage.querySelectorAll("svg"), function (s) {
         return !s.closest(".shot-dl");
       });

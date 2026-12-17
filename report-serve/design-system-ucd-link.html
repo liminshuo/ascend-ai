@@ -149,8 +149,10 @@
   #definition > p.page-lead + p.page-lead { margin-bottom: 0; }
   #usage > p.page-lead + p.page-lead:last-child { margin-bottom: 0; }
   #types .principle-example > .fn-h3 + .an-stage,
+  #types .principle-example > .fn-h3-desc + .an-stage,
   #anatomy .principle-example > .fn-h3-desc + .ppt-anchor { margin-top: var(--space-stack, 16px); }
   :is(#types, #anatomy) .an-stage {
+    position: relative;
     margin: 0;
     padding: 24px;
     background: #f4f4f5;
@@ -160,6 +162,30 @@
     box-sizing: border-box;
     overflow: visible;
   }
+  .shot-dl {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 8;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid var(--color-border, #dcdcdc);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--color-text);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    cursor: pointer;
+  }
+  .shot-dl svg { display: block; }
+  .shot-dl:hover { background: var(--color-bg, #f5f6f8); }
+  .shot-dl:disabled { opacity: 0.65; cursor: wait; }
+  :is(#types, #anatomy) .an-stage:hover > .shot-dl,
+  :is(#types, #anatomy) .an-stage:focus-within > .shot-dl { display: inline-flex; }
+  :is(#types, #anatomy) .an-stage.is-shot-exporting > .shot-dl { display: none !important; }
   .ck-card {
     background: #fff;
     border: 1px solid var(--color-border);
@@ -436,6 +462,70 @@
   #anatomy .ppt-anchor .llms-anno-legend .anno-desc {
     display: block;
   }
+  #anatomy .ppt-anchor .llms-anno-legend code {
+    font-family: var(--font-mono, "SF Mono", ui-monospace, monospace);
+    font-size: 0.92em;
+  }
+  .impl-req > .fn-h4 + .llms-anno-legend,
+  .impl-req .llms-anno-legend + .page-lead,
+  .impl-req .llms-anno-legend + .file-sample,
+  .impl-req .page-lead + .file-sample,
+  .impl-req .file-sample + .page-lead {
+    margin-top: var(--space-stack, 16px);
+  }
+  .impl-req .llms-anno-legend + .page-lead {
+    color: var(--color-text);
+    font-weight: 650;
+    margin-bottom: 0;
+  }
+  .impl-req .file-sample + .page-lead {
+    font-style: italic;
+    color: var(--color-text-secondary);
+    margin-bottom: 0;
+  }
+  .file-sample {
+    position: relative;
+    margin: 0;
+    padding: 0;
+    background: #1e1e1e;
+    border: 1px solid #111;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .file-sample pre {
+    margin: 0;
+    padding: 12px 14px 14px;
+    font-family: var(--font-mono, "SF Mono", ui-monospace, monospace);
+    font-size: var(--text-auxiliary);
+    line-height: 20px;
+    color: #e8e8e8;
+    background: transparent;
+    white-space: pre;
+    overflow-x: auto;
+  }
+  .file-sample pre code {
+    display: block;
+    padding: 0;
+    margin: 0;
+    background: transparent;
+    color: inherit;
+    font-size: inherit;
+    line-height: inherit;
+    font-family: inherit;
+    white-space: inherit;
+  }
+  .file-sample .code-cmt {
+    color: #8a8a8a;
+    font-weight: 400;
+  }
+  #anatomy .ppt-anchor .file-sample,
+  #anatomy .ppt-anchor .file-sample pre {
+    min-width: 0;
+    max-width: 100%;
+  }
+  #anatomy .impl-req > .file-sample {
+    width: 100%;
+  }
   #anatomy .ppt-anchor .llms-anno-legend > li > .anno-num {
     margin-top: 2px;
   }
@@ -524,16 +614,18 @@
 
     <section class="section" id="definition">
       <h2>原则定义</h2>
-      <p class="page-lead">网页中的链接连接相关文档、操作指南、产品页面及外部资源。若链接仅写「点击这里」「查看详情」等通用文案，或只靠图标、热区坐标表达去向，AI Agent 就难以判断目标页面及其用途。</p>
-      <p class="page-lead">链接锚文本应写明目标内容或操作；在 HTML、Markdown 等可读取源码中保留锚文本与绝对地址的对应关系。图标链接待有可读取的名称或配套说明，站外或下载类链接在必要场景下标注来源或外部属性。</p>
+      <p class="page-lead">网页中的链接用于连接相关文档、操作指南、产品页面及外部资源。若链接仅使用「点击这里」「查看详情」等通用文案，不利于 AI Agent 判断链接指向的内容及其用途。</p>
+      <p class="page-lead">建议使用明确的链接文案描述目标内容或操作，并在 HTML、Markdown 等可读取源码中保留锚文本与目标地址之间的对应关系。</p>
     </section>
 
     <section class="section" id="types">
       <h2>组件类型</h2>
 
       <div class="principle-example">
-        <h3 class="fn-h3">正文内链</h3>
-        <div class="an-stage">
+        <h3 class="fn-h3">链接</h3>
+        <p class="fn-h3-desc">链接用于在文章内容中关联相关文档、指南或其他参考资源，帮助读者延伸阅读。</p>
+        <div class="an-stage" data-shot="link-inline-2x.png">
+          <button type="button" class="shot-dl" aria-label="下载 2×" title="下载 2×"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.5v7.2M8 9.7 5.4 7.1M8 9.7l2.6-2.6M3.2 12.8h9.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           <div class="ck-card inline-link-chrome">
             <div class="inline-skel" aria-hidden="true">
               <span class="inline-skel-line is-w100"></span>
@@ -549,11 +641,12 @@
       <h2>元素拆解</h2>
 
       <div class="principle-example">
-        <h3 class="fn-h3">正文内链</h3>
-        <p class="fn-h3-desc">段落里可见的是锚文本；目标地址写在源码 <code>href</code>。站外图标只作辅助，不能代替文案。</p>
+        <h3 class="fn-h3">链接</h3>
+        <p class="fn-h3-desc">链接由锚文本和目标地址构成。锚文本用于描述链接目标，目标地址通过源码中的 <code>href</code> 属性指定，二者应保持明确对应。</p>
         <div class="reach-col reach-theme ppt-anchor ppt-anchor--block">
-          <div class="llms-anno" aria-label="正文内链标注">
-            <div class="an-stage">
+          <div class="llms-anno" aria-label="链接标注">
+            <div class="an-stage" data-shot="link-inline-anatomy-2x.png">
+              <button type="button" class="shot-dl" aria-label="下载 2×" title="下载 2×"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.5v7.2M8 9.7 5.4 7.1M8 9.7l2.6-2.6M3.2 12.8h9.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
               <div class="ck-card inline-link-chrome">
                 <span class="llms-pin llms-pin--left llms-pin--label" aria-hidden="true"><span class="anno-cap">锚文本</span><span class="anno-num">1</span><span class="anno-leader"></span></span>
                 <div class="inline-skel" aria-hidden="true">
@@ -567,8 +660,24 @@
               <div class="anno-rule-group">
                 <h4 class="fn-h4">视觉规则</h4>
                 <ol class="llms-anno-legend">
-                  <li><span class="anno-num">1</span><span><strong>锚文本</strong><span class="anno-desc">写出目标资源名；勿用「LINK」「点击这里」等泛化词；站外图标不能代替文案。</span></span></li>
+                  <li><span class="anno-num">1</span><span><strong>锚文本：</strong><span class="anno-desc">使用能够明确表达目标资源或操作的文案，避免使用「LINK」「点击这里」等缺乏具体指向的通用词。</span></span></li>
                 </ol>
+              </div>
+              <div class="anno-rule-group impl-req" id="impl">
+                <h4 class="fn-h4">实现要求</h4>
+                <ol class="llms-anno-legend llms-anno-legend--dots">
+                  <li><span class="anno-dot" aria-hidden="true"></span><span><strong>链接地址可读取：</strong><span class="anno-desc">使用 HTML <code>&lt;a&gt;</code> 标签及 <code>href</code> 属性提供有效链接地址，确保锚文本与目标 URL 在页面源码中保持明确对应。</span></span></li>
+                </ol>
+                <p class="page-lead">HTML 结构示例</p>
+                <figure class="file-sample" aria-label="链接 HTML 结构示例">
+                  <pre><code class="language-html">&lt;p&gt;
+  详细使用方法请参见
+  &lt;a href="https://example.com/docs/hello-world"&gt;
+    Hello World 完整样例
+  &lt;/a&gt;。
+&lt;/p&gt;</code></pre>
+                </figure>
+                <p class="page-lead">本示例仅用于说明信息组织方式，实际实现可根据项目技术方案调整。</p>
               </div>
             </div>
           </div>
@@ -578,9 +687,8 @@
 
     <section class="section" id="usage">
       <h2>适用边界</h2>
-      <p class="page-lead">上述规则适用于正文内链、导航等场景中，链接目标需要被 AI 发现、检索或引用的情形。</p>
-      <p class="page-lead">链接文案应简洁准确，不必复述整页简介，但须与实际跳转一致；目标变更时同步更新地址与描述。站外或下载提示按场景提供，不必每条链接重复冗长说明。</p>
-      <p class="page-lead">纯装饰图标无需链接语义；可点击图标须提供可读取名称，不能仅靠图标传达去向。</p>
+      <p class="page-lead">适用于技术文档、教程、知识库及产品内容页面中，用于补充说明、延伸阅读或关联参考资料的链接。</p>
+      <p class="page-lead">导航菜单、按钮式操作入口及文件下载入口可根据各自的交互目的采用相应的设计规范。</p>
     </section>
   </main>
 </div>
@@ -588,5 +696,6 @@
 <script src="assets/js/site-config.js"></script>
 <script src="assets/js/site-init.js?v=20261211a"></script>
 <script src="assets/js/module-sidebar.js?v=20261211a"></script>
+<script src="assets/js/shot-2x.js?v=20261217a"></script>
 </body>
 </html>

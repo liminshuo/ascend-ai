@@ -152,7 +152,13 @@
   #usage > p.page-lead + p.page-lead { margin-top: 0; }
   #definition > p.page-lead + p.page-lead { margin-bottom: 0; }
   #usage > p.page-lead + p.page-lead:last-child { margin-bottom: 0; }
+  #usage .page-lead a {
+    color: var(--color-primary);
+    text-decoration: none;
+  }
+  #usage .page-lead a:hover { text-decoration: underline; }
   #types .principle-example > .fn-h3 + .an-stage,
+  #types .principle-example > .fn-h3-desc + .an-stage,
   #anatomy .principle-example > .fn-h3-desc + .ppt-anchor { margin-top: var(--space-stack, 16px); }
   :is(#types, #anatomy) .an-stage {
     margin: 0;
@@ -171,7 +177,7 @@
     box-sizing: border-box;
   }
 
-  /* 步骤旁预期 */
+  /* 步骤预期结果 */
   .exp-step-chrome {
     margin: 0;
     padding: 16px 18px;
@@ -303,7 +309,7 @@
     background: #e8e8e8;
   }
 
-  /* 命令与输出成对 */
+  /* 命令预期输出 */
   .exp-pair-chrome {
     margin: 0;
     padding: 16px 18px;
@@ -588,15 +594,16 @@
 
     <section class="section" id="definition">
       <h2>原则定义</h2>
-      <p class="page-lead">AI Agent 需要根据状态、日志、命令输出或验证结果判断操作是否完成。若步骤缺少操作对象与动作，或只写「运行正常」「确认成功」却无可核对依据，Agent 就难以复现并确认结果。</p>
-      <p class="page-lead">每步写清操作对象、操作动作与预期结果，并为关键操作提供可读取、可核对的结果依据。执行命令不等于执行成功；文档中的输出示例用于说明如何核对，不代表当前环境已执行成功。</p>
+      <p class="page-lead">任务执行不仅需要明确操作过程，还应提供判断执行结果的依据。如果文档只描述操作步骤，缺少预期结果与验证标准，AI Agent 就难以判断任务是否完成，以及执行结果是否符合预期。</p>
+      <p class="page-lead">建议在描述操作过程的同时，明确预期结果与验证依据，使任务的执行过程和完成状态均可被识别与核对。</p>
     </section>
 
     <section class="section" id="types">
       <h2>组件类型</h2>
 
       <div class="principle-example">
-        <h3 class="fn-h3">步骤旁预期 <a class="fn-h3-link" href="https://www.hiascend.com/document/detail/zh/MindSpeed/2600/Core/MindSpeed_Core/docs/zh/user-guide/install_guide.md" target="_blank" rel="noopener">查看示例来源</a></h3>
+        <h3 class="fn-h3">步骤预期结果 <a class="fn-h3-link" href="https://www.hiascend.com/document/detail/zh/MindSpeed/2600/Core/MindSpeed_Core/docs/zh/user-guide/install_guide.md" target="_blank" rel="noopener">查看示例来源</a></h3>
+        <p class="fn-h3-desc">步骤预期结果用于在操作步骤中写明做完后应看到的状态或结果，便于核对步骤是否完成。</p>
         <div class="an-stage">
           <div class="ck-card exp-step-chrome">
             <div class="ig-doc">
@@ -640,7 +647,8 @@
       </div>
 
       <div class="principle-example">
-        <h3 class="fn-h3">命令与输出成对</h3>
+        <h3 class="fn-h3">命令预期输出</h3>
+        <p class="fn-h3-desc">命令预期输出用于把执行命令与对应的预期输出成对展示，便于对照命令是否执行成功。常见于环境准备、安装验证和排障步骤。</p>
         <div class="an-stage">
           <div class="ck-card exp-pair-chrome">
             <p class="exp-pair-h">环境准备</p>
@@ -683,13 +691,13 @@
       <h2>元素拆解</h2>
 
       <div class="principle-example">
-        <h3 class="fn-h3">步骤旁预期</h3>
-        <p class="fn-h3-desc">关键步骤旁写清可执行动作与可核对的预期结果，勿只用「确认成功」。</p>
+        <h3 class="fn-h3">步骤预期结果</h3>
+        <p class="fn-h3-desc">由操作说明和结果描述组成。操作说明明确执行动作，结果描述说明操作完成后应呈现的状态。</p>
         <div class="reach-col reach-theme ppt-anchor ppt-anchor--block">
-          <div class="llms-anno" aria-label="步骤旁预期标注">
+          <div class="llms-anno" aria-label="步骤预期结果标注">
             <div class="an-stage">
               <div class="ck-card exp-step-chrome">
-                <span class="llms-pin llms-pin--right llms-pin--action" aria-hidden="true"><span class="anno-leader"></span><span class="anno-num">1</span><span class="anno-cap">动作</span></span>
+                <span class="llms-pin llms-pin--right llms-pin--action" aria-hidden="true"><span class="anno-leader"></span><span class="anno-num">1</span><span class="anno-cap">操作动作</span></span>
                 <span class="llms-pin llms-pin--left llms-pin--expect" aria-hidden="true"><span class="anno-cap">预期结果</span><span class="anno-num">2</span><span class="anno-leader"></span></span>
                 <div class="ig-doc">
                   <div class="ig-step">
@@ -733,8 +741,8 @@
               <div class="anno-rule-group">
                 <h4 class="fn-h4">视觉规则</h4>
                 <ol class="llms-anno-legend">
-                  <li><span class="anno-num">1</span><span><strong>动作</strong><span class="anno-desc">可执行动作（命令或明确操作），勿「按需完成」「运行相应命令」。</span></span></li>
-                  <li><span class="anno-num">2</span><span><strong>预期结果</strong><span class="anno-desc">可观察状态、字段、输出或退出条件；写在该步骤旁，勿「确认成功」「运行正常」。</span></span></li>
+                  <li><span class="anno-num">1</span><span><strong>操作动作</strong><span class="anno-desc">使用明确、可执行的动作描述，或提供对应命令，避免「按需完成」「运行相应命令」等模糊表述。</span></span></li>
+                  <li><span class="anno-num">2</span><span><strong>预期结果</strong><span class="anno-desc">描述可观察、可核对的状态、字段或输出，并紧邻对应步骤呈现，避免仅使用「确认成功」「运行正常」等笼统描述。</span></span></li>
                 </ol>
               </div>
             </div>
@@ -743,10 +751,10 @@
       </div>
 
       <div class="principle-example">
-        <h3 class="fn-h3">命令与输出成对</h3>
-        <p class="fn-h3-desc">命令、预期输出与判断标准成对出现；输出示例须标明为预期，不代表当前环境已执行成功。</p>
+        <h3 class="fn-h3">命令预期输出</h3>
+        <p class="fn-h3-desc">由可执行命令和预期输出构成，预期输出用于说明命令执行后应呈现的结果，并提供判断依据。</p>
         <div class="reach-col reach-theme ppt-anchor ppt-anchor--block">
-          <div class="llms-anno" aria-label="命令与输出成对标注">
+          <div class="llms-anno" aria-label="命令预期输出标注">
             <div class="an-stage">
               <div class="ck-card exp-pair-chrome">
                 <span class="llms-pin llms-pin--right llms-pin--cmd" aria-hidden="true"><span class="anno-leader"></span><span class="anno-num">1</span><span class="anno-cap">命令</span></span>
@@ -788,8 +796,8 @@
               <div class="anno-rule-group">
                 <h4 class="fn-h4">视觉规则</h4>
                 <ol class="llms-anno-legend">
-                  <li><span class="anno-num">1</span><span><strong>命令</strong><span class="anno-desc">给出可执行命令；执行命令不等于执行成功。</span></span></li>
-                  <li><span class="anno-num">2</span><span><strong>预期输出</strong><span class="anno-desc">与命令成对展示，标明为预期，并给出判断标准（如版本应为 3.16.0）。</span></span></li>
+                  <li><span class="anno-num">1</span><span><strong>命令</strong><span class="anno-desc">提供可执行的完整命令，明确操作内容。</span></span></li>
+                  <li><span class="anno-num">2</span><span><strong>预期输出</strong><span class="anno-desc">与对应命令成对展示，并明确标注为预期输出；提供具体的版本、字段或关键内容作为判断标准，避免将示例输出误认为实际执行结果。</span></span></li>
                 </ol>
               </div>
             </div>
@@ -800,8 +808,8 @@
 
     <section class="section" id="usage">
       <h2>适用边界</h2>
-      <p class="page-lead">适用于安装、配置、命令执行等操作类文档：Agent 需要复现步骤并判断任务是否完成。本原则聚焦每步三要素与结果是否可核对；失败态处理见「失败状态可处理」，章节切块见「页内结构模式化」。</p>
-      <p class="page-lead">预期结果应具体可验证，避免「正常」「无问题」等模糊表述；不得把预期结果当作实际执行结果。简单操作可用明确状态或简短输出，不必堆砌冗长日志。</p>
+      <p class="page-lead">适用于安装、配置、环境准备等需要核对操作是否完成的文档。</p>
+      <p class="page-lead">简单操作可用简短状态或少量输出，不必贴出完整日志。失败处理见「失败状态可处理」，单篇如何划分信息块见<a href="design-system-ucd-structure-pattern.html">页内结构模式化</a>。</p>
     </section>
   </main>
 </div>
