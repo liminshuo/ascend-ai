@@ -817,23 +817,24 @@
   function captureNum(btn) {
     var labelEl = btn.querySelector(".shot-num-label");
     var label = labelEl ? labelEl.textContent.trim() : ownText(btn);
-    var size = 18;
+    var cs = getComputedStyle(btn);
+    var r = btn.getBoundingClientRect();
+    var w = Math.max(1, r.width);
+    var h = Math.max(1, r.height);
+    var radius = parseFloat(cs.borderTopLeftRadius) || Math.min(w, h) / 2;
     var canvas = document.createElement("canvas");
-    canvas.width = size * SCALE;
-    canvas.height = size * SCALE;
+    canvas.width = Math.round(w * SCALE);
+    canvas.height = Math.round(h * SCALE);
     var ctx = canvas.getContext("2d");
     ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
     ctx.imageSmoothingEnabled = true;
-    ctx.beginPath();
-    ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
-    ctx.fillStyle = "#191919";
-    ctx.fill();
-    ctx.fillStyle = "#fff";
-    ctx.font = "700 11px " + (getComputedStyle(btn).fontFamily || "sans-serif");
+    fillRound(ctx, 0, 0, w, h, radius, cs.backgroundColor && !transparent(cs.backgroundColor) ? cs.backgroundColor : "#191919");
+    ctx.fillStyle = cs.color || "#fff";
+    ctx.font = fontOf(labelEl || btn);
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(label, size / 2, size / 2);
-    downloadCanvas(canvas, "carousel-anno-" + label + "-2x.png");
+    ctx.fillText(label, w / 2, h / 2);
+    downloadCanvas(canvas, btn.getAttribute("data-shot") || "carousel-anno-" + label + "-2x.png");
   }
 
   function objectPos(token, box, drawn, isY) {
@@ -939,19 +940,11 @@
       if (stage) captureStage(stage, dl);
       return;
     }
-    var stageHit = e.target.closest(STAGE_SEL);
-    if (stageHit) {
-      if (e.target.closest("a, input, textarea, select, button:not(.shot-dl)")) return;
+    var num = e.target.closest(".shot-num");
+    if (num) {
       e.preventDefault();
       e.stopPropagation();
-      captureStage(stageHit, stageHit.querySelector(".shot-dl") || stageHit);
-      return;
-    }
-    var dot = e.target.closest(".shot-dot");
-    if (dot) {
-      e.preventDefault();
-      e.stopPropagation();
-      captureDot();
+      captureNum(num);
       return;
     }
     var codeBtn = e.target.closest(".shot-code");
@@ -961,11 +954,20 @@
       captureCode(codeBtn);
       return;
     }
-    var num = e.target.closest(".shot-num");
-    if (!num) return;
-    e.preventDefault();
-    e.stopPropagation();
-    captureNum(num);
+    var dot = e.target.closest(".shot-dot");
+    if (dot) {
+      e.preventDefault();
+      e.stopPropagation();
+      captureDot();
+      return;
+    }
+    var stageHit = e.target.closest(STAGE_SEL);
+    if (stageHit) {
+      if (e.target.closest("a, input, textarea, select, button:not(.shot-dl)")) return;
+      e.preventDefault();
+      e.stopPropagation();
+      captureStage(stageHit, stageHit.querySelector(".shot-dl") || stageHit);
+    }
   });
 
   window.__shotPaintStage = function (stage) {
