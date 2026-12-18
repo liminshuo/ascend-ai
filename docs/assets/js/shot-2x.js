@@ -16,6 +16,49 @@
     };
   }
 
+  function fragmentBoxes(el, origin) {
+    var rects = el.getClientRects();
+    var out = [];
+    for (var i = 0; i < rects.length; i++) {
+      var r = rects[i];
+      if (r.width <= 0 || r.height <= 0) continue;
+      out.push({
+        x: r.left - origin.left,
+        y: r.top - origin.top,
+        w: r.width,
+        h: r.height
+      });
+    }
+    return out;
+  }
+
+  function paintListMarker(ctx, el, origin, cs) {
+    if (el.tagName.toLowerCase() !== "li") return;
+    var parent = el.parentElement;
+    if (!parent) return;
+    var type = getComputedStyle(parent).listStyleType;
+    if (!type || type === "none") return;
+    var fr = el.getClientRects()[0];
+    if (!fr) return;
+    var indent = parseFloat(getComputedStyle(parent).paddingLeft) || 16;
+    var x = fr.left - origin.left - Math.max(8, indent * 0.55);
+    var y = fr.top - origin.top + fr.height / 2;
+    ctx.fillStyle = cs.color || "#191919";
+    if (type === "square") {
+      ctx.fillRect(x - 2, y - 2, 4, 4);
+      return;
+    }
+    ctx.beginPath();
+    ctx.arc(x, y, type === "circle" ? 2.25 : 2, 0, Math.PI * 2);
+    if (type === "circle") {
+      ctx.strokeStyle = cs.color || "#191919";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    } else {
+      ctx.fill();
+    }
+  }
+
   function ownText(el) {
     var t = "";
     el.childNodes.forEach(function (n) {
@@ -611,24 +654,29 @@
       }
       paintBoxFrame(ctx, b, cs);
     } else {
-      if (b.w > 0 && b.h > 0) paintFill(ctx, b, radius, cs);
-      var bw = parseFloat(cs.borderTopWidth) || 0;
-      if (bw > 0 && cs.borderTopStyle && cs.borderTopStyle !== "none" && b.w > 0 && b.h > 0) {
-        ctx.save();
-        ctx.strokeStyle = cs.borderTopColor;
-        ctx.lineWidth = bw;
-        roundPath(
-          ctx,
-          b.x + bw / 2,
-          b.y + bw / 2,
-          Math.max(0, b.w - bw),
-          Math.max(0, b.h - bw),
-          Math.max(0, radius - bw / 2)
-        );
-        ctx.stroke();
-        ctx.restore();
-      }
+      var fillBoxes = cs.display === "inline" ? fragmentBoxes(el, origin) : [b];
+      if (!fillBoxes.length && b.w > 0 && b.h > 0) fillBoxes = [b];
+      fillBoxes.forEach(function (fb) {
+        if (fb.w > 0 && fb.h > 0) paintFill(ctx, fb, radius, cs);
+        var bw = parseFloat(cs.borderTopWidth) || 0;
+        if (bw > 0 && cs.borderTopStyle && cs.borderTopStyle !== "none" && fb.w > 0 && fb.h > 0) {
+          ctx.save();
+          ctx.strokeStyle = cs.borderTopColor;
+          ctx.lineWidth = bw;
+          roundPath(
+            ctx,
+            fb.x + bw / 2,
+            fb.y + bw / 2,
+            Math.max(0, fb.w - bw),
+            Math.max(0, fb.h - bw),
+            Math.max(0, radius - bw / 2)
+          );
+          ctx.stroke();
+          ctx.restore();
+        }
+      });
     }
+    paintListMarker(ctx, el, origin, cs);
     var clipKids = cs.overflow === "hidden" || cs.overflowX === "hidden" || cs.overflowY === "hidden";
     if (clipKids) {
       ctx.save();
