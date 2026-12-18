@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>页面元数据完整一致 · 设计系统（UCD） · 昇腾社区 AI 亲和原则</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+<style>
+  .topbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+    height: 56px; min-height: 56px; max-height: 56px;
+    box-sizing: border-box;
+    background: #fff;
+    border-bottom: 1px solid var(--color-border);
+    overflow: visible;
+  }
+  .topbar-inner {
+    width: 100%; max-width: none; margin: 0; padding: 0 24px; box-sizing: border-box;
+    height: 100%; display: flex; align-items: center; justify-content: flex-start; gap: 0;
+  }
+  .topbar .brand {
+    font-weight: 700; font-size: 15px; letter-spacing: -0.01em;
+    color: var(--color-text); text-decoration: none; white-space: nowrap; margin-right: 40px;
+  }
+  .topbar .brand span { color: var(--color-primary); }
+  .topbar .site-nav { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; flex-wrap: wrap; }
+  .topbar .site-nav > a {
+    text-decoration: none; color: var(--color-text-secondary); font-size: var(--text-body); font-weight: 500;
+    padding: 6px 14px; border-radius: 6px; white-space: nowrap;
+    transition: background .15s, color .15s;
+  }
+  .topbar .site-nav > a:hover { color: var(--color-primary); background: var(--color-bg); text-decoration: none; }
+  .topbar .site-nav > a.active { color: var(--color-primary); background: var(--color-bg); font-weight: 600; }
+  .nav-dd { position: relative; z-index: 210; display: inline-flex; align-items: center; }
+  .nav-dd-trigger {
+    appearance: none; border: 0; background: transparent; cursor: pointer; font: inherit;
+    text-decoration: none; color: var(--color-text-secondary); font-size: var(--text-body); font-weight: 500;
+    padding: 6px 14px; border-radius: 6px; white-space: nowrap;
+    transition: background .15s, color .15s;
+    display: inline-flex; align-items: center; gap: 12px;
+  }
+  .nav-dd-trigger::after {
+    content: ""; width: 6px; height: 6px;
+    border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;
+    transform: rotate(45deg); opacity: .65; margin-top: -3px; flex-shrink: 0;
+  }
+  .nav-dd-trigger:hover, .nav-dd:hover .nav-dd-trigger, .nav-dd:focus-within .nav-dd-trigger {
+    color: var(--color-primary); background: var(--color-bg);
+  }
+  .nav-dd::before { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 10px; }
+  .nav-dd-panel {
+    position: absolute; top: calc(100% + 4px); left: 0; min-width: 148px; padding: 6px;
+    background: #fff; border: 1px solid var(--color-border); border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(25, 25, 25, 0.08);
+    opacity: 0; visibility: hidden; transform: translateY(-4px);
+    transition: opacity .15s, transform .15s, visibility .15s; z-index: 210;
+  }
+  .nav-dd:hover .nav-dd-panel, .nav-dd:focus-within .nav-dd-panel {
+    opacity: 1; visibility: visible; transform: translateY(0);
+  }
+  .nav-dd-panel a {
+    display: block; padding: 8px 12px; border-radius: 6px; text-decoration: none;
+    color: var(--color-text-secondary); font-size: 13px; font-weight: 500; line-height: 1.4;
+  }
+  .nav-dd-panel a:hover { color: var(--color-primary); background: var(--color-bg); }
+  body.inner-page .page-wrapper { min-height: 100vh; }
+
+  .page-header {
+    border-bottom: none;
+    padding-bottom: 0;
+    margin-bottom: var(--space-stack, 16px);
+  }
+  .page-header > h1 {
+    font-family: var(--font);
+    font-size: var(--text-h1);
+    font-weight: var(--text-h1-weight, 600);
+    line-height: var(--text-h1-lh);
+    letter-spacing: -0.02em;
+    margin: 0;
+    padding-top: var(--space-h1-pad-y, 32px);
+    padding-bottom: var(--space-h1-pad-y, 32px);
+    color: var(--color-text);
+  }
+  body.inner-page[data-page="structure-metadata"]:has(#module-sidebar) .main-content {
+    padding-top: var(--content-main-pad-top, 16px);
+    padding-left: 0;
+    padding-right: 0;
+  }
+  body.inner-page[data-page="structure-metadata"]:has(#module-sidebar) .main-content > .page-header,
+  body.inner-page[data-page="structure-metadata"]:has(#module-sidebar) .main-content > .section,
+  body.inner-page[data-page="structure-metadata"]:has(#module-sidebar) .main-content > .surface-tabs {
+    width: min(var(--content-max-width, 1000px), calc(100% - 2 * clamp(16px, 2.5vw, 24px)));
+    max-width: var(--content-max-width, 1000px);
+    margin-inline: auto;
+    padding-left: 0;
+    padding-right: 0;
+    box-sizing: border-box;
+  }
+  body.inner-page[data-page="structure-metadata"] .main-content .section > h2 {
+    font-size: var(--text-h2, 24px);
+    font-weight: 700;
+    line-height: var(--text-h2-lh, 36px);
+    letter-spacing: -0.01em;
+    margin-top: 0;
+    margin-bottom: var(--space-stack, 16px);
+    padding-top: var(--space-h2-pad-y, 16px);
+    padding-bottom: 0;
+    border-bottom: none;
+    color: var(--color-text, var(--color-text));
+  }
+  body.inner-page[data-page="structure-metadata"] .main-content .section h3 { height: auto; }
+  h3.fn-h3 {
+    margin: 0;
+    padding-top: var(--space-h3-pad-y, 16px);
+    padding-bottom: var(--space-h3-pad-y, 16px);
+    font-size: var(--text-h3, 18px);
+    line-height: var(--text-h3-lh, 28px);
+    font-weight: var(--text-h3-weight, 650);
+    color: var(--color-text, var(--color-text));
+    letter-spacing: -0.01em;
+  }
+  body.inner-page[data-page="structure-metadata"] .main-content .section h4 { height: auto; }
+  h4.fn-h4 {
+    margin: 0;
+    padding-top: var(--space-h4-pad-y, 16px);
+    padding-bottom: var(--space-h4-pad-y, 16px);
+    font-size: var(--text-h4, 14px);
+    line-height: var(--text-h4-lh, 22px);
+    font-weight: var(--text-h4-weight, 650);
+    color: var(--color-text, var(--color-text));
+    letter-spacing: -0.01em;
+  }
+  h3.fn-h3 + .principle-example > h4.fn-h4,
+  h3.fn-h3 + h4.fn-h4 { margin-top: 0; }
+
+  #scenarios .scene-def-table td .badge { border: none; }
+  .scene-def-table td .badge-optional {
+    background: var(--color-bg);
+    color: var(--color-text-secondary);
+  }
+
+  .scene-def-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-body);
+    line-height: 22px;
+    margin: 0 0 24px;
+    table-layout: fixed;
+  }
+  .scene-def-table th,
+  .scene-def-table td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--color-border);
+    vertical-align: middle;
+    font-size: var(--text-body);
+    line-height: 22px;
+    font-weight: 400;
+  }
+  .scene-def-table tbody td {
+    height: auto;
+    min-height: 48px;
+  }
+  .scene-def-table th {
+    font-size: var(--text-auxiliary);
+    font-weight: 650;
+    color: var(--color-text-secondary);
+    background: var(--color-card-bg);
+    height: 40px;
+    box-sizing: border-box;
+  }
+  .scene-def-table .col-type { width: 18%; }
+  .scene-def-table .col-desc { width: 55%; }
+  .scene-def-table .col-place { width: 27%; }
+  #objects .scene-def-table .col-type { width: 18%; }
+  #objects .scene-def-table .col-desc { width: 52%; }
+  #objects .scene-def-table .col-place { width: 30%; }
+  #scenarios .scene-def-table .col-type { width: 18%; }
+  #scenarios .scene-def-table .col-place { width: 40%; }
+  #scenarios .scene-def-table .col-desc { width: 42%; }
+
+  .fn-ex-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto 1fr auto;
+    column-gap: 16px;
+    row-gap: 0;
+    align-items: stretch;
+    margin: var(--space-stack, 16px) 0 0;
+  }
+  .fn-ex-row .fn-ex {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: 1 / span 3;
+    margin: 0;
+    min-width: 0;
+  }
+  .fn-ex-row .fn-ex-head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .fn-ex-row .fn-ex-head .fn-ex-label { margin: 0; }
+  .fn-ex-row .fn-ex-head .fn-ex-bar {
+    display: block; margin: 0; width: 100%; align-self: stretch;
+  }
+  .fn-ex-row .fn-ex-body {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: 2 / span 2;
+    min-height: 0;
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .fn-ex-row .fn-ex-mock {
+    min-height: 0; height: 100%; box-sizing: border-box;
+    border: none; border-radius: 0; align-self: stretch;
+  }
+  .fn-ex-row .fn-ex-mock:has(.st-card),
+  .fn-ex-row .fn-ex-mock:has(.ver-list),
+  .fn-ex-row .fn-ex-mock:has(.ac-face-banner) {
+    padding: 12px;
+    background: var(--color-bg);
+  }
+  .ver-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    height: auto;
+    box-sizing: border-box;
+  }
+  .ver-item {
+    padding: 16px;
+    padding-bottom: 16px;
+    background: #fff;
+    border-radius: 6px;
+  }
+  .ver-item-title {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 14px;
+    line-height: 22px;
+    font-weight: 650;
+    color: var(--color-text);
+  }
+  .section p.ver-item-title,
+  .section p.ver-item-meta {
+    margin-bottom: 0;
+    color: var(--color-text);
+  }
+  .ver-item-meta {
+    margin: 16px 0 0;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: var(--text-auxiliary);
+    line-height: 20px;
+    color: var(--color-text);
+  }
+  .ver-item-tag {
+    margin-left: 0;
+    font-size: var(--text-auxiliary);
+    font-weight: 650;
+    color: #c2410c;
+  }
+  .ver-item-ver {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    height: 20px;
+    padding: 0 8px;
+    border-radius: 999px;
+    box-sizing: border-box;
+    font-size: 12px;
+    font-weight: 650;
+    line-height: 20px;
+    color: var(--color-primary);
+    background: var(--color-primary-tint);
+  }
+  .ac-face-banner {
+    margin: 0;
+    padding: 12px 12px 10px;
+    border-radius: 8px;
+    background: #fff;
+    box-sizing: border-box;
+  }
+  .ac-face-title-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .ac-face-h {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 15px;
+    line-height: 22px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--color-text);
+  }
+  .ac-face-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .ac-face-ico {
+    width: 22px;
+    height: 22px;
+    border-radius: 4px;
+    border: 1px solid #d9e2f0;
+    background: #fff;
+    color: var(--color-text-secondary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--text-caption);
+    line-height: 1;
+  }
+  .ac-face-ico svg { display: block; flex-shrink: 0; }
+  .ac-face-link {
+    font-size: var(--text-caption);
+    font-weight: 500;
+    color: var(--color-text-secondary);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .ac-face-crumb {
+    margin: 0 0 8px;
+    font-size: var(--text-auxiliary);
+    line-height: 18px;
+    color: var(--color-text-secondary);
+  }
+  .ac-face-crumb a { color: var(--color-primary); text-decoration: none; }
+  .section p.ac-face-h,
+  .section p.ac-face-desc,
+  .section p.ac-face-product {
+    margin-bottom: 0;
+    color: inherit;
+  }
+  .fn-ex-row .fn-ex-mock:has(.ac-face-article) {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .ac-face-article {
+    margin: 0;
+    padding: 16px;
+    background: #fff;
+    border-radius: 8px;
+    box-sizing: border-box;
+  }
+  .ac-art-block + .ac-art-block { margin-top: 16px; }
+  .section .fn-ex-mock h2.ac-art-h {
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-bottom: none;
+    height: auto;
+    font-size: 13px;
+    font-weight: 650;
+    line-height: 20px;
+    color: #191919;
+  }
+  .ac-face-desc,
+  .ac-face-product {
+    margin: 8px 0 0;
+    font-size: var(--text-auxiliary);
+    line-height: 20px;
+    color: var(--color-text);
+  }
+  .ac-face-time {
+    margin-left: auto;
+    font-size: var(--text-auxiliary);
+    line-height: 18px;
+    color: #8c8c8c;
+    white-space: nowrap;
+  }
+  .fn-ex-row .fn-ex-mock pre.st-code {
+    margin: 0;
+    padding: 14px 16px;
+    background: #1e1e1e;
+    border: 1px solid #111;
+    border-radius: 0;
+    font-size: var(--text-auxiliary);
+    line-height: 18px;
+    color: #e8e8e8;
+    white-space: pre-wrap;
+    word-break: break-word;
+    overflow: auto;
+    box-sizing: border-box;
+    min-height: 100%;
+  }
+  .fn-ex-row .fn-ex-foot {
+    display: flex; flex-direction: column; gap: 8px;
+    padding: 12px 14px 14px; background: #fff;
+    border-top: 1px solid var(--color-border);
+  }
+  .fn-ex-row .fn-ex-foot .fn-ex-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    gap: 4px;
+  }
+  .fn-ex-row .fn-ex-foot .fn-ex-list li { font-size: 14px; line-height: 22px; }
+  .fn-ex-label {
+    display: inline-block; padding: 0 8px; border-radius: 4px;
+    font-size: var(--text-auxiliary); font-weight: 650; line-height: 20px;
+    color: #b42318; background: #fef3f2;
+  }
+  .fn-ex-label.is-good { color: #047857; background: #ecfdf5; }
+  .fn-ex-bar {
+    display: block; width: 100%; height: 3px;
+    background: #b42318; border-radius: 2px;
+  }
+  .fn-ex-bar.is-good { background: #047857; }
+  .fn-ex-list {
+    margin: 0; padding: 0 0 0 1.25em; list-style: disc;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .fn-ex-list li {
+    margin: 0; font-size: var(--text-body); line-height: 22px; color: var(--color-text);
+  }
+  .fn-ex-list strong { font-weight: 650; }
+
+  .st-card {
+    padding: 16px 18px 14px;
+    color: var(--color-text);
+    background: #fff;
+    border-radius: 8px;
+    height: 100%;
+    box-sizing: border-box;
+  }
+  .hd-row {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+  .hd-row + .hd-row,
+  .hd-body + .hd-row {
+    margin-top: 8px;
+  }
+  .hd-ttl {
+    margin: 0;
+    min-width: 0;
+    flex: 1;
+    color: var(--color-text);
+    padding: 0;
+    border: none;
+    border-bottom: none;
+    height: auto;
+    background: none;
+  }
+  .hd-ttl.is-h2 {
+    font-size: var(--text-h3);
+    font-weight: 650;
+    line-height: 26px;
+  }
+  .hd-ttl.is-h3 {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 22px;
+  }
+  .hd-lv {
+    margin: 0;
+    flex-shrink: 0;
+    font-size: var(--text-caption);
+    line-height: 16px;
+    font-weight: 400;
+    color: #8c8c8c;
+  }
+  .hd-body {
+    margin: 6px 0 0;
+    font-size: 13px;
+    line-height: 20px;
+    color: var(--color-text-secondary);
+  }
+  .hd-fake-h {
+    margin: 0 0 8px;
+    font-size: 16px;
+    font-weight: 650;
+    line-height: 24px;
+    color: var(--color-text);
+  }
+  .hd-fake-sub {
+    margin: 0 0 4px 16px;
+    font-size: 13px;
+    line-height: 20px;
+    color: var(--color-text-secondary);
+  }
+  .hd-fake-sub:last-child { margin-bottom: 0; }
+  .hd-num {
+    margin: 0 0 8px;
+    font-size: 13px;
+    font-weight: 650;
+    line-height: 20px;
+    color: var(--color-text);
+  }
+  .hd-num-sub {
+    margin: 0 0 4px;
+    font-size: 13px;
+    line-height: 20px;
+    color: var(--color-text);
+  }
+  .hd-num-sub:last-child { margin-bottom: 0; }
+
+  .section .fn-ex-mock h2,
+  .section .fn-ex-mock h3,
+  .section .fn-ex-mock .hd-ttl {
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-bottom: none;
+    height: auto;
+    color: var(--color-text);
+  }
+  .section .fn-ex-mock h2.hd-ttl.is-h2,
+  .section .fn-ex-mock .hd-ttl.is-h2 {
+    font-size: var(--text-h3);
+    font-weight: 650;
+    line-height: 26px;
+  }
+  .section .fn-ex-mock h3.hd-ttl.is-h3,
+  .section .fn-ex-mock .hd-ttl.is-h3 {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 22px;
+  }
+
+  body.inner-page[data-page="structure-metadata"] .principle-example + .principle-example {
+    margin-top: var(--space-stack, 16px);
+    padding-top: 0;
+    border-top: none;
+  }
+  .principle-example-note {
+    margin-top: 12px;
+    font-size: var(--text-body);
+    line-height: 22px;
+    color: var(--color-text-secondary);
+  }
+
+  #design-ui .principle-suggestions,
+  #content-adjust .principle-suggestions,
+  #frontend-adjust .principle-suggestions {
+    list-style: none;
+    margin: 0 0 32px;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    counter-reset: sug;
+  }
+  #design-ui .principle-suggestions > li,
+  #content-adjust .principle-suggestions > li,
+  #frontend-adjust .principle-suggestions > li {
+    position: relative;
+    margin: 0;
+    padding: 0 0 0 36px;
+    color: var(--color-text-secondary);
+    counter-increment: sug;
+  }
+  #design-ui .principle-suggestions > li::before,
+  #content-adjust .principle-suggestions > li::before,
+  #frontend-adjust .principle-suggestions > li::before {
+    content: counter(sug, decimal-leading-zero);
+    position: absolute;
+    left: 0;
+    top: 1px;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 22px;
+    letter-spacing: 0.02em;
+    color: var(--color-primary);
+  }
+  #design-ui .principle-suggestions > li .sug-title,
+  #content-adjust .principle-suggestions > li .sug-title,
+  #frontend-adjust .principle-suggestions > li .sug-title {
+    display: block;
+    margin: 0 0 6px;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 24px;
+    color: var(--color-text);
+  }
+  #design-ui .principle-suggestions > li .sug-desc,
+  #content-adjust .principle-suggestions > li .sug-desc,
+  #frontend-adjust .principle-suggestions > li .sug-desc {
+    display: block;
+    margin: 0;
+    max-width: none;
+    width: 100%;
+    font-size: var(--text-body);
+    font-weight: 400;
+    line-height: 24px;
+    color: var(--color-text-secondary);
+  }
+
+  body.inner-page[data-page="structure-metadata"] .main-content > .section:first-of-type > h2 {
+    margin-top: 0;
+  }
+  #practices .principle-example > h3.fn-h3 + h4.fn-h4 {
+    margin-top: 0;
+  }
+  #practices .principle-example > .fn-h3-desc + h4.fn-h4 {
+    margin-top: var(--space-stack, 16px);
+  }
+  #practices .aj-caption {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    caption-side: top;
+    text-align: left;
+    font-size: 14px;
+    line-height: 22px;
+    font-weight: 650;
+    padding: 0 0 16px;
+    color: var(--color-text);
+    margin: 0;
+  }
+  #practices .fn-h3-desc + .aj-caption {
+    margin-top: var(--space-stack, 16px);
+  }
+  #practices .aj-caption .fn-h3-link {
+    margin-left: auto;
+    flex-shrink: 0;
+    font-weight: 400;
+    font-size: var(--text-body);
+    line-height: 22px;
+    color: var(--color-primary);
+    text-decoration: none;
+  }
+  #practices .aj-caption .fn-h3-link:hover {
+    text-decoration: underline;
+  }
+  #practices .ssr-page-shot {
+    margin: 0;
+  }
+  #practices .ssr-page-shot .ssr-loss-frame {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    width: 100%;
+    height: auto;
+    padding: 0;
+    box-sizing: border-box;
+    background: #f4f5f7;
+    border: 1px solid #e5e5e5;
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  #practices .ssr-page-shot .ssr-shot-fit {
+    position: relative;
+    width: 100%;
+    height: auto;
+    margin: 0;
+  }
+  #practices .ssr-page-shot .ssr-shot-fit img {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+    object-position: top center;
+  }
+  #practices .fn-h3-desc {
+    margin: 0;
+    font-size: var(--text-body);
+    line-height: var(--text-body-lh, 22px);
+    color: var(--color-text-secondary);
+  }
+  #practices .principle-example { margin: 0; }
+  #practices .principle-example + .principle-example { margin-top: var(--space-stack, 16px); }
+  #practices .principle-example > .ex-fold-panel + h4.fn-h4 {
+    margin-top: var(--space-stack, 16px);
+    padding-top: var(--space-h4-pad-y, 16px);
+    border-top: none;
+  }
+  .file-sample {
+    margin: 0 0 20px;
+    padding: 0;
+    background: #1e1e1e;
+    border: 1px solid #111;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .file-sample pre {
+    margin: 0;
+    padding: 12px 14px 14px;
+    font-family: var(--font-mono, "SF Mono", ui-monospace, monospace);
+    font-size: var(--text-auxiliary);
+    line-height: 20px;
+    color: #e8e8e8;
+    background: transparent;
+    white-space: pre;
+    overflow-x: auto;
+  }
+  .file-sample pre code {
+    display: block;
+    padding: 0;
+    margin: 0;
+    background: transparent;
+    color: inherit;
+    font-size: inherit;
+    line-height: inherit;
+    font-family: inherit;
+    white-space: inherit;
+  }
+  .file-sample .code-line-hl {
+    display: block;
+    margin: 0 -14px;
+    padding: 0 14px;
+  }
+  .file-sample .code-line-hl.is-bad { background: rgba(180, 35, 24, 0.28); }
+  .file-sample .code-line-hl.is-good { background: rgba(4, 120, 87, 0.28); }
+  #practices .file-sample.file-sample--paper {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 0;
+    padding: 16px;
+    background: #fff;
+    border: 1px solid #e5e5e5;
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  #practices .file-sample--paper .llms-sec {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+    padding: 6px 10px;
+    padding-right: 96px;
+    border-radius: 8px;
+  }
+  #practices .file-sample--paper .llms-sec--copy {
+    background: rgba(14, 165, 233, 0.07);
+  }
+  #practices .file-sample--paper .llms-sec--cta {
+    background: rgba(52, 211, 153, 0.07);
+  }
+  #practices .file-sample--paper .llms-sec--caution {
+    background: rgba(217, 119, 6, 0.08);
+  }
+  #practices .file-sample--paper .llms-mod {
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    display: inline-flex;
+    align-items: center;
+    height: 20px;
+    padding: 0 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    line-height: 20px;
+    font-weight: 650;
+    color: #525252;
+    background: rgba(25, 25, 25, 0.08);
+    white-space: nowrap;
+  }
+  #practices .file-sample--paper .llms-sec--copy .llms-mod {
+    color: #0369a1;
+    background: rgba(14, 165, 233, 0.16);
+  }
+  #practices .file-sample--paper .llms-sec--cta .llms-mod {
+    color: #047857;
+    background: rgba(52, 211, 153, 0.16);
+  }
+  #practices .file-sample--paper .llms-sec--caution .llms-mod {
+    color: #b45309;
+    background: rgba(217, 119, 6, 0.16);
+  }
+  #practices .file-sample--paper .hier-md-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  #practices .file-sample--paper .hier-md-sec { margin: 0; }
+  #practices .file-sample--paper .hier-md-sec code {
+    display: block;
+    margin: 0;
+    padding: 0;
+    background: none;
+    color: #191919;
+    font-family: var(--font-mono, "SF Mono", ui-monospace, monospace);
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 400;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+  #ex1-md .file-sample--paper .llms-mod,
+  #ex1-html .file-sample--paper .llms-mod {
+    font-size: 10px;
+    line-height: 16px;
+    height: 16px;
+  }
+  #practices .file-sample.file-sample--dark {
+    background: #1e1e1e;
+    border-color: #111;
+  }
+  #practices .file-sample--dark .hier-md-sec code {
+    color: #e8e8e8;
+  }
+  .ex-card-title {
+    margin: 0;
+    padding: 0;
+    font-size: var(--text-body);
+    font-weight: 650;
+    line-height: 22px;
+    color: #191919;
+    background: none;
+    border: none;
+  }
+  .ex-card-pair > .ex-card-title { grid-column: 1 / -1; margin: 0; }
+  .ex-card-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    padding: 16px;
+    align-items: stretch;
+  }
+  .ex-card-pane { display: flex; flex-direction: column; min-width: 0; }
+  .ex-card-pane .file-sample {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 0;
+  }
+  .ex-card-pane .file-sample pre { flex: 1; }
+  .ex-fold-intro { grid-column: 1 / -1; }
+  .ex-fold-intro .fn-ex-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    gap: 4px;
+  }
+  .ex-fold-intro .fn-ex-list li { font-size: 14px; line-height: 22px; }
+  .ex-fold-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: var(--space-stack, 16px) 0;
+  }
+  .ex-fold-bar + .ex-fold-panel { margin-top: var(--space-stack, 16px); }
+  .ex-fold-btn {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    padding: 4px 6px;
+    margin: 0;
+    cursor: pointer;
+    font: inherit;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 22px;
+    color: var(--color-text);
+  }
+  .ex-fold-btn img {
+    width: 20px;
+    height: 20px;
+    display: block;
+    flex-shrink: 0;
+  }
+  .ex-fold-btn img[src*="ex-fold-code.png"] {
+    width: 22px;
+    height: 22px;
+  }
+  .ex-fold-btn[aria-expanded="true"] {
+    background: var(--color-primary-subtle);
+    color: var(--color-primary);
+    font-weight: 600;
+  }
+  .ex-fold-panel { margin: var(--space-stack, 16px) 0; }
+  .ex-fold-panel > .ex-card-pair,
+  .ex-fold-panel > .ex-card-shell {
+    margin: 0;
+    border: none;
+    border-radius: 8px;
+    background: #fafafa;
+  }
+  .ex-card-shell {
+    padding: 16px;
+    box-sizing: border-box;
+  }
+  .ex-card-shell > .ex-card-title {
+    margin: 0 0 12px;
+  }
+  .ex-tech-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin: 0 0 16px;
+    padding: 0;
+  }
+  .ex-tech-tab {
+    appearance: none;
+    margin: 0;
+    padding: 6px 12px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 20px;
+    color: var(--color-text-secondary, #595959);
+    cursor: pointer;
+  }
+  .ex-tech-tab:hover {
+    color: var(--color-text, #191919);
+    background: rgba(0, 0, 0, 0.04);
+  }
+  .ex-tech-tab[aria-selected="true"] {
+    color: var(--color-primary, #1476FF);
+    background: var(--color-primary-subtle, rgba(20, 118, 255, 0.06));
+    font-weight: 600;
+  }
+  .ex-card-shell > .ex-card-pair {
+    padding: 0;
+    background: transparent;
+  }
+  .ex-card-shell > .ex-tech-panel[hidden] {
+    display: none !important;
+  }
+  .ex-card-pane-head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .ex-card-pane-head .fn-ex-label { margin: 0; }
+  .ex-card-pane-head .fn-ex-bar { display: block; width: 100%; margin: 0; }
+
+  @media (max-width: 900px) {
+    .fn-ex-row {
+      grid-template-columns: 1fr;
+      grid-template-rows: none;
+    }
+    .fn-ex-row .fn-ex { display: block; grid-row: auto; }
+    .fn-ex-row .fn-ex-body {
+      display: flex; flex-direction: column; grid-row: auto;
+    }
+    .ex-card-pair { grid-template-columns: 1fr; }
+  }
+
+  #mechanism > p.page-lead,
+  #practices > p.page-lead {
+    margin: 0;
+    font-size: var(--text-body);
+    line-height: var(--text-body-lh, 22px);
+    color: var(--color-text-secondary);
+  }
+  #mechanism > h2 + .page-lead,
+  #detail-principles > h2 + .bg-list,
+  #expected-effect > h2 + .bg-list,
+  #notes > h2 + .bg-list {
+    margin-top: 0;
+  }
+  #mechanism > p.page-lead {
+    margin-bottom: var(--space-stack, 16px);
+  }
+  #mechanism > p.page-lead + p.page-lead {
+    margin-top: 0;
+    margin-bottom: 0;
+  }
+  #mechanism,
+  #detail-principles,
+  #practices,
+  #expected-effect,
+  #notes {
+    margin-bottom: 32px;
+  }
+  .bg-list {
+    margin: 0;
+    padding-left: 1.25em;
+    font-size: var(--text-body);
+    line-height: 22px;
+    list-style: disc;
+    color: var(--color-text-secondary);
+  }
+  #detail-principles .bg-list li + li,
+  #expected-effect .bg-list li + li,
+  #notes .bg-list li + li { margin-top: 16px; }
+  #detail-principles ol.bg-list,
+  #expected-effect ol.bg-list,
+  #notes ol.bg-list {
+    list-style: decimal;
+    list-style-position: inside;
+    padding-left: 0;
+    margin-left: 0;
+  }
+
+</style>
+</head>
+<body class="inner-page agent-entry-page" data-module="design-system-ucd" data-page="ds-structure-metadata" data-no-surface-tabs>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html"><span>AI 亲和原则</span></a>
+        <nav class="site-nav" aria-label="主导航">
+      <a href="index.html">首页</a>
+      <a href="mintlify.html">友商对照</a>
+      <a href="reachability.html">社区诊断</a>
+      <a href="principles-overview.html">亲和原则</a>
+      <a href="community-ui.html">组件亲和</a>
+      <a href="skills.html">Skill 目录</a>
+      <a href="design-system.html">设计系统（3MS）</a>
+      <a href="design-system-ucd.html" class="active">设计系统（UCD）</a>
+    </nav>
+  </div>
+</div>
+
+<div class="page-wrapper">
+
+  <aside id="module-sidebar"></aside>
+
+  <main class="main-content">
+    <div class="page-header">
+      <h1>页面元数据完整一致</h1>
+    </div>
+
+    <section class="section" id="mechanism">
+      <h2>概述</h2>
+      <p class="page-lead">页面标题和正文能够表达主要内容，但文档版本、更新时间、内容类型及适用范围等信息，往往需要通过元数据进一步明确。</p>
+      <p class="page-lead">页面元数据完整一致原则旨在确保文档的关键属性能够被 AI Agent 直接获取，并与页面正文保持一致，帮助 AI Agent 准确识别文档身份、理解内容范围并判断其适用性。</p>
+    </section>
+
+    <section class="section" id="detail-principles">
+      <h2>页面元数据完整一致原则</h2>
+      <ol class="bg-list">
+        <li>核心元数据应完整提供。根据页面类型，明确提供标题、版本号、更新时间、内容类型及适用产品等必要信息，避免关键属性缺失。</li>
+        <li>元数据应采用统一、可读取的结构。通过 Frontmatter、HTML meta 或其他明确的结构化字段表达元数据，使用清晰、稳定的字段名称和值，避免仅以图片、隐藏提示或非结构化文本承载关键信息。</li>
+        <li>元数据与页面正文应保持一致。确保标题、版本、日期、摘要和适用范围等信息与正文实际内容相符；内容更新时，同步更新相关元数据，避免信息冲突或过时。</li>
+        <li>元数据应与具体文档明确关联。每个页面的元数据应准确描述当前文档，避免多个页面共用不准确的属性，或因字段缺失导致文档身份和适用范围难以判断。</li>
+      </ol>
+    </section>
+
+    <section class="section" id="practices">
+      <h2>典型示例</h2>
+      <div class="principle-example">
+        <h3 class="fn-h3">页面元数据与正文保持一致</h3>
+        <p class="fn-h3-desc">通过结构化元数据明确描述文档身份、版本、更新时间和适用范围，并确保这些信息与页面正文一致。</p>
+        <p class="aj-caption">示例：安装Spark引擎 <a class="fn-h3-link" href="https://www.hikunpeng.com/document/detail/zh/omniruntime/omnidata/kunpengbds_omniruntime_20_0123.html" target="_blank" rel="noopener">查看示例来源</a></p>
+        <figure class="ssr-page-shot">
+          <div class="ssr-loss-frame">
+            <div class="ssr-shot-fit">
+              <img src="assets/cases-html/hikunpeng-spark-dochead.png?v=7" alt="安装 Spark 引擎文档页">
+            </div>
+          </div>
+        </figure>
+        <div class="ex-fold-bar">
+          <button type="button" class="ex-fold-btn" aria-expanded="true" aria-controls="ex1-md" aria-label="Markdown 书写"><img src="assets/icons/ex-fold-markdown.png" alt="" width="20" height="20" aria-hidden="true"></button>
+          <button type="button" class="ex-fold-btn" aria-expanded="false" aria-controls="ex1-html" aria-label="前端源码书写"><img src="assets/icons/ex-fold-code.png" alt="" width="22" height="22" aria-hidden="true"></button>
+        </div>
+        <div class="ex-fold-panel" id="ex1-md">
+          <div class="ex-card-pair">
+            <p class="ex-card-title">Markdown 书写</p>
+            <div class="ex-fold-intro">
+              <ul class="fn-ex-list">
+                <li>1. 核心属性按文档身份、时效与状态、内容范围写入 Frontmatter；字段名称稳定可读。</li>
+                <li>2. title、version、date_modified、description、product 与正文同一套事实；更新正文时同步元数据。</li>
+                <li>3. 不要只把关键属性写在图片、隐藏提示或非结构化文本里。</li>
+              </ul>
+            </div>
+            <div class="ex-card-pane">
+              <div class="ex-card-pane-head">
+                <span class="fn-ex-label">反面</span>
+                <div class="fn-ex-bar" aria-hidden="true"></div>
+              </div>
+              <figure class="file-sample hier-md file-sample--paper file-sample--dark" aria-label="文档详情 Markdown 反面">
+                <div class="hier-md-stack">
+                  <div class="hier-md-sec"><code>---</code></div>
+                  <div class="hier-md-sec"><code>title: 安装Spark引擎</code></div>
+                  <div class="hier-md-sec"><code>---</code></div>
+                  <div class="hier-md-sec"><code># 安装Spark引擎 24.0.0</code></div>
+                  <div class="hier-md-sec"><code>更新时间：2026/04/14</code></div>
+                  <div class="hier-md-sec"><code>OmniData算子下推特性支持Spark引擎，使用OmniData算子下推特性前应先安装Spark引擎，并在Spark引擎中添加OmniData算子下推参数。</code></div>
+                  <div class="hier-md-sec"><code>## 规划集群环境</code></div>
+                </div>
+              </figure>
+            </div>
+            <div class="ex-card-pane">
+              <div class="ex-card-pane-head">
+                <span class="fn-ex-label is-good">正面</span>
+                <div class="fn-ex-bar is-good" aria-hidden="true"></div>
+              </div>
+              <figure class="file-sample hier-md file-sample--paper" aria-label="文档详情 Markdown">
+                <div class="llms-sec llms-sec--copy">
+                  <span class="llms-mod">文档身份</span>
+                  <div class="hier-md-sec"><code>---</code></div>
+                  <div class="hier-md-sec"><code>title: 安装Spark引擎</code></div>
+                  <div class="hier-md-sec"><code>version: "24.0.0"</code></div>
+                  <div class="hier-md-sec"><code>schema_type: TechArticle</code></div>
+                </div>
+                <div class="llms-sec llms-sec--cta">
+                  <span class="llms-mod">时效与状态</span>
+                  <div class="hier-md-sec"><code>date_modified: "2026-04-14"</code></div>
+                  <div class="hier-md-sec"><code>lifecycle_status: current</code></div>
+                </div>
+                <div class="llms-sec llms-sec--caution">
+                  <span class="llms-mod">内容范围</span>
+                  <div class="hier-md-sec"><code>description: "OmniData算子下推特性支持Spark引擎，使用前应先安装Spark引擎。"</code></div>
+                  <div class="hier-md-sec"><code>product: OmniData算子下推</code></div>
+                  <div class="hier-md-sec"><code>in_language: zh-CN</code></div>
+                  <div class="hier-md-sec"><code>keywords: [Spark, OmniData, OmniRuntime]</code></div>
+                  <div class="hier-md-sec"><code>---</code></div>
+                </div>
+                <div class="hier-md-stack">
+                  <div class="hier-md-sec"><code># 安装Spark引擎 24.0.0</code></div>
+                  <div class="hier-md-sec"><code>更新时间：2026/04/14</code></div>
+                  <div class="hier-md-sec"><code>## 概要</code></div>
+                  <div class="hier-md-sec"><code>OmniData算子下推特性支持Spark引擎，使用OmniData算子下推特性前应先安装Spark引擎，并在Spark引擎中添加OmniData算子下推参数。</code></div>
+                  <div class="hier-md-sec"><code>## 适用产品</code></div>
+                  <div class="hier-md-sec"><code>OmniRuntime大数据套件 / OmniData算子下推</code></div>
+                </div>
+              </figure>
+            </div>
+          </div>
+        </div>
+        <div class="ex-fold-panel" id="ex1-html" hidden>
+          <div class="ex-card-shell">
+            <p class="ex-card-title">前端源码书写</p>
+            <div class="ex-tech-tabs" role="tablist" aria-label="前端技术方案">
+              <button type="button" class="ex-tech-tab" role="tab" id="ex1-tab-meta" aria-controls="ex1-html-meta" aria-selected="true">HTML meta</button>
+              <button type="button" class="ex-tech-tab" role="tab" id="ex1-tab-jsonld" aria-controls="ex1-html-jsonld" aria-selected="false" tabindex="-1">JSON-LD</button>
+            </div>
+            <div class="ex-card-pair ex-tech-panel" id="ex1-html-meta" role="tabpanel" aria-labelledby="ex1-tab-meta">
+              <div class="ex-fold-intro">
+                <ul class="fn-ex-list">
+                  <li>1. 核心属性按文档身份、时效与状态、内容范围写入首包 &lt;head&gt;，不要靠 JS 后注入。</li>
+                  <li>2. title、version、dateModified、description、product 与正文同一套事实；更新正文时同步 meta。</li>
+                  <li>3. 不要只把关键属性写在图片、隐藏提示或非结构化文本里。</li>
+                </ul>
+              </div>
+              <div class="ex-card-pane">
+                <div class="ex-card-pane-head">
+                  <span class="fn-ex-label">反面</span>
+                  <div class="fn-ex-bar" aria-hidden="true"></div>
+                </div>
+                <figure class="file-sample hier-md file-sample--paper file-sample--dark" aria-label="文档详情 HTML 反面">
+                  <div class="hier-md-stack">
+                    <div class="hier-md-sec"><code>&lt;title&gt;安装Spark引擎&lt;/title&gt;</code></div>
+                    <div class="hier-md-sec"><code>&lt;h1&gt;安装Spark引擎 24.0.0&lt;/h1&gt;</code></div>
+                    <div class="hier-md-sec"><code>&lt;p&gt;更新时间：2026/04/14&lt;/p&gt;</code></div>
+                    <div class="hier-md-sec"><code>&lt;p&gt;OmniData算子下推特性支持Spark引擎，使用OmniData算子下推特性前应先安装Spark引擎，并在Spark引擎中添加OmniData算子下推参数。&lt;/p&gt;</code></div>
+                    <div class="hier-md-sec"><code>&lt;h2&gt;规划集群环境&lt;/h2&gt;</code></div>
+                  </div>
+                </figure>
+              </div>
+              <div class="ex-card-pane">
+                <div class="ex-card-pane-head">
+                  <span class="fn-ex-label is-good">正面</span>
+                  <div class="fn-ex-bar is-good" aria-hidden="true"></div>
+                </div>
+                <figure class="file-sample hier-md file-sample--paper" aria-label="文档详情 HTML">
+                  <div class="llms-sec llms-sec--copy">
+                    <span class="llms-mod">文档身份</span>
+                    <div class="hier-md-sec"><code>&lt;title&gt;安装Spark引擎&lt;/title&gt;</code></div>
+                    <div class="hier-md-sec"><code>&lt;meta name="version" content="24.0.0"&gt;</code></div>
+                    <div class="hier-md-sec"><code>&lt;meta name="schema_type" content="TechArticle"&gt;</code></div>
+                  </div>
+                  <div class="llms-sec llms-sec--cta">
+                    <span class="llms-mod">时效与状态</span>
+                    <div class="hier-md-sec"><code>&lt;meta name="dateModified" content="2026-04-14"&gt;</code></div>
+                    <div class="hier-md-sec"><code>&lt;meta name="lifecycle_status" content="current"&gt;</code></div>
+                  </div>
+                  <div class="llms-sec llms-sec--caution">
+                    <span class="llms-mod">内容范围</span>
+                    <div class="hier-md-sec"><code>&lt;meta name="description" content="OmniData算子下推特性支持Spark引擎，使用前应先安装Spark引擎。"&gt;</code></div>
+                    <div class="hier-md-sec"><code>&lt;meta name="product" content="OmniData算子下推"&gt;</code></div>
+                    <div class="hier-md-sec"><code>&lt;meta name="inLanguage" content="zh-CN"&gt;</code></div>
+                    <div class="hier-md-sec"><code>&lt;meta name="keywords" content="Spark, OmniData, OmniRuntime"&gt;</code></div>
+                  </div>
+                  <div class="hier-md-stack">
+                    <div class="hier-md-sec"><code>&lt;h1&gt;安装Spark引擎 &lt;span class="ver"&gt;24.0.0&lt;/span&gt;&lt;/h1&gt;</code></div>
+                    <div class="hier-md-sec"><code>&lt;p&gt;更新时间：2026/04/14&lt;/p&gt;</code></div>
+                    <div class="hier-md-sec"><code>&lt;h2&gt;概要&lt;/h2&gt;</code></div>
+                    <div class="hier-md-sec"><code>&lt;p&gt;OmniData算子下推特性支持Spark引擎，使用OmniData算子下推特性前应先安装Spark引擎，并在Spark引擎中添加OmniData算子下推参数。&lt;/p&gt;</code></div>
+                    <div class="hier-md-sec"><code>&lt;h2&gt;适用产品&lt;/h2&gt;</code></div>
+                    <div class="hier-md-sec"><code>&lt;p&gt;OmniRuntime大数据套件 / OmniData算子下推&lt;/p&gt;</code></div>
+                  </div>
+                </figure>
+              </div>
+            </div>
+            <div class="ex-card-pair ex-tech-panel" id="ex1-html-jsonld" role="tabpanel" aria-labelledby="ex1-tab-jsonld" hidden>
+              <div class="ex-fold-intro">
+                <ul class="fn-ex-list">
+                  <li>1. 用 &lt;script type="application/ld+json"&gt; 写在首包 HTML，不要靠 JS 后注入。</li>
+                  <li>2. @type、headline、version、dateModified、description 等与 meta / 正文同一套事实。</li>
+                  <li>3. JSON-LD 用于补充可类型化的语义，可与 meta 并存；缺字段、与正文冲突时同样会误导 Agent。</li>
+                </ul>
+              </div>
+              <div class="ex-card-pane">
+                <div class="ex-card-pane-head">
+                  <span class="fn-ex-label">反面</span>
+                  <div class="fn-ex-bar" aria-hidden="true"></div>
+                </div>
+                <figure class="file-sample hier-md file-sample--paper file-sample--dark" aria-label="JSON-LD 反面">
+                  <div class="hier-md-stack">
+                    <div class="hier-md-sec"><code>&lt;title&gt;安装Spark引擎&lt;/title&gt;</code></div>
+                    <div class="hier-md-sec"><code>&lt;!-- 无 JSON-LD；版本与日期仅出现在正文段落中 --&gt;</code></div>
+                    <div class="hier-md-sec"><code>&lt;h1&gt;安装Spark引擎 24.0.0&lt;/h1&gt;</code></div>
+                    <div class="hier-md-sec"><code>&lt;p&gt;更新时间：2026/04/14&lt;/p&gt;</code></div>
+                    <div class="hier-md-sec"><code>&lt;p&gt;OmniData算子下推特性支持Spark引擎……&lt;/p&gt;</code></div>
+                  </div>
+                </figure>
+              </div>
+              <div class="ex-card-pane">
+                <div class="ex-card-pane-head">
+                  <span class="fn-ex-label is-good">正面</span>
+                  <div class="fn-ex-bar is-good" aria-hidden="true"></div>
+                </div>
+                <figure class="file-sample hier-md file-sample--paper" aria-label="JSON-LD 正面">
+                  <div class="llms-sec llms-sec--copy">
+                    <span class="llms-mod">文档身份</span>
+                    <div class="hier-md-sec"><code>&lt;script type="application/ld+json"&gt;</code></div>
+                    <div class="hier-md-sec"><code>{</code></div>
+                    <div class="hier-md-sec"><code>  "@context": "https://schema.org",</code></div>
+                    <div class="hier-md-sec"><code>  "@type": "TechArticle",</code></div>
+                    <div class="hier-md-sec"><code>  "headline": "安装Spark引擎",</code></div>
+                    <div class="hier-md-sec"><code>  "version": "24.0.0",</code></div>
+                  </div>
+                  <div class="llms-sec llms-sec--cta">
+                    <span class="llms-mod">时效与状态</span>
+                    <div class="hier-md-sec"><code>  "dateModified": "2026-04-14",</code></div>
+                    <div class="hier-md-sec"><code>  "creativeWorkStatus": "current",</code></div>
+                  </div>
+                  <div class="llms-sec llms-sec--caution">
+                    <span class="llms-mod">内容范围</span>
+                    <div class="hier-md-sec"><code>  "description": "OmniData算子下推特性支持Spark引擎，使用前应先安装Spark引擎。",</code></div>
+                    <div class="hier-md-sec"><code>  "about": "OmniData算子下推",</code></div>
+                    <div class="hier-md-sec"><code>  "inLanguage": "zh-CN",</code></div>
+                    <div class="hier-md-sec"><code>  "keywords": ["Spark", "OmniData", "OmniRuntime"]</code></div>
+                    <div class="hier-md-sec"><code>}</code></div>
+                    <div class="hier-md-sec"><code>&lt;/script&gt;</code></div>
+                  </div>
+                </figure>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="expected-effect">
+      <h2>预期效果</h2>
+      <ol class="bg-list">
+        <li>帮助 AI Agent 准确识别文档标题、版本、类型和适用范围，降低文档识别错误。</li>
+        <li>提高元数据的可读取性与一致性，减少因字段缺失或信息冲突造成的误判。</li>
+        <li>支持 AI Agent 更准确地检索、筛选和引用文档，减少不适用内容被错误使用的风险。</li>
+      </ol>
+    </section>
+
+    <section class="section" id="notes">
+      <h2>注意事项</h2>
+      <ol class="bg-list">
+        <li>元数据字段应根据页面类型合理设置，不要求所有页面使用完全相同的字段集合。</li>
+        <li>页面可见信息与机器可读元数据应保持一致，不能只更新其中一处。</li>
+        <li>Frontmatter、HTML meta、JSON-LD 等是实现方式，不是原则本身；应以字段清晰、信息完整、内容一致为判断标准。JSON-LD 可与 meta 并存，用于补充 Schema.org 类型语义。</li>
+        <li>元数据用于补充和明确文档属性，不能替代正文中的必要说明、操作步骤和技术细节。</li>
+      </ol>
+    </section>
+    </main>
+</div>
+
+
+<script>
+(function () {
+  document.querySelectorAll(".ex-fold-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var panel = document.getElementById(btn.getAttribute("aria-controls"));
+      if (!panel) return;
+      var open = btn.getAttribute("aria-expanded") === "true";
+      var bar = btn.closest(".ex-fold-bar");
+      if (!open && bar) {
+        bar.querySelectorAll(".ex-fold-btn").forEach(function (other) {
+          if (other === btn) return;
+          other.setAttribute("aria-expanded", "false");
+          var otherPanel = document.getElementById(other.getAttribute("aria-controls"));
+          if (otherPanel) otherPanel.hidden = true;
+        });
+      }
+      btn.setAttribute("aria-expanded", open ? "false" : "true");
+      panel.hidden = open;
+    });
+  });
+
+  document.querySelectorAll(".ex-tech-tabs").forEach(function (tabs) {
+    var buttons = tabs.querySelectorAll('[role="tab"]');
+    buttons.forEach(function (tab) {
+      tab.addEventListener("click", function () {
+        var targetId = tab.getAttribute("aria-controls");
+        var shell = tabs.closest(".ex-card-shell") || tabs.parentElement;
+        buttons.forEach(function (btn) {
+          var on = btn === tab;
+          btn.setAttribute("aria-selected", on ? "true" : "false");
+          btn.tabIndex = on ? 0 : -1;
+        });
+        shell.querySelectorAll(".ex-tech-panel").forEach(function (panel) {
+          panel.hidden = panel.id !== targetId;
+        });
+      });
+    });
+  });
+})();
+</script>
+
+<script src="assets/js/site-config.js"></script>
+<script src="assets/js/site-init.js?v=20261218d"></script>
+<script src="assets/js/module-sidebar.js?v=20261218d"></script>
+</body>
+</html>

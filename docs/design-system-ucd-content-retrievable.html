@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HTML 页面正文可读 · 设计系统（UCD） · 昇腾社区 AI 亲和原则</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+<style>
+  .topbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+    height: 56px; min-height: 56px; max-height: 56px;
+    box-sizing: border-box;
+    background: #fff;
+    border-bottom: 1px solid var(--color-border);
+    overflow: visible;
+  }
+  .topbar-inner {
+    width: 100%; max-width: none; margin: 0; padding: 0 24px; box-sizing: border-box;
+    height: 100%; display: flex; align-items: center; justify-content: flex-start; gap: 0;
+  }
+  .topbar .brand {
+    font-weight: 700; font-size: 15px; letter-spacing: -0.01em;
+    color: var(--color-text); text-decoration: none; white-space: nowrap; margin-right: 40px;
+  }
+  .topbar .brand span { color: var(--color-primary); }
+  .topbar .site-nav { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; flex-wrap: wrap; }
+  .topbar .site-nav > a {
+    text-decoration: none; color: var(--color-text-secondary); font-size: var(--text-body); font-weight: 500;
+    padding: 6px 14px; border-radius: 6px; white-space: nowrap;
+    transition: background .15s, color .15s;
+  }
+  .topbar .site-nav > a:hover { color: var(--color-primary); background: var(--color-bg); text-decoration: none; }
+  .topbar .site-nav > a.active { color: var(--color-primary); background: var(--color-bg); font-weight: 600; }
+  .nav-dd { position: relative; z-index: 210; display: inline-flex; align-items: center; }
+  .nav-dd-trigger {
+    appearance: none; border: 0; background: transparent; cursor: pointer; font: inherit;
+    text-decoration: none; color: var(--color-text-secondary); font-size: var(--text-body); font-weight: 500;
+    padding: 6px 14px; border-radius: 6px; white-space: nowrap;
+    transition: background .15s, color .15s;
+    display: inline-flex; align-items: center; gap: 12px;
+  }
+  .nav-dd-trigger::after {
+    content: ""; width: 6px; height: 6px;
+    border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;
+    transform: rotate(45deg); opacity: .65; margin-top: -3px; flex-shrink: 0;
+  }
+  .nav-dd-trigger:hover, .nav-dd:hover .nav-dd-trigger, .nav-dd:focus-within .nav-dd-trigger {
+    color: var(--color-primary); background: var(--color-bg);
+  }
+  .nav-dd::before { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 10px; }
+  .nav-dd-panel {
+    position: absolute; top: calc(100% + 4px); left: 0; min-width: 148px; padding: 6px;
+    background: #fff; border: 1px solid var(--color-border); border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(25, 25, 25, 0.08);
+    opacity: 0; visibility: hidden; transform: translateY(-4px);
+    transition: opacity .15s, transform .15s, visibility .15s; z-index: 210;
+  }
+  .nav-dd:hover .nav-dd-panel, .nav-dd:focus-within .nav-dd-panel {
+    opacity: 1; visibility: visible; transform: translateY(0);
+  }
+  .nav-dd-panel a {
+    display: block; padding: 8px 12px; border-radius: 6px; text-decoration: none;
+    color: var(--color-text-secondary); font-size: 13px; font-weight: 500; line-height: 1.4;
+  }
+  .nav-dd-panel a:hover { color: var(--color-primary); background: var(--color-bg); }
+  body.inner-page .page-wrapper { min-height: 100vh; }
+
+  .page-header {
+    border-bottom: none;
+    padding-bottom: 0;
+    margin-bottom: var(--space-stack, 16px);
+  }
+  .page-header > h1 {
+    font-family: var(--font);
+    font-size: var(--text-h1);
+    font-weight: var(--text-h1-weight, 600);
+    line-height: var(--text-h1-lh);
+    letter-spacing: -0.02em;
+    margin: 0;
+    padding-top: var(--space-h1-pad-y, 32px);
+    padding-bottom: var(--space-h1-pad-y, 32px);
+    color: var(--color-text, var(--color-text));
+  }
+  #mechanism > p.page-lead {
+    margin: 0;
+    font-size: var(--text-body);
+    line-height: var(--text-body-lh, 22px);
+    color: var(--color-text-secondary);
+  }
+  #mechanism > h2 + .page-lead,
+  #detail-principles > h2 + .bg-list,
+  #expected-effect > h2 + .bg-list,
+  #notes > h2 + .bg-list {
+    margin-top: 0;
+  }
+  #mechanism > p.page-lead {
+    margin-bottom: var(--space-stack, 16px);
+  }
+  #mechanism > p.page-lead + p.page-lead {
+    margin-top: 0;
+  }
+  #mechanism > .page-lead + .reach-flow-block { margin-top: 0; }
+  #mechanism .reach-flow-block { margin: 0; }
+  #mechanism .reach-flow-block > .aj-caption {
+    caption-side: top;
+    text-align: left;
+    font-size: 14px;
+    line-height: 22px;
+    font-weight: 650;
+    padding: 0 0 16px;
+    color: var(--color-text);
+    margin: 0;
+  }
+  #mechanism .reach-chart--h {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: auto;
+    column-gap: 40px;
+    row-gap: 0;
+    padding: 28px 4px 40px;
+    box-sizing: border-box;
+    align-items: stretch;
+  }
+  #mechanism .reach-chart--h .rc-wires {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+    z-index: 2;
+  }
+  #mechanism .reach-chart--h [data-rc="gate"] { grid-column: 1; }
+  #mechanism .reach-chart--h [data-rc="llms"] { grid-column: 2; }
+  #mechanism .reach-chart--h [data-rc="sitemap"] { grid-column: 3; }
+  #mechanism .reach-chart--h [data-rc="leaf"] { grid-column: 4; }
+  #mechanism .reach-chart--h .rc-node {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    min-height: 96px;
+    height: auto;
+    padding: 0;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #e8e8e8;
+    border-radius: 12px;
+    text-align: left;
+  }
+  #mechanism .reach-chart--h .rc-node.is-on {
+    z-index: 2;
+    border: 1.5px solid var(--color-primary, #1476FF);
+    box-shadow: 0 4px 14px rgba(20, 118, 255, 0.18);
+  }
+  #mechanism .reach-chart--h .rc-head {
+    margin: 0;
+    padding: 10px 12px;
+    font-size: 15px;
+    line-height: 22px;
+    font-weight: 650;
+    color: var(--color-text);
+    background: #e8edfb;
+    overflow-wrap: anywhere;
+  }
+  #mechanism .reach-chart--h .rc-body {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 14px 14px 16px;
+    background: #fff;
+  }
+  #mechanism .reach-chart--h .rc-file {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #eef6c8;
+    font-family: var(--font-mono, "SF Mono", ui-monospace, monospace);
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 500;
+    white-space: nowrap;
+    color: var(--color-text);
+  }
+  #mechanism .reach-chart--h .rc-file.is-hl {
+    background: #dbeafe;
+    color: #075985;
+  }
+  #mechanism .reach-chart--h .rc-chip {
+    position: absolute;
+    z-index: 3;
+    margin: 0;
+    padding: 1px 6px;
+    border-radius: 999px;
+    font-size: 11px;
+    line-height: 16px;
+    font-weight: 650;
+    white-space: nowrap;
+    background: #eef4ff;
+    color: var(--color-primary);
+    pointer-events: none;
+  }
+  #mechanism .reach-chart--h .rc-chip-yes {
+    background: #e8f6ee;
+    color: #0f7b4a;
+  }
+  #mechanism .reach-chart--h .rc-chip-no {
+    background: #f4f4f5;
+    color: #525252;
+  }
+  #mechanism .reach-chart--h .rc-chip-guess {
+    background: #fff4e5;
+    color: #b45309;
+  }
+  @media (max-width: 820px) {
+    #mechanism .reach-chart--h {
+      grid-template-columns: 1fr;
+      grid-template-rows: none;
+      column-gap: 0;
+      row-gap: 20px;
+      padding-bottom: 8px;
+    }
+    #mechanism .reach-chart--h [data-rc="gate"],
+    #mechanism .reach-chart--h [data-rc="llms"],
+    #mechanism .reach-chart--h [data-rc="sitemap"],
+    #mechanism .reach-chart--h [data-rc="leaf"] {
+      grid-column: 1;
+      grid-row: auto;
+      align-self: stretch;
+    }
+    #mechanism .reach-chart--h .rc-wires,
+    #mechanism .reach-chart--h .rc-chip {
+      display: none;
+    }
+  }
+  #mechanism,
+  #detail-principles,
+  #stages,
+  #practices,
+  #expected-effect,
+  #notes {
+    margin-bottom: 32px;
+  }
+  #core-principles .principle-body {
+    margin: 0;
+  }
+  #core-principles .principle-body + .principle-body {
+    margin-top: var(--space-stack, 16px);
+  }
+  #core-principles .principle-body p {
+    margin: 0;
+    font-size: var(--text-body);
+    line-height: var(--text-body-lh, 22px);
+    color: var(--color-text-secondary);
+  }
+  #core-principles .principle-body strong {
+    display: block;
+    margin-bottom: 4px;
+    font-weight: 650;
+    color: var(--color-text);
+  }
+  .page-header .page-desc {
+    margin: var(--space-stack, 16px) 0 0;
+    font-size: var(--text-body);
+    line-height: 1.75;
+    color: var(--text, var(--color-text));
+  }
+  body.inner-page.agent-entry-page:has(#module-sidebar) .main-content {
+    padding-top: var(--content-main-pad-top, 16px);
+    padding-left: 0;
+    padding-right: 0;
+  }
+  body.inner-page.agent-entry-page:has(#module-sidebar) .main-content > .page-header,
+  body.inner-page.agent-entry-page:has(#module-sidebar) .main-content > .section {
+    width: min(var(--content-max-width, 1000px), calc(100% - 2 * clamp(16px, 2.5vw, 24px)));
+    max-width: var(--content-max-width, 1000px);
+    margin-inline: auto;
+    padding-left: 0;
+    padding-right: 0;
+    box-sizing: border-box;
+  }
+  body.inner-page.agent-entry-page .main-content .section > h2 {
+    font-size: var(--text-h2, 24px);
+    font-weight: 700;
+    line-height: var(--text-h2-lh, 36px);
+    letter-spacing: -0.01em;
+    margin-top: 0;
+    margin-bottom: var(--space-stack, 16px);
+    padding-top: var(--space-h2-pad-y, 16px);
+    padding-bottom: 0;
+    border-bottom: none;
+    color: var(--color-text, var(--color-text));
+  }
+  body.inner-page.agent-entry-page .main-content > .section {
+    margin-bottom: 32px;
+  }
+  body.inner-page.agent-entry-page .main-content .section h3 { height: auto; }
+  h3.fn-h3 {
+    margin: 0;
+    padding-top: var(--space-h3-pad-y, 16px);
+    padding-bottom: var(--space-h3-pad-y, 16px);
+    font-size: var(--text-h3, 18px);
+    line-height: var(--text-h3-lh, 28px);
+    font-weight: var(--text-h3-weight, 650);
+    color: var(--color-text, var(--color-text));
+    letter-spacing: -0.01em;
+  }
+  h3.fn-h3:has(> .fn-h3-link) {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  h3.fn-h3 > .fn-h3-link {
+    margin-left: auto;
+    flex-shrink: 0;
+    font-size: var(--text-body);
+    font-weight: 500;
+    line-height: 22px;
+    color: var(--color-primary);
+    text-decoration: none;
+  }
+  h3.fn-h3 > .fn-h3-link:hover { text-decoration: underline; }
+  body.inner-page.agent-entry-page .main-content .section h4 { height: auto; }
+  h4.fn-h4 {
+    margin: 0;
+    padding-top: var(--space-h4-pad-y, 16px);
+    padding-bottom: var(--space-h4-pad-y, 16px);
+    font-size: var(--text-h4, 14px);
+    line-height: var(--text-h4-lh, 22px);
+    font-weight: var(--text-h4-weight, 650);
+    color: var(--color-text, var(--color-text));
+    letter-spacing: -0.01em;
+  }
+  h3.fn-h3 + .principle-example > h4.fn-h4,
+  h3.fn-h3 + h4.fn-h4 { margin-top: 0; }
+  #practices h2 + .principle-example > h3.fn-h3,
+  #practices h3.fn-h3 + .fn-ex-row,
+  #stages h2 + h3.fn-h3,
+  #stages h3.fn-h3 + .aj-caption,
+  #stages h3.fn-h3 + .ssr-page-shot,
+  #stages h3.fn-h3 + .fn-ex-row { margin-top: 0; }
+  #stages .fn-ex-row + h3.fn-h3 {
+    margin-top: var(--space-stack, 16px);
+  }
+  .fn-h3-desc + h4.fn-h4 { margin-top: var(--space-stack, 16px); }
+  body.inner-page.agent-entry-page .main-content > .section:first-of-type > h2 {
+    margin-top: 0;
+  }
+
+  #scenarios .scene-def-table td .badge { border: none; }
+  .scene-def-table td .badge-optional {
+    background: var(--color-bg);
+    color: var(--color-text-secondary);
+  }
+  .scene-def-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-body);
+    line-height: 22px;
+    margin: 0 0 var(--space-stack, 16px);
+    table-layout: fixed;
+  }
+  .scene-def-table th,
+  .scene-def-table td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--color-border);
+    vertical-align: middle;
+    font-size: var(--text-body);
+    line-height: 22px;
+    font-weight: 400;
+  }
+  .scene-def-table tbody td {
+    height: auto;
+    min-height: 48px;
+  }
+  .scene-def-table th {
+    font-size: var(--text-auxiliary);
+    font-weight: 650;
+    color: var(--color-text-secondary);
+    background: var(--color-card-bg);
+    height: 40px;
+    box-sizing: border-box;
+  }
+  .scene-def-table .col-type { width: 18%; }
+  .scene-def-table .col-desc { width: 55%; }
+  .scene-def-table .col-place { width: 27%; }
+  #objects .scene-def-table .col-type,
+  #scenarios .scene-def-table .col-type { width: 22%; }
+  #objects .scene-def-table .col-desc { width: 78%; }
+  #scenarios .scene-def-table .col-place { width: 38%; }
+  #scenarios .scene-def-table .col-desc { width: 40%; }
+
+  .fn-ex-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto 1fr auto;
+    column-gap: 16px;
+    row-gap: 0;
+    align-items: stretch;
+    margin: var(--space-stack, 16px) 0 0;
+  }
+  .fn-ex-row .fn-ex {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: 1 / span 3;
+    margin: 0;
+    min-width: 0;
+  }
+  .fn-ex-row .fn-ex-head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: var(--space-stack, 16px);
+  }
+  .fn-ex-row .fn-ex-head .fn-ex-label { margin: 0; }
+  .fn-ex-row .fn-ex-head .fn-ex-bar {
+    display: block; margin: 0; width: 100%; align-self: stretch;
+  }
+  .fn-ex-row .fn-ex-body {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: 2 / span 2;
+    min-height: 0;
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .fn-ex-row .fn-ex-mock {
+    min-height: 0; height: 100%; box-sizing: border-box;
+    border: none; border-radius: 0; align-self: stretch;
+    background: var(--color-bg); padding: 12px;
+  }
+  .fn-ex-row .fn-ex-mock pre.st-code {
+    margin: 0;
+    padding: 14px 16px;
+    background: #1e1e1e;
+    border: 1px solid #111;
+    border-radius: 0;
+    font-size: 12px;
+    line-height: 18px;
+    color: #e8e8e8;
+    white-space: pre-wrap;
+    word-break: break-word;
+    overflow: auto;
+    box-sizing: border-box;
+    min-height: 360px;
+  }
+  .fn-ex-row .fn-ex-mock pre.st-code code {
+    font: inherit;
+    color: inherit;
+  }
+  #stages > h2 + .aj-caption {
+    margin-top: 0;
+  }
+  #stages > .aj-caption {
+    caption-side: top;
+    text-align: left;
+    font-size: 14px;
+    line-height: 22px;
+    font-weight: 650;
+    padding: 0 0 16px;
+    color: var(--color-text);
+    margin: 0;
+  }
+  #stages > .aj-caption + .ssr-page-shot,
+  #stages > h3.fn-h3 + .ssr-page-shot {
+    margin: 0 0 16px;
+  }
+  #stages .ssr-page-shot .ssr-loss-frame {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    width: 100%;
+    height: auto;
+    padding: 0 88px;
+    box-sizing: border-box;
+    background: #f4f5f7;
+    border: 1px solid #e5e5e5;
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  #stages .ssr-page-shot .ssr-shot-fit {
+    position: relative;
+    width: 100%;
+    height: auto;
+    margin: 0;
+  }
+  #stages .ssr-page-shot .ssr-shot-fit img {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+    object-position: top center;
+  }
+  #stages .ssr-page-shot .ssr-pair-mask {
+    position: absolute;
+    border-radius: 10px;
+    pointer-events: none;
+  }
+  #stages .ssr-page-shot .ssr-pair-mask--table {
+    top: 50%;
+    left: 6.8%;
+    width: 86.4%;
+    height: 50%;
+    background: rgba(250, 204, 21, 0.14);
+    z-index: 2;
+    box-sizing: border-box;
+  }
+  #stages .ssr-page-shot .ssr-pair-mask--list {
+    top: 10.8%;
+    left: 6.8%;
+    width: 62.4%;
+    height: 89.2%;
+    background: rgba(250, 204, 21, 0.14);
+    z-index: 2;
+    box-sizing: border-box;
+  }
+  #stages .ssr-page-shot .llms-mod {
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    display: inline-flex;
+    align-items: center;
+    height: 20px;
+    padding: 0 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    line-height: 20px;
+    font-weight: 650;
+    white-space: nowrap;
+    z-index: 3;
+    color: #b45309;
+    background: rgba(245, 158, 11, 0.28);
+  }
+  #stages > .ssr-page-shot + .fn-ex-row {
+    margin-top: var(--space-stack, 16px);
+  }
+  #stages .fn-ex-row:not(#retrievable-design-scroll) .fn-ex-mock {
+    padding: 0;
+    height: 360px;
+  }
+  #stages .fn-ex-row:not(#retrievable-design-scroll) .fn-ex-mock pre.st-code {
+    min-height: 0;
+    height: 360px;
+    max-height: 360px;
+    overflow: auto;
+    border: none;
+    padding: 16px;
+  }
+  #stages .fn-ex-row .fn-ex:last-child .fn-ex-mock pre.st-code {
+    background: #fff;
+    color: #171717;
+  }
+  #stages .fn-ex-row .ssr-src mark.ssr-js,
+  #stages .fn-ex-row .ssr-src mark.ssr-ok {
+    position: relative;
+    isolation: isolate;
+    display: inline-block;
+    width: 100%;
+    vertical-align: top;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0 10px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    border-radius: 8px;
+  }
+  #stages .fn-ex-row .ssr-src mark.ssr-js::before,
+  #stages .fn-ex-row .ssr-src mark.ssr-ok::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: 8px;
+    pointer-events: none;
+  }
+  #stages .fn-ex-row .ssr-src mark.ssr-js::before {
+    background: rgba(250, 204, 21, 0.32);
+  }
+  #stages .fn-ex-row .ssr-src mark.ssr-ok::before {
+    background: rgba(52, 211, 153, 0.12);
+  }
+  #stages .fn-ex-row .ssr-src .llms-mod {
+    position: absolute;
+    top: 0;
+    right: 8px;
+    display: inline-flex;
+    align-items: center;
+    height: 20px;
+    padding: 0 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    line-height: 20px;
+    font-weight: 650;
+    white-space: nowrap;
+    z-index: 3;
+  }
+  #stages .fn-ex-row .ssr-src mark.ssr-js > .llms-mod {
+    color: #fde68a;
+    background: rgba(245, 158, 11, 0.42);
+  }
+  #stages .fn-ex-row .ssr-src mark.ssr-ok > .llms-mod {
+    color: #047857;
+    background: rgba(52, 211, 153, 0.28);
+  }
+  .fn-ex-row .fn-ex-foot {
+    display: flex; flex-direction: column; gap: 8px;
+    padding: 12px 14px 14px; background: #fff;
+    border-top: 1px solid var(--color-border);
+  }
+  .fn-ex-row .fn-ex-foot .fn-ex-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    gap: 4px;
+  }
+  .fn-ex-row .fn-ex-foot .fn-ex-list li {
+    font-size: 14px;
+    line-height: 22px;
+  }
+  .fn-ex-label {
+    display: inline-block; padding: 0 8px; border-radius: 4px;
+    font-size: var(--text-auxiliary); font-weight: 650; line-height: 20px;
+    color: #b42318; background: #fef3f2;
+  }
+  .fn-ex-label.is-good { color: #047857; background: #ecfdf5; }
+  .fn-ex-bar {
+    display: block; width: 100%; height: 3px;
+    background: #b42318; border-radius: 2px;
+  }
+  .fn-ex-bar.is-good { background: #047857; }
+  .fn-ex-list {
+    margin: 0; padding: 0 0 0 1.25em; list-style: disc;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .fn-ex-list li {
+    margin: 0; font-size: var(--text-body); line-height: 22px; color: var(--color-text);
+  }
+  .fn-ex-list strong { font-weight: 650; }
+  .vis-card {
+    padding: 16px 18px 14px;
+    color: var(--color-text);
+    background: #fff;
+    border-radius: 8px;
+    height: 100%;
+    box-sizing: border-box;
+  }
+  .vis-feed-row {
+    padding: 8px 0;
+    border-bottom: 1px solid #e5e5e5;
+    font-size: 13px;
+    line-height: 20px;
+    color: var(--color-text);
+  }
+  .vis-feed-row:last-of-type { border-bottom: none; }
+  .vis-feed-meta {
+    display: block;
+    margin-top: 2px;
+    font-size: var(--text-auxiliary);
+    color: #8c8c8c;
+  }
+  .vis-more {
+    margin: 12px 0 0;
+    padding: 8px 0;
+    text-align: center;
+    font-size: 13px;
+    line-height: 22px;
+    font-weight: 650;
+    color: var(--color-primary);
+    background: #f0f6ff;
+    border-radius: 4px;
+  }
+  .vis-page {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin: 12px 0 0;
+  }
+  .vis-page span {
+    min-width: 28px;
+    height: 28px;
+    padding: 0 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    line-height: 20px;
+    color: #262626;
+    border: 1px solid #d9d9d9;
+    border-radius: 4px;
+    background: #fff;
+  }
+  .vis-page .is-on {
+    color: #fff;
+    font-weight: 650;
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+  }
+  #retrievable-design-scroll .vis-card {
+    padding: 12px 14px 10px;
+    overflow: hidden;
+  }
+  #retrievable-design-scroll .vis-blog-bar {
+    margin: 0 0 8px;
+    font-size: 12px;
+    line-height: 18px;
+    color: #8c8c8c;
+  }
+  #retrievable-design-scroll .vis-feed-title {
+    font-weight: 650;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  #retrievable-design-scroll .vis-feed-row.is-ghost {
+    opacity: 0.34;
+  }
+  #retrievable-design-scroll .vis-more {
+    margin-top: 8px;
+  }
+  #retrievable-design-scroll .vis-page {
+    margin-top: 8px;
+  }
+  .principle-example + .principle-example { margin-top: var(--space-stack, 16px); }
+
+  #practices .principle-example { margin: 0; }
+  .af-figure {
+    margin: 0;
+    padding: 0;
+  }
+  .af-figure + .af-figure { margin-top: var(--space-stack, 16px); }
+  .aj {
+    width: 100%;
+    min-width: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+    table-layout: fixed;
+    font-size: var(--text-body);
+    line-height: var(--text-body-lh);
+    color: var(--color-text);
+  }
+  .aj caption {
+    caption-side: top;
+    text-align: left;
+    font-size: var(--text-body);
+    font-weight: 650;
+    line-height: var(--text-body-lh);
+    padding: 0 0 10px;
+    color: var(--color-text);
+  }
+  .aj th,
+  .aj td {
+    border: 1px solid #e8eef5;
+    border-top: none;
+    border-left: none;
+    vertical-align: top;
+    padding: 12px 12px;
+    font-size: var(--text-body);
+    line-height: var(--text-body-lh);
+  }
+  .aj thead tr:first-child > th { border-top: 1px solid #e8eef5; }
+  .aj th:first-child,
+  .aj td:first-child { border-left: 1px solid #e8eef5; }
+  .aj .aj-corner,
+  .aj .aj-label {
+    width: 136px;
+    background: #f5f6f8;
+    color: var(--color-text-secondary);
+    font-weight: 650;
+    text-align: left;
+    padding: 12px 12px;
+    border-left: 1px solid #e8eef5;
+  }
+  .aj thead th {
+    background: #f5f6f8;
+    font-weight: 650;
+    text-align: left;
+    vertical-align: bottom;
+    padding: 10px 12px;
+    color: var(--color-text);
+  }
+  .aj thead th.aj-corner { border-top-left-radius: 8px; white-space: nowrap; }
+  .aj thead tr:first-child > th:last-child { border-top-right-radius: 8px; }
+  .aj tbody tr:last-child .aj-label { border-bottom-left-radius: 8px; }
+  .aj tbody tr:last-child td:last-child { border-bottom-right-radius: 8px; }
+  .aj thead .aj-who,
+  .aj thead .aj-stage-name {
+    display: block;
+    font-weight: 650;
+    color: var(--color-text);
+  }
+  .aj thead .aj-who {
+    margin: 0 0 2px;
+    font-size: var(--text-caption);
+    color: #8c8c8c;
+  }
+  .aj td.is-pri { background: #f7fbff; }
+  .aj code {
+    font-size: 13px;
+    word-break: break-word;
+  }
+  .aj-takeaway {
+    margin: var(--space-stack, 16px) 0 0;
+    font-size: 13px;
+    line-height: 22px;
+    color: var(--color-text-secondary);
+  }
+  .aj-takeaway strong { font-weight: 650; color: var(--color-text); }
+  .bg-body {
+    margin: 0 0 var(--space-stack, 16px);
+    font-size: var(--text-body);
+    line-height: 22px;
+    color: var(--color-text);
+  }
+  #detail-principles .bg-list,
+  #expected-effect .bg-list,
+  #notes .bg-list {
+    list-style: decimal;
+    padding-left: 1.25em;
+    margin: 0;
+  }
+  #detail-principles .bg-list li,
+  #expected-effect .bg-list li,
+  #notes .bg-list li {
+    color: var(--color-text-secondary);
+  }
+  #expected-effect > h2 + .bg-list,
+  #notes > h2 + .bg-list {
+    margin-top: 0;
+  }
+  .bg-list {
+    margin: 0;
+    padding-left: 1.25em;
+    font-size: var(--text-body);
+    line-height: 22px;
+    list-style: disc;
+    color: var(--color-text-secondary);
+  }
+  #practices .bg-list li + li,
+  #detail-principles .bg-list li + li,
+  #expected-effect .bg-list li + li,
+  #notes .bg-list li + li { margin-top: 16px; }
+  #practices .bg-list li strong,
+  #detail-principles .bg-list li strong,
+  #expected-effect .bg-list li strong,
+  #notes .bg-list li strong {
+    display: block;
+    margin-bottom: 4px;
+    font-weight: 650;
+    color: var(--color-text);
+  }
+  #practices .bg-list + h3.fn-h3,
+  #practices .principle-example + h3.fn-h3,
+  #practices .file-sample + h3.fn-h3 { margin-top: var(--space-stack, 16px); }
+  #practices .bg-list + h4.fn-h4,
+  #practices .principle-example + h4.fn-h4,
+  #practices .file-sample + h4.fn-h4 { margin-top: var(--space-stack, 16px); }
+  #practices h4.fn-h4 + .file-sample { margin-top: 0; }
+  .file-sample {
+    margin: 0 0 var(--space-stack, 16px);
+    padding: 0;
+    background: #1e1e1e;
+    border: 1px solid #111;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .file-sample figcaption {
+    margin: 0;
+    padding: 10px 14px;
+    font-size: var(--text-auxiliary);
+    font-weight: 650;
+    line-height: 22px;
+    color: #a3a3a3;
+    border-bottom: 1px solid #333;
+  }
+  .file-sample figcaption code {
+    font-size: inherit;
+    color: #e8e8e8;
+    background: none;
+  }
+  .file-sample pre {
+    margin: 0;
+    padding: 12px 14px 14px;
+    font-family: var(--font-mono, "SF Mono", ui-monospace, monospace);
+    font-size: var(--text-auxiliary);
+    line-height: 20px;
+    color: #e8e8e8;
+    background: transparent;
+    white-space: pre;
+    overflow-x: auto;
+  }
+  .file-sample pre code {
+    display: block;
+    padding: 0;
+    margin: 0;
+    background: transparent;
+    color: inherit;
+    font-size: inherit;
+    line-height: inherit;
+    font-family: inherit;
+    white-space: inherit;
+  }
+
+  @media (max-width: 900px) {
+    .fn-ex-row {
+      grid-template-columns: 1fr;
+      grid-template-rows: none;
+    }
+    .fn-ex-row .fn-ex { display: block; grid-row: auto; }
+    .fn-ex-row .fn-ex-body {
+      display: flex; flex-direction: column; grid-row: auto;
+    }
+  }
+
+  #stages,
+  #practices { overflow: visible; }
+  .aj-caption,
+  #stages .ppt-theme-ssr .ssr-pane figcaption,
+  #practices .ppt-theme-ssr .ssr-pane figcaption {
+    caption-side: top;
+    text-align: left;
+    font-size: 14px;
+    line-height: 22px;
+    font-weight: 650;
+    padding: 0 0 16px;
+    color: var(--color-text);
+    margin: 0;
+  }
+  #stages .ppt-theme-ssr .ssr-pane figcaption span,
+  #practices .ppt-theme-ssr .ssr-pane figcaption span {
+    font: inherit;
+    color: inherit;
+  }
+  #stages > h2 + .ppt-theme-ssr,
+  #practices > h2 + .ppt-theme-ssr { margin-top: 0; }
+  #practices > h2 { margin-top: 0; }
+  #stages .ppt-theme-ssr,
+  #practices .ppt-theme-ssr {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    height: 600px;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    overflow: visible;
+  }
+  #stages .ppt-theme-ssr .ssr-src mark.ssr-ok,
+  #practices .ppt-theme-ssr .ssr-src mark.ssr-ok {
+    position: relative;
+    isolation: isolate;
+    display: inline-block;
+    width: 100%;
+    vertical-align: top;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0 10px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    border-radius: 8px;
+    box-shadow: none;
+  }
+  #stages .ppt-theme-ssr .ssr-src mark.ssr-ok::before,
+  #practices .ppt-theme-ssr .ssr-src mark.ssr-ok::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: 8px;
+    background: rgba(52, 211, 153, 0.12);
+    pointer-events: none;
+  }
+  #stages .ppt-theme-ssr .ssr-pane,
+  #practices .ppt-theme-ssr .ssr-pane {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+  }
+  #stages .ppt-theme-ssr .ssr-loss-frame {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    width: auto;
+    height: 100%;
+    box-sizing: border-box;
+    background: #f4f5f7;
+    border: 1px solid #e5e5e5;
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  #stages .ppt-theme-ssr .ssr-shot-fit {
+    position: relative;
+    height: 100%;
+    width: auto;
+    aspect-ratio: 2880 / 1992;
+  }
+  #stages .ppt-theme-ssr .ssr-shot-fit img,
+  #stages .ppt-theme-ssr .ssr-loss-frame img {
+    display: block;
+    height: 100%;
+    width: auto;
+    max-width: none;
+    min-width: 0;
+    object-fit: contain;
+    object-position: top center;
+    border-radius: 0;
+  }
+  #stages .ppt-theme-ssr .ssr-pair-mask {
+    position: absolute;
+    border-radius: 10px;
+    pointer-events: none;
+    box-shadow: none;
+  }
+  #stages .ppt-theme-ssr .ssr-pair-mask--table {
+    top: 50%;
+    left: 6.8%;
+    width: 86.4%;
+    height: 50%;
+    background: rgba(250, 204, 21, 0.14);
+    z-index: 2;
+    box-sizing: border-box;
+  }
+  #stages .ppt-theme-ssr .ssr-pair-mask--list {
+    top: 10.8%;
+    left: 6.8%;
+    width: 62.4%;
+    height: 89.2%;
+    background: rgba(250, 204, 21, 0.14);
+    z-index: 2;
+    box-sizing: border-box;
+  }
+  #stages .ppt-theme-ssr .llms-mod,
+  #practices .ppt-theme-ssr .llms-mod {
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    bottom: auto;
+    max-width: none;
+    margin: 0;
+    display: inline-flex;
+    align-items: center;
+    height: 20px;
+    padding: 0 8px;
+    border-radius: 999px;
+    text-align: center;
+    font-size: 11px;
+    line-height: 20px;
+    font-weight: 650;
+    letter-spacing: 0;
+    white-space: nowrap;
+    z-index: 3;
+  }
+  #stages .ppt-theme-ssr .ssr-pair-mask--table .llms-mod {
+    color: #b45309;
+    background: rgba(245, 158, 11, 0.28);
+  }
+  #practices .ppt-theme-ssr .ssr-src mark.ssr-ok > .llms-mod {
+    color: #047857;
+    background: rgba(52, 211, 153, 0.28);
+  }
+  #stages .ppt-theme-ssr .ssr-pair {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 24px;
+    flex: 1;
+    min-height: 0;
+    align-items: stretch;
+    width: 100%;
+  }
+  #stages .ppt-theme-ssr .ssr-loss-shot {
+    display: flex;
+    justify-content: flex-start;
+    min-width: 0;
+    min-height: 0;
+    width: auto;
+    height: 100%;
+  }
+  #stages .ppt-theme-ssr .ssr-src,
+  #practices .ppt-theme-ssr .ssr-src {
+    flex: 1;
+    min-height: 0;
+    margin: 0;
+    padding: 16px 18px;
+    border-radius: 16px;
+    font-size: 12px;
+    line-height: 18px;
+    overflow: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  #stages .ppt-theme-ssr .ssr-src {
+    border: 1px solid #111;
+    background: #1e1e1e;
+    color: #e8e8e8;
+  }
+  #practices .ppt-theme-ssr .ssr-src {
+    border: 1px solid #e5e5e5;
+    background: #fff;
+    color: #171717;
+  }
+  #stages .ppt-theme-ssr .ssr-src code,
+  #practices .ppt-theme-ssr .ssr-src code {
+    font: inherit;
+    color: inherit;
+  }
+  #stages .ppt-theme-ssr .ssr-src mark.ssr-js {
+    position: relative;
+    isolation: isolate;
+    display: inline-block;
+    width: 100%;
+    vertical-align: top;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0 10px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    border-radius: 8px;
+  }
+  #stages .ppt-theme-ssr .ssr-src mark.ssr-js::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: 8px;
+    background: rgba(250, 204, 21, 0.32);
+    pointer-events: none;
+  }
+  #stages .ppt-theme-ssr .ssr-src mark.ssr-js > .llms-mod {
+    color: #fde68a;
+    background: rgba(245, 158, 11, 0.42);
+  }
+  @media (max-width: 900px) {
+    #stages .ppt-theme-ssr,
+    #practices .ppt-theme-ssr {
+      height: auto;
+    }
+    #stages .ppt-theme-ssr .ssr-pair {
+      grid-template-columns: 1fr;
+      row-gap: 24px;
+    }
+    #stages .ppt-theme-ssr .ssr-loss-shot,
+    #stages .ppt-theme-ssr .ssr-loss-frame {
+      width: 100%;
+    }
+    #stages .ppt-theme-ssr .ssr-shot-fit {
+      max-width: 100%;
+    }
+    #stages .ppt-theme-ssr .ssr-shot-fit img {
+      width: 100%;
+      height: auto;
+    }
+    #stages .ppt-theme-ssr .ssr-loss-shot,
+    #stages .ppt-theme-ssr .ssr-src,
+    #practices .ppt-theme-ssr .ssr-src {
+      min-height: 280px;
+    }
+  }
+</style>
+</head>
+<body class="inner-page agent-entry-page" data-module="design-system-ucd" data-page="ds-content-retrievable" data-no-surface-tabs>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html"><span>AI 亲和原则</span></a>
+        <nav class="site-nav" aria-label="主导航">
+      <a href="index.html">首页</a>
+      <a href="mintlify.html">友商对照</a>
+      <a href="reachability.html">社区诊断</a>
+      <a href="principles-overview.html">亲和原则</a>
+      <a href="community-ui.html">组件亲和</a>
+      <a href="skills.html">Skill 目录</a>
+      <a href="design-system.html">设计系统（3MS）</a>
+      <a href="design-system-ucd.html" class="active">设计系统（UCD）</a>
+    </nav>
+  </div>
+</div>
+
+<div class="page-wrapper">
+
+  <aside id="module-sidebar"></aside>
+
+  <main class="main-content">
+    <div class="page-header">
+      <h1>HTML 页面正文可读</h1>
+    </div>
+
+    <section class="section" id="mechanism">
+      <h2>原则概述</h2>
+      <p class="page-lead">AI Agent 获取网页 HTML 后，需要能够直接从页面源码中读取标题、正文、步骤、表格和代码等核心知识内容。若关键信息依赖 JavaScript 渲染、隐藏在 iframe 或图片中、与导航/页脚等壳层混杂，或页面内容过大导致截断，Agent 可能无法完整获取和理解页面内容。因此，应确保核心知识内容在 HTML 中可直接访问，壳层与正文分区清晰，并保持结构完整。</p>
+      <p class="page-lead">不是要求页面没有 JavaScript，而是要求 AI Agent 无需执行复杂交互，就能从 HTML 中直接获取核心知识内容，并能区分主内容区与导航、页脚等噪音壳层。</p>
+      <div class="reach-flow-block" aria-label="Agent 内容发现流程">
+        <p class="aj-caption">Agent 内容发现流程</p>
+        <div class="reach-chart reach-chart--h">
+          <svg class="rc-wires" viewBox="0 0 100 100" fill="none" aria-hidden="true" preserveAspectRatio="none"></svg>
+          <span class="rc-chip rc-chip-yes">有llms</span>
+          <span class="rc-chip rc-chip-no">无llms</span>
+          <span class="rc-chip rc-chip-guess">猜地址</span>
+          <div class="rc-node" data-rc="gate">
+            <p class="rc-head">读取许可声明</p>
+            <div class="rc-body"><span class="rc-file">robots.txt</span></div>
+          </div>
+          <div class="rc-node" data-rc="llms">
+            <p class="rc-head">查找索引目录</p>
+            <div class="rc-body"><span class="rc-file">llms.txt</span></div>
+          </div>
+          <div class="rc-node" data-rc="sitemap">
+            <p class="rc-head">查看兜底URL清单</p>
+            <div class="rc-body"><span class="rc-file">sitemap.xml</span></div>
+          </div>
+          <div class="rc-node is-on" data-rc="leaf">
+            <p class="rc-head">打开正文URL</p>
+            <div class="rc-body"><span class="rc-file is-hl">.html</span><span class="rc-file">.md</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="detail-principles">
+      <h2>HTML 页面正文可读原则</h2>
+      <ol class="bg-list">
+        <li>确保页面 HTML 可直接访问，避免依赖登录、强制跳转或其他前置条件才能获取核心内容。</li>
+        <li>将核心知识内容放在页面主文档中，避免隐藏在 iframe、Canvas 或图片等不可直接解析的载体中。</li>
+        <li>在首屏 HTML 中直接提供页面标题、正文、步骤、表格和代码等核心知识内容，避免依赖 JavaScript 执行后才能生成。</li>
+        <li><strong>壳层与正文应结构分离。</strong> 导航栏、页脚、Cookie 横幅等噪音元素应使用 <code>&lt;header&gt;</code>、<code>&lt;nav&gt;</code>、<code>&lt;footer&gt;</code>、<code>&lt;aside&gt;</code> 等标签与主内容区清晰分开；核心知识放在 <code>&lt;main&gt;</code>（或等价主内容容器）内，避免壳层文案与正文混在同一无语义区块中。</li>
+        <li>使用明确的字符集和合理的页面结构，控制页面内容规模，避免因字符编码错误或内容过长导致信息截断。</li>
+      </ol>
+    </section>
+
+    <section class="section" id="stages">
+      <h2>典型示例</h2>
+      <h3 class="fn-h3">示例 1 · 昇腾模型查询助手 <a class="fn-h3-link" href="https://www.hiascend.com/developer/models" target="_blank" rel="noopener">查看示例来源</a></h3>
+      <figure class="ssr-page-shot">
+        <div class="ssr-loss-frame">
+          <div class="ssr-shot-fit">
+            <img src="assets/cases-html/hiascend-developer-models.png?v=3" alt="昇腾模型查询助手人读页">
+            <span class="ssr-pair-mask ssr-pair-mask--table"></span>
+          </div>
+        </div>
+      </figure>
+      <div class="fn-ex-row">
+        <div class="fn-ex">
+          <div class="fn-ex-head">
+            <span class="fn-ex-label">反面</span>
+            <div class="fn-ex-bar" aria-hidden="true"></div>
+          </div>
+          <div class="fn-ex-body">
+            <div class="fn-ex-mock" aria-label="反面：首包只有空壳，表格依赖脚本注入">
+              <pre class="st-code ssr-src" tabindex="0"><code>&lt;body&gt;
+  &lt;header&gt;…导航、壳…&lt;/header&gt;
+  &lt;main&gt;
+    &lt;h1&gt;昇腾模型查询助手&lt;/h1&gt;
+    &lt;p&gt;训练引擎：MindSpeed LLM　版本：26.1.0&lt;/p&gt;
+<mark class="ssr-js">    &lt;div id="app"&gt;&lt;/div&gt;
+    &lt;script src="/static/js/models.js"&gt;&lt;/script&gt;<span class="llms-mod">初始 HTML 获取不到正文内容</span></mark>
+  &lt;/main&gt;
+&lt;/body&gt;</code></pre>
+            </div>
+            <div class="fn-ex-foot">
+              <ul class="fn-ex-list">
+                <li><strong>常见疏漏：</strong></li>
+                <li>1. 表格等正文依赖 JavaScript 注入，首包只有空壳</li>
+                <li>2. 初始 HTML 获取不到查询结果</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="fn-ex">
+          <div class="fn-ex-head">
+            <span class="fn-ex-label is-good">正面</span>
+            <div class="fn-ex-bar is-good" aria-hidden="true"></div>
+          </div>
+          <div class="fn-ex-body">
+            <div class="fn-ex-mock" aria-label="正面：查询结果写进首次 HTML">
+              <pre class="st-code ssr-src" tabindex="0"><code>&lt;body&gt;
+  &lt;header&gt;…导航、壳…&lt;/header&gt;
+  &lt;main&gt;
+    &lt;h1&gt;昇腾模型查询助手&lt;/h1&gt;
+    &lt;p&gt;训练引擎：MindSpeed LLM　版本：26.1.0&lt;/p&gt;
+<mark class="ssr-ok">    &lt;table&gt;
+      &lt;tr&gt;&lt;th&gt;模型名称&lt;/th&gt;&lt;th&gt;训练引擎&lt;/th&gt;&lt;th&gt;版本&lt;/th&gt;
+          &lt;th&gt;硬件规格&lt;/th&gt;&lt;th&gt;任务&lt;/th&gt;&lt;th&gt;脚本链接&lt;/th&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;td&gt;LLaMA2-13B&lt;/td&gt;&lt;td&gt;MindSpeed LLM&lt;/td&gt;&lt;td&gt;26.1.0&lt;/td&gt;
+          &lt;td&gt;Atlas A2 / A3，Ascend 950&lt;/td&gt;&lt;td&gt;预训练&lt;/td&gt;
+          &lt;td&gt;&lt;a href="https://gitcode.com/Ascend/MindSpeed-LLM/tree/26.1.0/examples/mcore/llama2"&gt;获取链接&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;td&gt;Qwen2.5-72B&lt;/td&gt;&lt;td&gt;MindSpeed LLM&lt;/td&gt;&lt;td&gt;26.1.0&lt;/td&gt;
+          &lt;td&gt;Atlas A2 / A3，Ascend 950&lt;/td&gt;
+          &lt;td&gt;预训练，全参微调，LoRA微调&lt;/td&gt;
+          &lt;td&gt;&lt;a href="https://gitcode.com/Ascend/MindSpeed-LLM/tree/26.1.0/examples/mcore/qwen25"&gt;获取链接&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;td&gt;Qwen3-8B&lt;/td&gt;&lt;td&gt;MindSpeed LLM&lt;/td&gt;&lt;td&gt;26.1.0&lt;/td&gt;
+          &lt;td&gt;Atlas A2 / A3，Ascend 950&lt;/td&gt;
+          &lt;td&gt;预训练，全参微调，LoRA微调&lt;/td&gt;
+          &lt;td&gt;&lt;a href="https://gitcode.com/Ascend/MindSpeed-LLM/tree/26.1.0/examples/mcore/qwen3"&gt;获取链接&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;td&gt;Qwen3-14B&lt;/td&gt;&lt;td&gt;MindSpeed LLM&lt;/td&gt;&lt;td&gt;26.1.0&lt;/td&gt;
+          &lt;td&gt;Atlas A2 / A3&lt;/td&gt;
+          &lt;td&gt;预训练，全参微调，LoRA微调&lt;/td&gt;
+          &lt;td&gt;&lt;a href="https://gitcode.com/Ascend/MindSpeed-LLM/tree/26.1.0/examples/mcore/qwen3"&gt;获取链接&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;td&gt;Gemma2-9B&lt;/td&gt;&lt;td&gt;MindSpeed LLM&lt;/td&gt;&lt;td&gt;26.1.0&lt;/td&gt;
+          &lt;td&gt;Atlas A2 / A3，Ascend 950&lt;/td&gt;
+          &lt;td&gt;预训练，全参微调&lt;/td&gt;
+          &lt;td&gt;&lt;a href="https://gitcode.com/Ascend/MindSpeed-LLM/tree/26.1.0/examples/mcore/gemma2"&gt;获取链接&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;
+    &lt;/table&gt;
+    …<span class="llms-mod">不依赖客户端渲染</span></mark>
+  &lt;/main&gt;
+&lt;/body&gt;</code></pre>
+            </div>
+            <div class="fn-ex-foot">
+              <ul class="fn-ex-list">
+                <li><strong>正确做法：</strong></li>
+                <li>1. 查询结果写进首次 HTML</li>
+                <li>2. 不依赖客户端渲染即可读取表格</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <h3 class="fn-h3">示例 2 · 昇腾博客 <a class="fn-h3-link" href="https://www.hiascend.com/developer/blog" target="_blank" rel="noopener">查看示例来源</a></h3>
+      <figure class="ssr-page-shot">
+        <div class="ssr-loss-frame">
+          <div class="ssr-shot-fit">
+            <img src="assets/cases-html/hiascend-developer-blog.png?v=1" alt="昇腾博客人读页">
+            <span class="ssr-pair-mask ssr-pair-mask--list"></span>
+          </div>
+        </div>
+      </figure>
+        <div class="fn-ex-row" id="retrievable-design-scroll">
+          <div class="fn-ex">
+            <div class="fn-ex-head">
+              <span class="fn-ex-label">反面</span>
+              <div class="fn-ex-bar" aria-hidden="true"></div>
+            </div>
+            <div class="fn-ex-body">
+              <div class="fn-ex-mock" aria-label="反面：博客左侧列表后续帖子依赖滚动加载">
+                <div class="vis-card">
+                  <p class="vis-blog-bar">全部类型 · 最新发布</p>
+                  <div class="vis-feed-row"><div class="vis-feed-title">昇腾精选博客 · 8月刊</div><div class="vis-feed-meta">MindSpore · Ascend C</div></div>
+                  <div class="vis-feed-row"><div class="vis-feed-title">vLLM-Ascend安装部署类问题踩坑分享</div><div class="vis-feed-meta">环境部署 · 模型推理</div></div>
+                  <div class="vis-feed-row"><div class="vis-feed-title">昇腾产品模型配套指南</div><div class="vis-feed-meta">PyTorch · 模型推理</div></div>
+                  <div class="vis-feed-row is-ghost"><div class="vis-feed-title">【重要公告】博客编辑器改版上线</div><div class="vis-feed-meta">热门活动</div></div>
+                  <div class="vis-feed-row is-ghost"><div class="vis-feed-title">昇腾社区内容发布规范</div><div class="vis-feed-meta">AI</div></div>
+                  <p class="vis-more">向下滚动加载更多</p>
+                </div>
+              </div>
+              <div class="fn-ex-foot">
+                <ul class="fn-ex-list">
+                  <li><strong>常见疏漏：</strong></li>
+                  <li>1. 左侧博文列表后续条目依赖滚动加载</li>
+                  <li>2. 首包 HTML 只有少量帖子标题</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <div class="fn-ex">
+            <div class="fn-ex-head">
+              <span class="fn-ex-label is-good">正面</span>
+              <div class="fn-ex-bar is-good" aria-hidden="true"></div>
+            </div>
+            <div class="fn-ex-body">
+              <div class="fn-ex-mock" aria-label="正面：首包给出一批博文，并用分页访问后续列表">
+                <div class="vis-card">
+                  <p class="vis-blog-bar">全部类型 · 最新发布</p>
+                  <div class="vis-feed-row"><div class="vis-feed-title">昇腾精选博客 · 8月刊</div><div class="vis-feed-meta">MindSpore · Ascend C</div></div>
+                  <div class="vis-feed-row"><div class="vis-feed-title">vLLM-Ascend安装部署类问题踩坑分享</div><div class="vis-feed-meta">环境部署 · 模型推理</div></div>
+                  <div class="vis-feed-row"><div class="vis-feed-title">昇腾产品模型配套指南</div><div class="vis-feed-meta">PyTorch · 模型推理</div></div>
+                  <div class="vis-feed-row"><div class="vis-feed-title">【重要公告】博客编辑器改版上线</div><div class="vis-feed-meta">热门活动</div></div>
+                  <div class="vis-feed-row"><div class="vis-feed-title">昇腾社区内容发布规范</div><div class="vis-feed-meta">AI</div></div>
+                  <div class="vis-page"><span class="is-on">1</span><span>2</span><span>3</span></div>
+                </div>
+              </div>
+              <div class="fn-ex-foot">
+                <ul class="fn-ex-list">
+                  <li><strong>正确做法：</strong></li>
+                  <li>1. 首包给出一批完整博文条目</li>
+                  <li>2. 用分页入口访问后续列表，不依赖滚动加载</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      <h3 class="fn-h3" id="shell-separate">示例 3 · 壳层与正文分离</h3>
+      <p class="fn-h3-desc">导航、页脚、Cookie 横幅等壳层用 landmark 标签标出；核心知识放在 <code>&lt;main&gt;</code>。Agent 抓取时可优先取主内容区，降低把菜单/页脚文案当正文的风险。</p>
+      <div class="fn-ex-row">
+        <div class="fn-ex">
+          <div class="fn-ex-head">
+            <span class="fn-ex-label">反面</span>
+            <div class="fn-ex-bar" aria-hidden="true"></div>
+          </div>
+          <div class="fn-ex-body">
+            <div class="fn-ex-mock" aria-label="反面：壳层与正文混在无语义 div">
+              <pre class="st-code ssr-src" tabindex="0"><code>&lt;body&gt;
+  &lt;div class="page"&gt;
+    &lt;div&gt;产品导航 · 登录 · Cookie 同意&lt;/div&gt;
+    &lt;div&gt;
+      &lt;h1&gt;安装驱动&lt;/h1&gt;
+      &lt;p&gt;步骤正文……&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;div&gt;页脚链接 · 法律声明&lt;/div&gt;
+  &lt;/div&gt;
+&lt;/body&gt;</code></pre>
+            </div>
+            <div class="fn-ex-foot">
+              <ul class="fn-ex-list">
+                <li><strong>常见疏漏：</strong></li>
+                <li>1. 导航、正文、页脚都是无语义 <code>div</code>，难以区分主内容</li>
+                <li>2. Cookie / 页脚文案易被当成知识正文</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="fn-ex">
+          <div class="fn-ex-head">
+            <span class="fn-ex-label is-good">正面</span>
+            <div class="fn-ex-bar is-good" aria-hidden="true"></div>
+          </div>
+          <div class="fn-ex-body">
+            <div class="fn-ex-mock" aria-label="正面：landmark 分离壳层与正文">
+              <pre class="st-code ssr-src" tabindex="0"><code>&lt;body&gt;
+  &lt;header&gt;…站点壳…&lt;/header&gt;
+  &lt;nav aria-label="主导航"&gt;…&lt;/nav&gt;
+  &lt;aside&gt;Cookie 同意…&lt;/aside&gt;
+  &lt;main&gt;
+    &lt;h1&gt;安装驱动&lt;/h1&gt;
+    &lt;p&gt;步骤正文……&lt;/p&gt;
+  &lt;/main&gt;
+  &lt;footer&gt;…页脚…&lt;/footer&gt;
+&lt;/body&gt;</code></pre>
+            </div>
+            <div class="fn-ex-foot">
+              <ul class="fn-ex-list">
+                <li><strong>正确做法：</strong></li>
+                <li>1. 壳层用 <code>header</code> / <code>nav</code> / <code>footer</code> / <code>aside</code></li>
+                <li>2. 核心知识放在 <code>main</code> 内</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="expected-effect">
+      <h2>预期效果</h2>
+      <ol class="bg-list">
+        <li>帮助 AI Agent 直接从 HTML 中获取页面标题、正文、操作步骤、表格和代码等核心内容，减少因动态渲染或内容缺失造成的获取障碍。</li>
+        <li>帮助 AI Agent 区分主内容区与导航、页脚等壳层，降低噪音文案进入知识抽取的风险。</li>
+        <li>提高页面内容的可理解性和可引用性，帮助 AI Agent 准确识别内容层级、理解信息关系并使用相关知识。</li>
+      </ol>
+    </section>
+
+    <section class="section" id="notes">
+      <h2>注意事项</h2>
+      <ol class="bg-list">
+        <li>HTML 可读不等于禁止使用 JavaScript，重点是核心知识内容不应依赖 JavaScript 执行才能获取。</li>
+        <li>页面可以使用图片、Canvas 或 iframe，但标题、正文、步骤、参数等核心知识内容不应仅存在于这些载体中。</li>
+        <li>壳层分离依赖真实 landmark 标签，勿仅用 class 名区分；侧栏文档目录可用 <code>nav</code> 或 <code>aside</code>，勿与 <code>main</code> 内正文混写。</li>
+        <li>页面内容较多时应合理分页或拆分，避免单页内容过长导致抓取和解析成本过高。</li>
+        <li>对于需要交互才能展开的内容，应提供可直接访问的文本或独立页面入口，避免关键信息仅通过交互操作才能获取。</li>
+        <li>步骤中插入推荐/广告等流程噪音见「推荐内容后置」；本条聚焦 HTML 壳层与正文的结构分离。</li>
+      </ol>
+    </section>
+  </main>
+</div>
+
+<script src="assets/js/site-config.js"></script>
+<script src="assets/js/site-init.js?v=20261218d"></script>
+<script src="assets/js/module-sidebar.js?v=20261218d"></script>
+<script src="assets/js/reach-wires.js"></script>
+</body>
+</html>

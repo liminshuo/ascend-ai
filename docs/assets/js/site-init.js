@@ -260,6 +260,14 @@
     Object.keys(DESIGN_PAGES).forEach(function (file) {
       DESIGN_UCD_PAGES[file === "design-system.html" ? "design-system-ucd.html" : file.replace("design-system-", "design-system-ucd-")] = 1;
     });
+    [
+      "design-system-ucd-robots.html",
+      "design-system-ucd-llms.html",
+      "design-system-ucd-sitemap.html",
+      "design-system-ucd-content-retrievable.html",
+      "design-system-ucd-hidden.html",
+      "design-system-ucd-structure-metadata.html"
+    ].forEach(function (file) { DESIGN_UCD_PAGES[file] = 1; });
     if (DESIGN_UCD_PAGES[path]) setSurface("design-system-ucd");
     else if (path === "design-system.html" || DESIGN_PAGES[path]) setSurface("design-system");
     var DLC_PAGES = {

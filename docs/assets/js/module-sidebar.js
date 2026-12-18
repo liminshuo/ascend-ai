@@ -170,7 +170,7 @@
       if (h.indexOf("design-system-") === 0) return h.replace("design-system-", "design-system-ucd-");
       return h;
     }
-    return items.map(function (item) {
+    var nav = items.map(function (item) {
       var copy = {};
       Object.keys(item).forEach(function (k) { copy[k] = item[k]; });
       copy.href = href(item.href);
@@ -186,6 +186,45 @@
       }
       return copy;
     });
+    nav.forEach(function (item) {
+      if (item.id === "ds-section-anchor") item.group = null;
+      if (item.id === "ds-carrier") item.group = null;
+      if (item.id === "ds-interactive") {
+        item.href = "design-system-ucd-hidden.html";
+        item.pageIds = ["ds-interactive", "ds-hidden", "ds-control-label"];
+        item.children = [
+          { id: "ds-hidden", href: "design-system-ucd-hidden.html", label: "关键正文不默认隐藏", pageIds: ["ds-hidden"] },
+          { id: "ds-control-label", href: "design-system-ucd-control-label.html", label: "控件名称与值可读", pageIds: ["ds-control-label"] }
+        ];
+      }
+      if (item.id === "ds-lifecycle") {
+        item.pageIds = ["ds-lifecycle", "ds-timeliness", "ds-structure-metadata"];
+        item.children = item.children.concat([{
+          id: "ds-structure-metadata",
+          href: "design-system-ucd-structure-metadata.html",
+          label: "页面元数据完整一致",
+          pageIds: ["ds-structure-metadata"]
+        }]);
+      }
+    });
+    var carrierAt = -1;
+    nav.forEach(function (item, i) {
+      if (item.id === "ds-carrier") carrierAt = i;
+    });
+    if (carrierAt >= 0) {
+      nav.splice(carrierAt, 0, {
+        group: "可读",
+        id: "ds-content-retrievable",
+        href: "design-system-ucd-content-retrievable.html",
+        label: "HTML 页面正文可读",
+        pageIds: ["ds-content-retrievable"]
+      });
+    }
+    return [
+      { group: "可达", id: "ds-robots", href: "design-system-ucd-robots.html", label: "robots.txt 授权许可" },
+      { group: null, id: "ds-llms", href: "design-system-ucd-llms.html", label: "llms.txt 索引入口可发现" },
+      { group: null, id: "ds-sitemap", href: "design-system-ucd-sitemap.html", label: "sitemap 路径清单可发现" }
+    ].concat(nav);
   })(NAV["design-system"]);
 
   var module = document.body.getAttribute("data-module");

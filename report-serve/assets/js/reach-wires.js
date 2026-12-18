@@ -154,15 +154,18 @@
       ],
       rad
     );
-    var dGuess = roundPoly(
-      [
-        [g.x + g.w / 2, g.y + g.h],
-        [g.x + g.w / 2, yGuess],
-        [c.x + c.w / 2, yGuess],
-        [c.x + c.w / 2, c.y + c.h + 2]
-      ],
-      rad
-    );
+    var noGuess = chart.hasAttribute("data-no-guess");
+    var dGuess = noGuess
+      ? ""
+      : roundPoly(
+          [
+            [g.x + g.w / 2, g.y + g.h],
+            [g.x + g.w / 2, yGuess],
+            [c.x + c.w / 2, yGuess],
+            [c.x + c.w / 2, c.y + c.h + 2]
+          ],
+          rad
+        );
 
     svg.innerHTML =
       "<defs>" +
@@ -181,11 +184,13 @@
       arm(dNo, true, true, markerId) +
       arm(dNo2, true, true, markerId) +
       arm(dHit, true, false, markerId) +
-      arm(dGuess, true, true, markerId);
+      (dGuess ? arm(dGuess, true, true, markerId) : "");
 
     placeChipH(chart.querySelector(".rc-chip-yes"), (outX + a.x) / 2, Math.min(gCy, aCy) - 16);
     placeChipH(chart.querySelector(".rc-chip-no"), (a.x + a.w + b.x) / 2, aCy - 16);
-    placeChipH(chart.querySelector(".rc-chip-guess"), (outX + c.x) / 2, yGuess);
+    if (!noGuess) {
+      placeChipH(chart.querySelector(".rc-chip-guess"), (outX + c.x) / 2, yGuess);
+    }
   }
 
   function layoutChart(chart, markerId) {
@@ -774,7 +779,7 @@
     });
     document.querySelectorAll("#practices .ppt-dual, #vendor-analysis .ppt-dual, #anatomy .ppt-dual").forEach(layoutDual);
     document.querySelectorAll("#practices .ppt-hier:has(.ppt-dual-shot--vecprog)").forEach(layoutImgdocCallout);
-    document.querySelectorAll("#practices .llms-dual").forEach(layoutLlmsJump);
+    document.querySelectorAll("#practices .llms-dual, #types .llms-dual").forEach(layoutLlmsJump);
     document.querySelectorAll("#practices .ssr-pair, #stages .ssr-pair").forEach(layoutSsrPair);
     document.querySelectorAll("#practices .ssr-loss").forEach(layoutSsrLoss);
     alignSsrDeckRows();
