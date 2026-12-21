@@ -222,8 +222,8 @@
     }
     return [
       { group: "可达", id: "ds-robots", href: "design-system-ucd-robots.html", label: "robots.txt 授权许可" },
-      { group: null, id: "ds-llms", href: "design-system-ucd-llms.html", label: "llms.txt 索引入口可发现" },
-      { group: null, id: "ds-sitemap", href: "design-system-ucd-sitemap.html", label: "sitemap 路径清单可发现" }
+      { group: null, id: "ds-llms", href: "design-system-ucd-llms.html", label: "llms.txt 索引目录可发现" },
+      { group: null, id: "ds-sitemap", href: "design-system-ucd-sitemap.html", label: "Sitemap 路径清单可发现" }
     ].concat(nav);
   })(NAV["design-system"]);
 

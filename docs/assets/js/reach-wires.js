@@ -104,6 +104,7 @@
     svg.setAttribute("viewBox", "0 0 " + w + " " + h);
     svg.setAttribute("width", w);
     svg.setAttribute("height", h);
+    svg.setAttribute("preserveAspectRatio", "xMinYMin meet");
 
     var g = localBox(gate, chart);
     var a = localBox(llms, chart);
@@ -813,6 +814,7 @@
     layout();
     loadLlmsBadSample();
   }
+  window.__reachWiresLayout = layout;
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
   window.addEventListener("load", layout);
