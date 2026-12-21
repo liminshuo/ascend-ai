@@ -68,18 +68,50 @@
   }
 
   var ANNO_SANS = '"Microsoft YaHei","微软雅黑","Microsoft YaHei UI"';
+  var CJK_RE = /[\u2E80-\u2FFF\u3000-\u303F\u3040-\u30FF\u3100-\u312F\u31A0-\u31BF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uFF00-\uFFEF]/;
+  var SHOT_CJK_FACE =
+    "@font-face{font-family:ShotYaHei;src:local('Microsoft YaHei'),local('微软雅黑'),local('Microsoft YaHei UI');unicode-range:U+2E80-2FFF,U+3000-303F,U+3040-30FF,U+3100-312F,U+31A0-31BF,U+3400-4DBF,U+4E00-9FFF,U+F900-FAFF,U+FF00-FFEF;}";
 
-  function isAnnoLabel(el) {
-    return !!(el && el.classList && (el.classList.contains("anno-cap") || el.closest(".anno-cap")));
+  function isCjkChar(ch) {
+    return !!(ch && CJK_RE.test(ch));
   }
 
   function fontOf(el) {
     var cs = getComputedStyle(el);
     var weight = cs.fontWeight;
     if (weight === "650") weight = "600";
-    if (isAnnoLabel(el)) return weight + " " + cs.fontSize + " " + ANNO_SANS;
     if (cs.font && cs.font !== "inherit") return cs.font;
     return weight + " " + cs.fontSize + " " + cs.fontFamily;
+  }
+
+  function cjkFontOf(el) {
+    var cs = getComputedStyle(el);
+    var weight = cs.fontWeight;
+    if (weight === "650") weight = "600";
+    return weight + " " + cs.fontSize + " " + ANNO_SANS;
+  }
+
+  function fontForChar(el, ch) {
+    return isCjkChar(ch) ? cjkFontOf(el) : fontOf(el);
+  }
+
+  function fillTextMixed(ctx, text, x, y, el, align) {
+    if (!text) return;
+    ctx.textAlign = "left";
+    var i;
+    if (align === "center") {
+      var total = 0;
+      for (i = 0; i < text.length; i++) {
+        ctx.font = fontForChar(el, text[i]);
+        total += ctx.measureText(text[i]).width;
+      }
+      x -= total / 2;
+    }
+    for (i = 0; i < text.length; i++) {
+      ctx.font = fontForChar(el, text[i]);
+      ctx.fillText(text[i], x, y);
+      x += ctx.measureText(text[i]).width;
+    }
   }
 
   function readyAnnoFont() {
@@ -87,6 +119,13 @@
     return document.fonts.load('650 12px "Microsoft YaHei"').catch(function () {
       return document.fonts.load('12px "微软雅黑"');
     }).catch(function () {});
+  }
+
+  function prependShotCjk(el) {
+    if (!el || el.nodeType !== 1) return;
+    var fam = el.style.fontFamily;
+    if (fam && fam.indexOf("ShotYaHei") < 0) el.style.fontFamily = "ShotYaHei, " + fam;
+    for (var i = 0; i < el.children.length; i++) prependShotCjk(el.children[i]);
   }
 
   function roundPath(ctx, x, y, w, h, r) {
@@ -188,13 +227,15 @@
     return parseFloat(raw) || 0;
   }
 
-  function fillTextSpaced(ctx, text, x, y, spacing) {
+  function fillTextSpaced(ctx, text, x, y, spacing, el) {
     if (!text) return;
     if (!spacing) {
-      ctx.fillText(text, x, y);
+      if (el) fillTextMixed(ctx, text, x, y, el);
+      else ctx.fillText(text, x, y);
       return;
     }
     for (var i = 0; i < text.length; i++) {
+      if (el) ctx.font = fontForChar(el, text[i]);
       ctx.fillText(text[i], x, y);
       x += ctx.measureText(text[i]).width + spacing;
     }
@@ -205,7 +246,6 @@
     if (!text || !text.trim()) return;
     var cs = getComputedStyle(el);
     ctx.fillStyle = cs.color;
-    ctx.font = fontOf(el);
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
     var range = document.createRange();
@@ -215,6 +255,7 @@
       range.setEnd(node, i + 1);
       var r = range.getBoundingClientRect();
       if (!r.width && !r.height) continue;
+      ctx.font = fontForChar(el, text[i]);
       ctx.fillText(text[i], r.left - origin.left, r.top - origin.top + r.height / 2);
     }
   }
@@ -223,14 +264,13 @@
     var cs = getComputedStyle(el);
     ctx.fillStyle = cs.color;
     ctx.font = fontOf(el);
-    ctx.textAlign = "center";
     ctx.textBaseline = "alphabetic";
     var m = ctx.measureText(text);
     var ascent = m.actualBoundingBoxAscent;
     var descent = m.actualBoundingBoxDescent;
     if (!isFinite(ascent)) ascent = (parseFloat(cs.fontSize) || 11) * 0.8;
     if (!isFinite(descent)) descent = 0;
-    ctx.fillText(text, x, y + (ascent - descent) / 2);
+    fillTextMixed(ctx, text, x, y + (ascent - descent) / 2, el, "center");
   }
 
   function paintAnnoBadge(ctx, el, origin) {
@@ -259,27 +299,14 @@
   function drawLeftText(ctx, text, b, el) {
     var cs = getComputedStyle(el);
     ctx.fillStyle = cs.color;
-    ctx.font = fontOf(el);
-    ctx.textAlign = "left";
     ctx.textBaseline = "middle";
-    ctx.fillText(text, b.x, b.y + b.h / 2);
+    fillTextMixed(ctx, text, b.x, b.y + b.h / 2, el);
   }
 
   function paintAnnoCap(ctx, el, origin) {
-    var text = (ownText(el) || el.textContent || "").trim();
-    if (!text) return;
-    var b = box(el, origin);
-    var cs = getComputedStyle(el);
-    ctx.fillStyle = cs.color;
-    ctx.font = fontOf(el);
-    ctx.textAlign = "left";
-    ctx.textBaseline = "alphabetic";
-    var m = ctx.measureText(text);
-    var ascent = m.actualBoundingBoxAscent;
-    var descent = m.actualBoundingBoxDescent;
-    if (!isFinite(ascent)) ascent = (parseFloat(cs.fontSize) || 12) * 0.8;
-    if (!isFinite(descent)) descent = 0;
-    ctx.fillText(text, b.x, b.y + b.h / 2 + (ascent - descent) / 2);
+    el.childNodes.forEach(function (n) {
+      if (n.nodeType === 3) paintTextNodeChars(ctx, n, el, origin);
+    });
   }
 
   function waitImage(img) {
@@ -321,10 +348,9 @@
     var lh = parseFloat(cs.lineHeight) || 20;
     ctx.fillStyle = cs.color;
     ctx.font = fontOf(el);
-    ctx.textAlign = "left";
     ctx.textBaseline = "top";
     wrapLines(ctx, text, Math.max(8, b.w)).forEach(function (line, i) {
-      ctx.fillText(line, b.x, b.y + i * lh);
+      fillTextMixed(ctx, line, b.x, b.y + i * lh, el);
     });
   }
 
@@ -332,26 +358,9 @@
     var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     var node;
     while ((node = walker.nextNode())) {
-      if (!node.textContent) continue;
       var parent = node.parentElement;
-      if (!parent) continue;
-      var range = document.createRange();
-      range.selectNodeContents(node);
-      var rects = range.getClientRects();
-      if (!rects.length) continue;
-      var cs = getComputedStyle(parent);
-      ctx.fillStyle = cs.color;
-      ctx.font = fontOf(parent);
-      ctx.textAlign = "left";
-      ctx.textBaseline = "top";
-      var lines = node.textContent.split("\n");
-      var ri = 0;
-      for (var i = 0; i < lines.length; i++) {
-        if (i === lines.length - 1 && lines[i] === "") continue;
-        var r = rects[ri++];
-        if (!r) break;
-        if (lines[i]) ctx.fillText(lines[i], r.left - origin.left, r.top - origin.top);
-      }
+      if (!parent || parent.closest(".llms-pin")) continue;
+      paintTextNodeChars(ctx, node, parent, origin);
     }
   }
 
@@ -385,10 +394,15 @@
       var b = box(el, origin);
       var ecs = getComputedStyle(el);
       ctx.fillStyle = ecs.color;
-      ctx.font = fontOf(el);
-      ctx.textAlign = ecs.textAlign === "center" ? "center" : "left";
       ctx.textBaseline = "middle";
-      ctx.fillText(t, ecs.textAlign === "center" ? b.x + b.w / 2 : b.x, b.y + b.h / 2);
+      fillTextMixed(
+        ctx,
+        t,
+        ecs.textAlign === "center" ? b.x + b.w / 2 : b.x,
+        b.y + b.h / 2,
+        el,
+        ecs.textAlign === "center" ? "center" : "left"
+      );
     });
 
     card.querySelectorAll(".an-fig-cap").forEach(function (cap) {
@@ -418,10 +432,8 @@
     var text = cs.content.replace(/^["']|["']$/g, "");
     if (!text) return;
     ctx.fillStyle = getComputedStyle(el).color || "#191919";
-    ctx.font = fontOf(el);
-    ctx.textAlign = "left";
     ctx.textBaseline = "top";
-    ctx.fillText(text, x, y + (parseFloat(cs.paddingTop) || 10));
+    fillTextMixed(ctx, text, x, y + (parseFloat(cs.paddingTop) || 10), el);
   }
 
   function paintLlmsRowBar(ctx, el, origin) {
@@ -974,11 +986,9 @@
         ctx.imageSmoothingQuality = "high";
         fillRound(ctx, 0, 0, w, h, parseFloat(cs.borderRadius) || 4, cs.backgroundColor || "#f1f5f9");
         ctx.fillStyle = cs.color || "#1e293b";
-        ctx.font = fontOf(code);
-        ctx.textAlign = "left";
         ctx.textBaseline = "middle";
         var pad = parseFloat(cs.paddingLeft) || 0;
-        ctx.fillText((code.textContent || "").trim(), pad, h / 2);
+        fillTextMixed(ctx, (code.textContent || "").trim(), pad, h / 2, code);
         downloadCanvas(canvas, name);
       });
   }
@@ -1112,11 +1122,15 @@
       var b = shotBounds(el);
       var clone = el.cloneNode(true);
       inlineTree(el, clone);
+      prependShotCjk(clone);
       clone.querySelectorAll(".shot-dl, .shot-code-icon").forEach(function (n) {
         n.remove();
       });
       var wrap = document.createElement("div");
       wrap.setAttribute("xmlns", "http://www.w3.org/1999/xhtml");
+      var face = document.createElement("style");
+      face.textContent = SHOT_CJK_FACE;
+      wrap.appendChild(face);
       wrap.style.cssText =
         "width:" +
         b.w +
