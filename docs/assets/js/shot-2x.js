@@ -530,20 +530,36 @@
   }
 
   function loadSvgImage(svg) {
-    return new Promise(function (resolve, reject) {
-      var xml = new XMLSerializer().serializeToString(cloneSvgForPaint(svg));
-      var blob = new Blob([xml], { type: "image/svg+xml;charset=utf-8" });
-      var url = URL.createObjectURL(blob);
-      var img = new Image();
-      img.onload = function () {
-        URL.revokeObjectURL(url);
-        resolve(img);
+    return new Promise(function (resolve) {
+      var settled = false;
+      var finish = function (img) {
+        if (settled) return;
+        settled = true;
+        resolve(img || null);
       };
-      img.onerror = function () {
-        URL.revokeObjectURL(url);
-        reject(new Error("svg"));
-      };
-      img.src = url;
+      try {
+        var xml = new XMLSerializer().serializeToString(cloneSvgForPaint(svg));
+        var blob = new Blob([xml], { type: "image/svg+xml;charset=utf-8" });
+        var url = URL.createObjectURL(blob);
+        var img = new Image();
+        var timer = setTimeout(function () {
+          URL.revokeObjectURL(url);
+          finish(null);
+        }, 1500);
+        img.onload = function () {
+          clearTimeout(timer);
+          URL.revokeObjectURL(url);
+          finish(img);
+        };
+        img.onerror = function () {
+          clearTimeout(timer);
+          URL.revokeObjectURL(url);
+          finish(null);
+        };
+        img.src = url;
+      } catch (e) {
+        finish(null);
+      }
     });
   }
 
@@ -1002,6 +1018,10 @@
 
   function captureExact(el) {
     return new Promise(function (resolve, reject) {
+      if (el.querySelector(".reach-chart, .rc-wires, .file-sample, .llms-pin, .shot-code")) {
+        reject(new Error("paint-stage"));
+        return;
+      }
       var b = shotBounds(el);
       var clone = el.cloneNode(true);
       inlineTree(el, clone);
@@ -1045,8 +1065,18 @@
         xhtml +
         "</foreignObject></svg>";
       var url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml;charset=utf-8" }));
+      var settled = false;
       var img = new Image();
+      var timer = setTimeout(function () {
+        if (settled) return;
+        settled = true;
+        URL.revokeObjectURL(url);
+        reject(new Error("shot-timeout"));
+      }, 1800);
       img.onload = function () {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
         var canvas = document.createElement("canvas");
         canvas.width = cw;
         canvas.height = ch;
@@ -1067,6 +1097,9 @@
         resolve(canvas);
       };
       img.onerror = function () {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
         URL.revokeObjectURL(url);
         reject(new Error("shot"));
       };
@@ -1078,7 +1111,7 @@
     return new Promise(function (resolve, reject) {
       if (stage.classList.contains("file-sample") || stage.classList.contains("af-figure") || stage.querySelector(".icon-chrome, .color-chrome, .table-chrome, .code-chrome, .ctrl-chrome, .hier-chrome, .ac-face, .ppt-dual, .inline-link-chrome, .pat-chrome, .ver-chrome, .doc-shot-chrome, .align-duo-chrome, .exp-step-chrome, .exp-pair-chrome, .file-sample, .reach-chart, table")) {
         var svgs = [].filter.call(stage.querySelectorAll("svg"), function (s) {
-          return !s.closest(".shot-dl");
+          return !s.closest(".shot-dl") && !s.closest(".shot-code");
         });
         var photos = [].filter.call(stage.querySelectorAll("img"), function (i) {
           return !i.closest(".shot-dl");
@@ -1091,7 +1124,9 @@
             });
             resolve(paintChromeStage(stage, map));
           })
-          .catch(reject);
+          .catch(function () {
+            resolve(paintChromeStage(stage, new Map()));
+          });
         return;
       }
       var imgs = stage.querySelectorAll("img");
@@ -1120,12 +1155,20 @@
     };
     if (typeof window.__reachWiresLayout === "function") window.__reachWiresLayout();
     requestAnimationFrame(function () {
-      captureExact(stage)
-        .catch(function () {
-          return capturePainted(stage);
-        })
-        .then(done, fail)
-        .then(finish);
+      var run = stage.querySelector(".reach-chart, .rc-wires, .file-sample, .llms-pin, .shot-code")
+        ? capturePainted(stage)
+        : captureExact(stage).catch(function () {
+            return capturePainted(stage);
+          });
+      run
+        .then(function (canvas) {
+          try {
+            done(canvas);
+          } catch (e) {
+            fail();
+          }
+        }, fail)
+        .then(finish, finish);
     });
   }
 
