@@ -67,12 +67,26 @@
     return t.trim();
   }
 
+  var ANNO_SANS = '"Microsoft YaHei","微软雅黑","Microsoft YaHei UI"';
+
+  function isAnnoLabel(el) {
+    return !!(el && el.classList && (el.classList.contains("anno-cap") || el.closest(".anno-cap")));
+  }
+
   function fontOf(el) {
     var cs = getComputedStyle(el);
-    if (cs.font && cs.font !== "inherit") return cs.font;
     var weight = cs.fontWeight;
     if (weight === "650") weight = "600";
+    if (isAnnoLabel(el)) return weight + " " + cs.fontSize + " " + ANNO_SANS;
+    if (cs.font && cs.font !== "inherit") return cs.font;
     return weight + " " + cs.fontSize + " " + cs.fontFamily;
+  }
+
+  function readyAnnoFont() {
+    if (!document.fonts || !document.fonts.load) return Promise.resolve();
+    return document.fonts.load('650 12px "Microsoft YaHei"').catch(function () {
+      return document.fonts.load('12px "微软雅黑"');
+    }).catch(function () {});
   }
 
   function roundPath(ctx, x, y, w, h, r) {
@@ -251,6 +265,23 @@
     ctx.fillText(text, b.x, b.y + b.h / 2);
   }
 
+  function paintAnnoCap(ctx, el, origin) {
+    var text = (ownText(el) || el.textContent || "").trim();
+    if (!text) return;
+    var b = box(el, origin);
+    var cs = getComputedStyle(el);
+    ctx.fillStyle = cs.color;
+    ctx.font = fontOf(el);
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+    var m = ctx.measureText(text);
+    var ascent = m.actualBoundingBoxAscent;
+    var descent = m.actualBoundingBoxDescent;
+    if (!isFinite(ascent)) ascent = (parseFloat(cs.fontSize) || 12) * 0.8;
+    if (!isFinite(descent)) descent = 0;
+    ctx.fillText(text, b.x, b.y + b.h / 2 + (ascent - descent) / 2);
+  }
+
   function waitImage(img) {
     if (!img) return Promise.resolve();
     if (img.complete && img.naturalWidth) return Promise.resolve();
@@ -393,6 +424,27 @@
     ctx.fillText(text, x, y + (parseFloat(cs.paddingTop) || 10));
   }
 
+  function paintLlmsRowBar(ctx, el, origin) {
+    var before = getComputedStyle(el, "::before");
+    if (!before || !before.content || before.content === "none") return;
+    var b = box(el, origin);
+    var w = parseFloat(before.width);
+    if (!isFinite(w) || w <= 0) w = 3;
+    var left = parseFloat(before.left);
+    if (!isFinite(left)) left = -10;
+    var top = parseFloat(before.top);
+    if (!isFinite(top)) top = 2;
+    var bottom = parseFloat(before.bottom);
+    if (!isFinite(bottom)) bottom = 2;
+    var h = Math.max(0, b.h - top - bottom);
+    if (h <= 0) return;
+    var r = parseFloat(before.borderTopLeftRadius);
+    if (!isFinite(r)) r = 2;
+    var bg = before.backgroundColor;
+    if (transparent(bg)) bg = "#191919";
+    fillRound(ctx, b.x + left, b.y + top, w, h, r, bg);
+  }
+
   function paintLeaderTip(ctx, el, origin) {
     var pin = el.closest(".llms-pin");
     if (!pin) return;
@@ -428,7 +480,7 @@
       ctx.fill();
     }
     if (num) paintAnnoBadge(ctx, num, origin);
-    if (cap) drawLeftText(ctx, ownText(cap) || cap.textContent.trim(), box(cap, origin), cap);
+    if (cap) paintAnnoCap(ctx, cap, origin);
   }
 
   function transparent(bg) {
@@ -706,6 +758,11 @@
       paintAnnoBadge(ctx, el, origin);
       return;
     }
+    if (el.classList.contains("anno-cap")) {
+      paintAnnoCap(ctx, el, origin);
+      return;
+    }
+    if (el.classList.contains("llms-row")) paintLlmsRowBar(ctx, el, origin);
     var tag = el.tagName.toLowerCase();
     var isCell = tag === "th" || tag === "td";
     if (isCell) {
@@ -865,11 +922,7 @@
         ctx.fill();
         drawCenteredText(ctx, ownText(num), n.x + n.w / 2, n.y + n.h / 2, num);
       }
-      if (cap) {
-        cap.childNodes.forEach(function (n) {
-          if (n.nodeType === 3) paintTextNodeChars(ctx, n, cap, origin);
-        });
-      }
+      if (cap) paintAnnoCap(ctx, cap, origin);
     });
 
     return canvas;
@@ -1150,7 +1203,7 @@
         var photos = [].filter.call(stage.querySelectorAll("img"), function (i) {
           return !i.closest(".shot-dl");
         });
-        Promise.all(svgs.map(loadSvgImage).concat(photos.map(waitImage)))
+        Promise.all(svgs.map(loadSvgImage).concat(photos.map(waitImage)).concat([readyAnnoFont()]))
           .then(function (loaded) {
             var map = new Map();
             svgs.forEach(function (s, i) {
@@ -1164,7 +1217,7 @@
         return;
       }
       var imgs = stage.querySelectorAll("img");
-      Promise.all([].map.call(imgs, waitImage))
+      Promise.all([].map.call(imgs, waitImage).concat([readyAnnoFont()]))
         .then(function () {
           resolve(paintStage(stage));
         })
