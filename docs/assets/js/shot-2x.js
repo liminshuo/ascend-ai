@@ -210,8 +210,36 @@
     ctx.fillStyle = cs.color;
     ctx.font = fontOf(el);
     ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText(text, x, y);
+    ctx.textBaseline = "alphabetic";
+    var m = ctx.measureText(text);
+    var ascent = m.actualBoundingBoxAscent;
+    var descent = m.actualBoundingBoxDescent;
+    if (!isFinite(ascent)) ascent = (parseFloat(cs.fontSize) || 11) * 0.8;
+    if (!isFinite(descent)) descent = 0;
+    ctx.fillText(text, x, y + (ascent - descent) / 2);
+  }
+
+  function paintAnnoBadge(ctx, el, origin) {
+    var n = box(el, origin);
+    var cx = n.x + n.w / 2;
+    var cy = n.y + n.h / 2;
+    var pin = el.closest(".llms-pin");
+    if (pin) {
+      var leader = pin.querySelector(".anno-leader");
+      if (leader) {
+        var s = box(leader, origin);
+        cy = s.y + s.h / 2;
+      }
+    }
+    var r = Math.min(n.w, n.h) / 2;
+    var cs = getComputedStyle(el);
+    ctx.fillStyle = cs.backgroundColor && !transparent(cs.backgroundColor) ? cs.backgroundColor : "#191919";
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fill();
+    var label = el.querySelector(".shot-num-label");
+    var text = (label ? label.textContent : ownText(el) || el.textContent || "").trim();
+    if (text) drawCenteredText(ctx, text, cx, cy, label || el);
   }
 
   function drawLeftText(ctx, text, b, el) {
@@ -399,14 +427,7 @@
       ctx.arc(tx, ty, 2.5, 0, Math.PI * 2);
       ctx.fill();
     }
-    if (num) {
-      var n = box(num, origin);
-      ctx.fillStyle = getComputedStyle(num).backgroundColor || ink;
-      ctx.beginPath();
-      ctx.arc(n.x + n.w / 2, n.y + n.h / 2, Math.min(n.w, n.h) / 2, 0, Math.PI * 2);
-      ctx.fill();
-      drawCenteredText(ctx, ownText(num), n.x + n.w / 2, n.y + n.h / 2, num);
-    }
+    if (num) paintAnnoBadge(ctx, num, origin);
     if (cap) drawLeftText(ctx, ownText(cap) || cap.textContent.trim(), box(cap, origin), cap);
   }
 
@@ -446,7 +467,11 @@
     return ok ? g : null;
   }
 
-  function paintFill(ctx, b, radius, cs) {
+  function paintFill(ctx, b, radius, cs, radii) {
+    var rtl = radii ? radii.tl : radius || 0;
+    var rtr = radii ? radii.tr : radius || 0;
+    var rbr = radii ? radii.br : radius || 0;
+    var rbl = radii ? radii.bl : radius || 0;
     var shadow = cs.boxShadow;
     if (shadow && shadow !== "none") {
       var sm = shadow.match(
@@ -458,7 +483,9 @@
         ctx.shadowOffsetY = parseFloat(sm[2]);
         ctx.shadowBlur = parseFloat(sm[3]);
         ctx.shadowColor = sm[5];
-        fillRound(ctx, b.x, b.y, b.w, b.h, radius, "#fff");
+        ctx.fillStyle = "#fff";
+        roundPath4(ctx, b.x, b.y, b.w, b.h, rtl, rtr, rbr, rbl);
+        ctx.fill();
         ctx.restore();
       }
     }
@@ -466,7 +493,11 @@
     var img = cs.backgroundImage;
     if (img && img.indexOf("linear-gradient") >= 0) fill = gradientFromCss(ctx, img, b);
     if (!fill && !transparent(cs.backgroundColor)) fill = cs.backgroundColor;
-    if (fill) fillRound(ctx, b.x, b.y, b.w, b.h, radius, fill);
+    if (fill) {
+      ctx.fillStyle = fill;
+      roundPath4(ctx, b.x, b.y, b.w, b.h, rtl, rtr, rbr, rbl);
+      ctx.fill();
+    }
   }
 
   var SVG_STYLE_PROPS = [
@@ -671,6 +702,10 @@
       paintPie(ctx, el, origin);
       return;
     }
+    if (el.classList.contains("anno-num")) {
+      paintAnnoBadge(ctx, el, origin);
+      return;
+    }
     var tag = el.tagName.toLowerCase();
     var isCell = tag === "th" || tag === "td";
     if (isCell) {
@@ -685,26 +720,20 @@
       }
       paintBoxFrame(ctx, b, cs);
     } else {
+      var rtl = parseFloat(cs.borderTopLeftRadius) || 0;
+      var rtr = parseFloat(cs.borderTopRightRadius) || 0;
+      var rbr = parseFloat(cs.borderBottomRightRadius) || 0;
+      var rbl = parseFloat(cs.borderBottomLeftRadius) || 0;
+      if (cs.borderTopLeftRadius.indexOf("%") >= 0) {
+        rtl = Math.min(b.w, b.h) * (parseFloat(cs.borderTopLeftRadius) / 100);
+      }
+      var radii = { tl: rtl, tr: rtr, br: rbr, bl: rbl };
       var fillBoxes = cs.display === "inline" ? fragmentBoxes(el, origin) : [b];
       if (!fillBoxes.length && b.w > 0 && b.h > 0) fillBoxes = [b];
       fillBoxes.forEach(function (fb) {
-        if (fb.w > 0 && fb.h > 0) paintFill(ctx, fb, radius, cs);
-        var bw = parseFloat(cs.borderTopWidth) || 0;
-        if (bw > 0 && cs.borderTopStyle && cs.borderTopStyle !== "none" && fb.w > 0 && fb.h > 0) {
-          ctx.save();
-          ctx.strokeStyle = cs.borderTopColor;
-          ctx.lineWidth = bw;
-          roundPath(
-            ctx,
-            fb.x + bw / 2,
-            fb.y + bw / 2,
-            Math.max(0, fb.w - bw),
-            Math.max(0, fb.h - bw),
-            Math.max(0, radius - bw / 2)
-          );
-          ctx.stroke();
-          ctx.restore();
-        }
+        if (fb.w <= 0 || fb.h <= 0) return;
+        paintFill(ctx, fb, radius, cs, radii);
+        paintBoxFrame(ctx, fb, cs);
       });
     }
     paintListMarker(ctx, el, origin, cs);
@@ -919,8 +948,13 @@
     ctx.fillStyle = cs.color || "#fff";
     ctx.font = fontOf(labelEl || btn);
     ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText(label, w / 2, h / 2);
+    ctx.textBaseline = "alphabetic";
+    var m = ctx.measureText(label);
+    var ascent = m.actualBoundingBoxAscent;
+    var descent = m.actualBoundingBoxDescent;
+    if (!isFinite(ascent)) ascent = h * 0.7;
+    if (!isFinite(descent)) descent = 0;
+    ctx.fillText(label, w / 2, h / 2 + (ascent - descent) / 2);
     downloadCanvas(canvas, btn.getAttribute("data-shot") || "carousel-anno-" + label + "-2x.png");
   }
 
