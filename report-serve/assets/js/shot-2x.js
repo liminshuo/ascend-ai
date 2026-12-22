@@ -436,6 +436,47 @@
     fillTextMixed(ctx, text, x, y + (parseFloat(cs.paddingTop) || 10), el);
   }
 
+  function paintToastCaret(ctx, el, origin) {
+    var before = getComputedStyle(el, "::before");
+    if (!before || !before.content || before.content === "none" || before.display === "none") return;
+    var b = box(el, origin);
+    var cs = getComputedStyle(el);
+    var size = parseFloat(before.width);
+    if (!isFinite(size) || size <= 0) size = 8;
+    var left = parseFloat(before.left);
+    if (!isFinite(left)) left = -5;
+    var fill = before.backgroundColor && !transparent(before.backgroundColor) ? before.backgroundColor : "#fff";
+    var edge = before.borderLeftColor && !transparent(before.borderLeftColor) ? before.borderLeftColor : "#dcdcdc";
+    var lw = parseFloat(before.borderLeftWidth);
+    if (!isFinite(lw) || lw <= 0) lw = 1;
+    var cy = b.y + b.h / 2;
+    var tipW = Math.max(3, Math.abs(Math.min(left, 0)));
+    var tipH = size;
+    var joinX = b.x + Math.max(lw, 1);
+    var yTop = cy - tipH / 2;
+    var yBot = cy + tipH / 2;
+    var tipX = b.x - tipW + lw;
+    ctx.save();
+    ctx.fillStyle = fill;
+    ctx.beginPath();
+    ctx.moveTo(tipX, cy);
+    ctx.lineTo(joinX, yTop);
+    ctx.lineTo(joinX, yBot);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = edge;
+    ctx.lineWidth = lw;
+    ctx.lineJoin = "miter";
+    ctx.miterLimit = 1.4;
+    ctx.lineCap = "butt";
+    ctx.beginPath();
+    ctx.moveTo(joinX, yTop);
+    ctx.lineTo(tipX, cy);
+    ctx.lineTo(joinX, yBot);
+    ctx.stroke();
+    ctx.restore();
+  }
+
   function paintLlmsRowBar(ctx, el, origin) {
     var before = getComputedStyle(el, "::before");
     if (!before || !before.content || before.content === "none") return;
@@ -531,27 +572,41 @@
     return ok ? g : null;
   }
 
+  function parseBoxShadow(shadow) {
+    if (!shadow || shadow === "none") return null;
+    var first = shadow.split(/,(?![^(]*\))/)[0].trim();
+    if (/^\s*inset\b/.test(first)) return null;
+    var colorMatch = first.match(/rgba?\([^)]+\)|hsla?\([^)]+\)|#[0-9a-fA-F]{3,8}/i);
+    var color = colorMatch ? colorMatch[0] : "rgba(0, 0, 0, 0.16)";
+    var nums = first
+      .replace(color, " ")
+      .replace(/\binset\b/g, " ")
+      .match(/-?\d+(?:\.\d+)?/g);
+    if (!nums || nums.length < 2) return null;
+    return {
+      x: parseFloat(nums[0]) || 0,
+      y: parseFloat(nums[1]) || 0,
+      blur: parseFloat(nums[2]) || 0,
+      color: color
+    };
+  }
+
   function paintFill(ctx, b, radius, cs, radii) {
     var rtl = radii ? radii.tl : radius || 0;
     var rtr = radii ? radii.tr : radius || 0;
     var rbr = radii ? radii.br : radius || 0;
     var rbl = radii ? radii.bl : radius || 0;
-    var shadow = cs.boxShadow;
-    if (shadow && shadow !== "none") {
-      var sm = shadow.match(
-        /(-?\d+(?:\.\d+)?)px\s+(-?\d+(?:\.\d+)?)px\s+(-?\d+(?:\.\d+)?)px(?:\s+(-?\d+(?:\.\d+)?)px)?\s+(rgba?\([^)]+\)|hsla?\([^)]+\)|#[0-9a-fA-F]+)/
-      );
-      if (sm) {
-        ctx.save();
-        ctx.shadowOffsetX = parseFloat(sm[1]);
-        ctx.shadowOffsetY = parseFloat(sm[2]);
-        ctx.shadowBlur = parseFloat(sm[3]);
-        ctx.shadowColor = sm[5];
-        ctx.fillStyle = "#fff";
-        roundPath4(ctx, b.x, b.y, b.w, b.h, rtl, rtr, rbr, rbl);
-        ctx.fill();
-        ctx.restore();
-      }
+    var sh = parseBoxShadow(cs.boxShadow);
+    if (sh) {
+      ctx.save();
+      ctx.shadowOffsetX = sh.x;
+      ctx.shadowOffsetY = sh.y;
+      ctx.shadowBlur = sh.blur;
+      ctx.shadowColor = sh.color;
+      ctx.fillStyle = !transparent(cs.backgroundColor) ? cs.backgroundColor : "#fff";
+      roundPath4(ctx, b.x, b.y, b.w, b.h, rtl, rtr, rbr, rbl);
+      ctx.fill();
+      ctx.restore();
     }
     var fill = null;
     var img = cs.backgroundImage;
@@ -805,6 +860,7 @@
         paintBoxFrame(ctx, fb, cs);
       });
     }
+    if (el.classList.contains("an-toast")) paintToastCaret(ctx, el, origin);
     paintListMarker(ctx, el, origin, cs);
     var clipKids = cs.overflow === "hidden" || cs.overflowX === "hidden" || cs.overflowY === "hidden";
     if (clipKids) {
