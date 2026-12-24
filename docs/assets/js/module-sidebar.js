@@ -94,11 +94,11 @@
     ],
     "design-system": [
       {
-        group: "组件亲和", id: "ds-section-anchor", href: "design-system-section-anchor.html", label: "锚点可引用",
+        group: "界面元素亲和", id: "ds-section-anchor", href: "design-system-section-anchor.html", label: "锚点可引用",
         pageIds: ["ds-section-anchor"]
       },
       {
-        group: "组件亲和", id: "ds-carrier", href: "design-system-carousel.html", label: "载体内容可转写",
+        group: "界面元素亲和", id: "ds-carrier", href: "design-system-carousel.html", label: "载体内容可转写",
         pageIds: ["ds-carrier", "ds-carousel", "ds-image", "ds-media", "ds-icon-text", "ds-style-semantic", "ds-table", "ds-code"],
         children: [
           { id: "ds-carousel", href: "design-system-carousel.html", label: "轮播内容可转写" },
@@ -111,18 +111,18 @@
         ]
       },
       {
-        group: "组件亲和", id: "ds-interactive", href: "design-system-control-label.html", label: "交互内容可抓取",
+        group: "界面元素亲和", id: "ds-interactive", href: "design-system-control-label.html", label: "交互内容可抓取",
         pageIds: ["ds-interactive", "ds-control-label"],
         children: [
           { id: "ds-control-label", href: "design-system-control-label.html", label: "控件名称与值可读" }
         ]
       },
       {
-        group: "内容亲和", id: "ds-format", href: "design-system-format.html", label: "Markdown 正文可读",
+        group: "知识内容亲和", id: "ds-format", href: "design-system-format.html", label: "Markdown 正文可读",
         pageIds: ["ds-format"]
       },
       {
-        group: "内容亲和", id: "ds-doc-structure", href: "design-system-hierarchy.html", label: "内容结构可识别",
+        group: "知识内容亲和", id: "ds-doc-structure", href: "design-system-hierarchy.html", label: "内容结构可识别",
         pageIds: ["ds-doc-structure", "ds-hierarchy", "ds-structure-pattern", "ds-abstract", "ds-faq"],
         children: [
           { id: "ds-hierarchy", href: "design-system-hierarchy.html", label: "标题层级可识别" },
@@ -132,24 +132,24 @@
         ]
       },
       {
-        group: "内容亲和", id: "ds-lifecycle", href: "design-system-timeliness.html", label: "必要信息完整",
+        group: "知识内容亲和", id: "ds-lifecycle", href: "design-system-timeliness.html", label: "必要信息完整",
         pageIds: ["ds-lifecycle", "ds-timeliness"],
         children: [
           { id: "ds-timeliness", href: "design-system-timeliness.html", label: "版本与时效信息可识别" }
         ]
       },
       {
-        group: "内容亲和", id: "ds-meaning", href: "design-system-link.html", label: "内容含义明确",
+        group: "知识内容亲和", id: "ds-meaning", href: "design-system-link.html", label: "内容含义明确",
         pageIds: ["ds-meaning", "ds-link"],
         children: [
           { id: "ds-link", href: "design-system-link.html", label: "链接目标可识别" }
         ]
       },
       {
-        group: "内容亲和", id: "ds-outcome", href: "design-system-expected.html", label: "任务结果可确认",
+        group: "知识内容亲和", id: "ds-outcome", href: "design-system-expected.html", label: "任务结果可确认",
         pageIds: ["ds-outcome", "ds-expected"]
       },
-      { group: "内容亲和", id: "ds-structure-align", href: "design-system-structure-align.html", label: "全站规范一致性",
+      { group: "知识内容亲和", id: "ds-structure-align", href: "design-system-structure-align.html", label: "全站规范一致性",
         pageIds: ["ds-structure-align"] }
     ],
     dlc: [
@@ -206,20 +206,20 @@
       }
     });
     nav.push({
-      group: "内容亲和",
+      group: "知识内容亲和",
       id: "ds-content-retrievable",
       href: "design-system-ucd-content-retrievable.html",
       label: "HTML 页面正文可读",
       pageIds: ["ds-content-retrievable"]
     });
     nav = [
-      { group: "内容亲和", id: "ds-robots", href: "design-system-ucd-robots.html", label: "robots.txt 授权许可" },
-      { group: "内容亲和", id: "ds-llms", href: "design-system-ucd-llms.html", label: "llms.txt 索引目录可发现" },
-      { group: "内容亲和", id: "ds-sitemap", href: "design-system-ucd-sitemap.html", label: "Sitemap 路径清单可发现" }
+      { group: "知识内容亲和", id: "ds-robots", href: "design-system-ucd-robots.html", label: "robots.txt 授权许可" },
+      { group: "知识内容亲和", id: "ds-llms", href: "design-system-ucd-llms.html", label: "llms.txt 索引目录可发现" },
+      { group: "知识内容亲和", id: "ds-sitemap", href: "design-system-ucd-sitemap.html", label: "Sitemap 路径清单可发现" }
     ].concat(nav);
     var componentIds = { "ds-section-anchor": 1, "ds-carrier": 1, "ds-interactive": 1 };
     nav.forEach(function (item) {
-      item.group = componentIds[item.id] ? "组件亲和" : "内容亲和";
+      item.group = componentIds[item.id] ? "界面元素亲和" : "知识内容亲和";
     });
     var contentOrder = {
       "ds-robots": 0,
@@ -234,8 +234,8 @@
       "ds-structure-align": 9
     };
     nav.sort(function (a, b) {
-      var ga = a.group === "组件亲和" ? 0 : 1;
-      var gb = b.group === "组件亲和" ? 0 : 1;
+      var ga = a.group === "界面元素亲和" ? 0 : 1;
+      var gb = b.group === "界面元素亲和" ? 0 : 1;
       if (ga !== gb) return ga - gb;
       var oa = contentOrder.hasOwnProperty(a.id) ? contentOrder[a.id] : 99;
       var ob = contentOrder.hasOwnProperty(b.id) ? contentOrder[b.id] : 99;
