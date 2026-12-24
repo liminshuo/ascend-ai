@@ -99,11 +99,10 @@
       },
       {
         group: "界面元素亲和", id: "ds-carrier", href: "design-system-carousel.html", label: "载体内容可转写",
-        pageIds: ["ds-carrier", "ds-carousel", "ds-image", "ds-media", "ds-icon-text", "ds-style-semantic", "ds-table", "ds-code"],
+        pageIds: ["ds-carrier", "ds-carousel", "ds-image", "ds-icon-text", "ds-style-semantic", "ds-table", "ds-code"],
         children: [
           { id: "ds-carousel", href: "design-system-carousel.html", label: "轮播内容可转写" },
           { id: "ds-image", href: "design-system-image.html", label: "图片内容可转写" },
-          { id: "ds-media", href: "design-system-media.html", label: "音视频内容可转写" },
           { id: "ds-icon-text", href: "design-system-icon-text.html", label: "图标含义可读" },
           { id: "ds-style-semantic", href: "design-system-style-semantic.html", label: "颜色含义可读" },
           { id: "ds-table", href: "design-system-table.html", label: "表格结构可读" },
@@ -187,6 +186,14 @@
       return copy;
     });
     nav.forEach(function (item) {
+      if (item.id === "ds-carrier") {
+        item.pageIds = (item.pageIds || []).concat(["ds-media"]);
+        item.children.splice(2, 0, {
+          id: "ds-media",
+          href: "design-system-ucd-media.html",
+          label: "音视频内容可转写"
+        });
+      }
       if (item.id === "ds-interactive") {
         item.href = "design-system-ucd-hidden.html";
         item.pageIds = ["ds-interactive", "ds-hidden", "ds-control-label"];
