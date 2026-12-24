@@ -219,6 +219,13 @@
       label: "HTML 页面正文可读",
       pageIds: ["ds-content-retrievable"]
     });
+    nav.push({
+      group: null,
+      id: "ds-exception",
+      href: "design-system-ucd-exception.html",
+      label: "失败状态可处理",
+      pageIds: ["ds-exception"]
+    });
     nav = [
       { group: "可达", id: "ds-robots", href: "design-system-ucd-robots.html", label: "robots.txt 授权许可" },
       { group: null, id: "ds-llms", href: "design-system-ucd-llms.html", label: "llms.txt 索引目录可发现" },
@@ -243,7 +250,8 @@
       "ds-lifecycle": 9,
       "ds-meaning": 10,
       "ds-structure-align": 11,
-      "ds-outcome": 12
+      "ds-outcome": 12,
+      "ds-exception": 13
     };
     nav.forEach(function (item) {
       item.group = ucdGroup.hasOwnProperty(item.id) ? ucdGroup[item.id] : null;

@@ -87,14 +87,15 @@
     line-height: 1.75;
     color: var(--text, var(--color-text));
   }
-  body.inner-page[data-page="hidden"]:has(#module-sidebar) .main-content {
+  body.inner-page[data-page="ds-hidden"]:has(#module-sidebar) .main-content {
     padding-top: var(--content-main-pad-top, 16px);
+    padding-bottom: 32px;
     padding-left: 0;
     padding-right: 0;
   }
-  body.inner-page[data-page="hidden"]:has(#module-sidebar) .main-content > .page-header,
-  body.inner-page[data-page="hidden"]:has(#module-sidebar) .main-content > .section,
-  body.inner-page[data-page="hidden"]:has(#module-sidebar) .main-content > .surface-tabs {
+  body.inner-page[data-page="ds-hidden"]:has(#module-sidebar) .main-content > .page-header,
+  body.inner-page[data-page="ds-hidden"]:has(#module-sidebar) .main-content > .section,
+  body.inner-page[data-page="ds-hidden"]:has(#module-sidebar) .main-content > .surface-tabs {
     width: min(var(--content-max-width, 1000px), calc(100% - 2 * clamp(16px, 2.5vw, 24px)));
     max-width: var(--content-max-width, 1000px);
     margin-inline: auto;
@@ -102,7 +103,7 @@
     padding-right: 0;
     box-sizing: border-box;
   }
-  body.inner-page[data-page="hidden"] .main-content .section > h2 {
+  body.inner-page[data-page="ds-hidden"] .main-content .section > h2 {
     font-size: var(--text-h2, 24px);
     font-weight: 700;
     line-height: var(--text-h2-lh, 36px);
@@ -110,11 +111,11 @@
     margin-top: 0;
     margin-bottom: var(--space-stack, 16px);
     padding-top: var(--space-h2-pad-y, 16px);
-    padding-bottom: 0;
+    padding-bottom: 0 !important;
     border-bottom: none;
     color: var(--color-text, var(--color-text));
   }
-  body.inner-page[data-page="hidden"] .main-content .section h3 { height: auto; }
+  body.inner-page[data-page="ds-hidden"] .main-content .section h3 { height: auto; }
   h3.fn-h3 {
     margin: 0;
     padding-top: var(--space-h3-pad-y, 16px);
@@ -125,7 +126,7 @@
     color: var(--color-text, var(--color-text));
     letter-spacing: -0.01em;
   }
-  body.inner-page[data-page="hidden"] .main-content .section h4 { height: auto; }
+  body.inner-page[data-page="ds-hidden"] .main-content .section h4 { height: auto; }
   h4.fn-h4 {
     margin: 0;
     padding-top: var(--space-h4-pad-y, 16px);
@@ -137,7 +138,29 @@
     letter-spacing: -0.01em;
   }
   h3.fn-h3 + .principle-example > h4.fn-h4,
-  h3.fn-h3 + h4.fn-h4 { margin-top: 24px; }
+  h3.fn-h3 + h4.fn-h4 { margin-top: 0; }
+  h3.fn-h3:has(> .fn-h3-link),
+  h4.fn-h4:has(> .fn-h3-link) {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  h3.fn-h3 > .fn-h3-link,
+  h4.fn-h4 > .fn-h3-link {
+    margin-left: auto;
+    flex-shrink: 0;
+    font-weight: 500;
+  }
+  .fn-h3-link {
+    margin-left: 12px;
+    font-size: var(--text-body);
+    font-weight: 500;
+    line-height: 22px;
+    color: var(--color-primary);
+    text-decoration: none;
+  }
+  .fn-h3-link:hover { text-decoration: underline; }
 
   #scenarios .scene-def-table td .badge { border: none; }
   .scene-def-table td .badge-optional {
@@ -1199,61 +1222,115 @@
     flex-shrink: 0;
     font-weight: 500;
   }
-  body.inner-page[data-page="hidden"] .main-content > .section:first-of-type > h2 {
+  body.inner-page[data-page="ds-hidden"] .main-content > .section:first-of-type > h2 {
     margin-top: 0;
   }
-  #practices .principle-example > h3.fn-h3 + h4.fn-h4 {
-    margin-top: 0;
+  body.inner-page[data-page="ds-hidden"] .main-content > .section {
+    margin-bottom: 32px !important;
   }
-  #practices .fn-h3-desc {
-    margin: 0;
-    font-size: var(--text-body);
-    line-height: var(--text-body-lh, 22px);
-    color: var(--color-text-secondary);
-  }
-  #practices .principle-example > .fn-h3-desc + h4.fn-h4 {
-    margin-top: var(--space-stack, 16px);
-  }
-  #practices .principle-example > h4.fn-h4 + .fn-h3-desc {
-    margin-top: 0;
-    margin-bottom: var(--space-stack, 16px);
-  }
-  #practices .principle-example { margin: 0; }
-  #practices .principle-example + .principle-example { margin-top: var(--space-stack, 16px); }
-  #practices .principle-example > .ex-fold-panel + h4.fn-h4 {
-    margin-top: var(--space-stack, 16px);
-    padding-top: var(--space-h4-pad-y, 16px);
+  .principle-example + .principle-example { margin-top: var(--space-stack, 16px); }
+  :is(#types, #anatomy) .principle-example + .principle-example {
+    padding-top: 0;
     border-top: none;
   }
-  #mechanism > p.page-lead,
-  #problem > p.page-lead,
-  #practices > p.page-lead,
-  #core-principles > p.page-lead {
+  #definition > p.page-lead,
+  #types > p.page-lead,
+  #usage > p.page-lead,
+  #types .fn-h3-desc,
+  #anatomy .fn-h3-desc,
+  #usage .fn-h3-desc {
     margin: 0;
     font-size: var(--text-body);
     line-height: var(--text-body-lh, 22px);
     color: var(--color-text-secondary);
   }
-  #mechanism > h2 + .page-lead,
-  #problem > h2 + .page-lead,
-  #detail-principles > h2 + .bg-list,
-  #expected-effect > h2 + .bg-list,
-  #notes > h2 + .bg-list,
-  #core-principles > h2 + .principle-body {
+  #definition > h2 + .page-lead,
+  #types > h2 + .page-lead,
+  #types > h2 + .principle-example,
+  #anatomy > h2 + .principle-example,
+  #usage > h2 + .page-lead {
     margin-top: 0;
   }
-  #mechanism > p.page-lead {
+  #types .principle-example > .fn-h3-desc + .fn-ex-row,
+  #types .principle-example > .fn-h3-desc + .an-chrome,
+  #types .principle-example > .fn-h3-desc + .an-stage,
+  #anatomy .principle-example > .fn-h3-desc + .anno-rule-groups {
+    margin-top: var(--space-stack, 16px);
+  }
+  #definition > p.page-lead,
+  #types > p.page-lead,
+  #usage > p.page-lead {
     margin-bottom: var(--space-stack, 16px);
   }
-  #mechanism > p.page-lead + p.page-lead {
+  #definition > p.page-lead + p.page-lead,
+  #usage > p.page-lead + p.page-lead {
     margin-top: 0;
   }
-  #mechanism,
-  #detail-principles,
-  #practices,
-  #expected-effect,
-  #notes {
-    margin-bottom: 32px;
+  #definition > p.page-lead + p.page-lead,
+  #usage > p.page-lead + p.page-lead {
+    margin-bottom: 0;
+  }
+  #anatomy .anno-rule-groups {
+    margin: 0;
+    display: grid;
+    gap: 8px;
+  }
+  #anatomy .anno-rule-group > .fn-h4 {
+    margin: 0;
+    padding-top: var(--space-h4-pad-y, 16px) !important;
+    padding-bottom: 0 !important;
+  }
+  #anatomy .anno-rule-group:first-child > .fn-h4 {
+    padding-top: 0 !important;
+  }
+  #anatomy .anno-rule-group .llms-anno-legend {
+    margin: var(--space-stack, 16px) 0 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 8px;
+    font-size: 13px;
+  }
+  #anatomy .llms-anno-legend > li {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 14px;
+    line-height: 22px;
+    color: var(--color-text-secondary);
+  }
+  #anatomy .llms-anno-legend > li > .anno-num {
+    margin-top: 2px;
+  }
+  #anatomy .llms-anno-legend > li > span:last-child {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+  }
+  #anatomy .llms-anno-legend strong {
+    display: block;
+    color: var(--color-text);
+    font-weight: 650;
+  }
+  #anatomy .llms-anno-legend .anno-desc {
+    display: block;
+  }
+  #anatomy .anno-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    min-width: 18px;
+    min-height: 18px;
+    box-sizing: border-box;
+    border-radius: 50%;
+    background: #191919;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
   }
   #core-principles .principle-body { margin: 0; }
   #core-principles .principle-body p {
@@ -1596,27 +1673,17 @@
       <h1>关键正文不默认隐藏</h1>
     </div>
 
-    <section class="section" id="mechanism">
-      <h2>概述</h2>
+    <section class="section" id="definition">
+      <h2>原则定义</h2>
       <p class="page-lead">Tab、折叠、悬停提示和弹窗等交互形式可以优化页面布局与浏览体验，但关键正文可能因默认隐藏、依赖交互或动态加载而难以被 AI Agent 获取。</p>
-      <p class="page-lead">交互不藏关键正文原则旨在确保页面中的关键知识、定义、操作步骤和命令等内容能够被 AI Agent 直接读取，避免因默认隐藏、依赖交互或动态加载造成信息遗漏。</p>
+      <p class="page-lead">建议确保页面中的关键知识、定义、操作步骤和命令能够被直接读取：核心内容应存在于可访问的 HTML 中，不应仅在交互触发后才生成或加载；Tab、折叠等组件应保留各面板完整正文，不应只暴露当前选中或展开的内容；定义与限制条件须有可直接读取的文本，悬停提示只作补充；切换、展开或加载时文本应完整、语义清晰，并与页面其他说明保持一致。</p>
     </section>
 
-    <section class="section" id="detail-principles">
-      <h2>关键正文不默认隐藏原则</h2>
-      <ol class="bg-list">
-        <li>关键正文应可直接读取。核心定义、操作步骤、技术参数和命令等内容应存在于可访问的 HTML 中，不应仅在交互触发后才生成或加载。</li>
-        <li>交互组件应保留完整内容。Tab、折叠面板等组件应确保各选项或面板中的正文可被获取，不应只暴露当前选中或展开的内容。</li>
-        <li>关键语义不应依赖悬停或隐藏提示。定义、限制条件等重要信息应有可直接读取的文本；悬停提示可用于补充说明，不应成为唯一的信息来源。</li>
-        <li>交互内容应与页面正文保持一致。切换、展开或加载内容时，应确保文本完整、语义清晰，并避免重复、遗漏或过期信息。</li>
-      </ol>
-    </section>
-    <section class="section" id="practices">
-      <h2>典型示例</h2>
+    <section class="section" id="types">
+      <h2>组件类型</h2>
       <div class="principle-example" id="tab">
-        <h3 class="fn-h3">Tab 内容可获取</h3>
+        <h3 class="fn-h3">Tab <a class="fn-h3-link" href="https://edu.hicomputing.huawei.com/researchers" target="_blank" rel="noopener">查看示例来源</a></h3>
         <p class="fn-h3-desc">Tab 可以控制内容的展示，但不应导致未选中面板中的关键正文无法获取。各面板应保留完整标题、正文和相关链接。</p>
-        <h4 class="fn-h4">示例 1 · 科研成果 Tab <a class="fn-h3-link" href="https://edu.hicomputing.huawei.com/researchers" target="_blank" rel="noopener">查看示例来源</a></h4>
 <div class="fn-ex-row" id="tab-expand-all">
           <div class="fn-ex">
             <div class="fn-ex-body">
@@ -1696,165 +1763,13 @@
                   </div>
                 </div>
               </div>
-              <div class="fn-ex-foot">
-                    <ul class="fn-ex-list">
-      <li><strong>正确做法：</strong></li>
-      <li>1. 各 Tab 面板正文均可获取，不仅限于当前选中项</li>
-      <li>2. 标题、摘要与链接随面板一并保留</li>
-    </ul>
-              </div>
-            </div>
+</div>
           </div>
         </div>
-      <div class="ex-fold-bar">
-        <button type="button" class="ex-fold-btn" aria-expanded="false" aria-controls="tab-ex1-md" aria-label="Markdown 书写"><img src="assets/icons/ex-fold-markdown.png" alt="" width="20" height="20" aria-hidden="true"></button>
-        <button type="button" class="ex-fold-btn" aria-expanded="false" aria-controls="tab-ex1-html" aria-label="前端源码书写"><img src="assets/icons/ex-fold-code.png" alt="" width="22" height="22" aria-hidden="true"></button>
-      </div>
-      <div class="ex-fold-panel ex-fold-panel--pair-h ex-fold-panel--pair-h-tall" id="tab-ex1-md" hidden>
-        <div class="ex-card-pair">
-    <p class="ex-card-title">Markdown 书写</p>
-    <div class="ex-fold-intro">
-      <ul class="fn-ex-list">
-        <li>1. 总题与各条目标题写成带 URL 的链接</li>
-        <li>2. 三个 Tab 的标题与说明都要写出，不要只写当前面板</li>
-      </ul>
-    </div>
-    <div class="ex-card-pane">
-      <div class="ex-card-pane-head">
-        <span class="fn-ex-label">反面</span>
-        <div class="fn-ex-bar" aria-hidden="true"></div>
-      </div>
-      <figure class="file-sample file-sample--compact">
-        <pre><code class="language-markdown"><span class="code-line-hl is-bad">## 计算系统平台
-- 计算机体系结构
-- 模型/算法
-- 训推加速
-- 算子/加速库</span>
-<!-- 其余 Tab 与链接未写出 --></code></pre>
-      </figure>
-    </div>
-    <div class="ex-card-pane">
-      <div class="ex-card-pane-head">
-        <span class="fn-ex-label is-good">正面</span>
-        <div class="fn-ex-bar is-good" aria-hidden="true"></div>
-      </div>
-      <figure class="file-sample hier-md file-sample--paper" aria-label="科研成果 Tab Markdown">
-        <div class="llms-sec llms-sec--copy">
-          <span class="llms-mod">总题</span>
-          <div class="hier-md-sec"><code># [了解与鲲鹏昇腾合作的科研成果](https://edu.hicomputing.huawei.com/researchers)</code></div>
-        </div>
-        <div class="llms-sec llms-sec--cta">
-          <span class="llms-mod">计算系统平台</span>
-          <div class="hier-md-sec"><code>## 计算系统平台
-- [计算机体系结构](https://edu.hicomputing.huawei.com/researchers)：从芯片到集群的全栈体系结构创新，构筑高效算力底座。
-- [模型/算法](https://edu.hicomputing.huawei.com/researchers)：面向鲲鹏昇腾的模型创新与算法研究，探索AI计算新边界。
-- [训推加速](https://edu.hicomputing.huawei.com/researchers)：全流程训推加速/优化技术，让AI模型训练推理更高效。
-- [算子/加速库](https://edu.hicomputing.huawei.com/researchers)：底层算子与加速库深度优化，释放硬件极致性能。</code></div>
-        </div>
-        <div class="llms-sec llms-sec--tip">
-          <span class="llms-mod">通用应用技术</span>
-          <div class="hier-md-sec"><code>## 通用应用技术
-- [通用智能体](https://edu.hicomputing.huawei.com/researchers)：具备自主感知、规划与决策能力的通用智能实体，拓展AI应用边界。
-- [推荐/检索技术](https://edu.hicomputing.huawei.com/researchers)：智能推荐与向量检索技术，实现精准高效的信息匹配。
-- [生成式AI](https://edu.hicomputing.huawei.com/researchers)：文本、图像、语音、代码生成，赋能内容创作与人机交互创新。
-- [具身智能](https://edu.hicomputing.huawei.com/researchers)：智能体与物理环境交互的感知决策技术，赋能机器人及自主系统。</code></div>
-        </div>
-        <div class="llms-sec llms-sec--caution">
-          <span class="llms-mod">科学/行业应用</span>
-          <div class="hier-md-sec"><code>## 科学/行业应用
-- [工业智能](https://edu.hicomputing.huawei.com/researchers)：工业仿真、智能运维与优化决策，加速工业数字化升级。
-- [物质科学](https://edu.hicomputing.huawei.com/researchers)：物质模拟与材料设计，探索材料与分子的微观奥秘。
-- [生命科学](https://edu.hicomputing.huawei.com/researchers)：生命系统与健康技术研究，助力基因、蛋白与药物等方向的探索。
-- [地球科学](https://edu.hicomputing.huawei.com/researchers)：地球系统模拟与预测，探索大气、海洋、地质的演化规律。</code></div>
-        </div>
-      </figure>
-    </div>
-        </div>
-      </div>
-      <div class="ex-fold-panel ex-fold-panel--pair-h ex-fold-panel--pair-h-tall" id="tab-ex1-html" hidden>
-        <div class="ex-card-pair">
-    <p class="ex-card-title">前端源码书写</p>
-    <div class="ex-fold-intro">
-      <ul class="fn-ex-list">
-        <li>1. 全部面板正文保留在可访问结构中，标题写成 <code>a href</code></li>
-        <li>2. 激活态只改样式，不删节点、不丢链接</li>
-      </ul>
-    </div>
-    <div class="ex-card-pane">
-      <div class="ex-card-pane-head">
-        <span class="fn-ex-label">反面</span>
-        <div class="fn-ex-bar" aria-hidden="true"></div>
-      </div>
-      <figure class="file-sample file-sample--compact">
-        <pre><code class="language-html"><span class="code-line-hl is-bad">&lt;div class="tab-panel" data-active="true"&gt;
-  &lt;h3&gt;计算机体系结构&lt;/h3&gt;
-  &lt;p&gt;从芯片到集群的全栈体系结构创新…&lt;/p&gt;
-&lt;/div&gt;
-&lt;div class="tab-panel hidden"&gt;通用应用技术&lt;/div&gt;</span>
-<!-- 未选中面板正文被移除 --></code></pre>
-      </figure>
-    </div>
-    <div class="ex-card-pane">
-      <div class="ex-card-pane-head">
-        <span class="fn-ex-label is-good">正面</span>
-        <div class="fn-ex-bar is-good" aria-hidden="true"></div>
-      </div>
-      <figure class="file-sample hier-md file-sample--paper" aria-label="科研成果 Tab HTML">
-        <div class="llms-sec llms-sec--copy">
-          <span class="llms-mod">总题</span>
-          <div class="hier-md-sec"><code>&lt;h1&gt;&lt;a href="https://edu.hicomputing.huawei.com/researchers"&gt;了解与鲲鹏昇腾合作的科研成果&lt;/a&gt;&lt;/h1&gt;</code></div>
-        </div>
-        <div class="llms-sec llms-sec--cta">
-          <span class="llms-mod">计算系统平台</span>
-          <div class="hier-md-sec"><code>&lt;section class="tab-panel" data-active="true"&gt;
-  &lt;h2&gt;计算系统平台&lt;/h2&gt;
-  &lt;h3&gt;&lt;a href="https://edu.hicomputing.huawei.com/researchers"&gt;计算机体系结构&lt;/a&gt;&lt;/h3&gt;
-  &lt;p&gt;从芯片到集群的全栈体系结构创新，构筑高效算力底座。&lt;/p&gt;
-  &lt;h3&gt;&lt;a href="https://edu.hicomputing.huawei.com/researchers"&gt;模型/算法&lt;/a&gt;&lt;/h3&gt;
-  &lt;p&gt;面向鲲鹏昇腾的模型创新与算法研究，探索AI计算新边界。&lt;/p&gt;
-  &lt;h3&gt;&lt;a href="https://edu.hicomputing.huawei.com/researchers"&gt;训推加速&lt;/a&gt;&lt;/h3&gt;
-  &lt;p&gt;全流程训推加速/优化技术，让AI模型训练推理更高效。&lt;/p&gt;
-  &lt;h3&gt;&lt;a href="https://edu.hicomputing.huawei.com/researchers"&gt;算子/加速库&lt;/a&gt;&lt;/h3&gt;
-  &lt;p&gt;底层算子与加速库深度优化，释放硬件极致性能。&lt;/p&gt;
-&lt;/section&gt;</code></div>
-        </div>
-        <div class="llms-sec llms-sec--tip">
-          <span class="llms-mod">通用应用技术</span>
-          <div class="hier-md-sec"><code>&lt;section class="tab-panel"&gt;
-  &lt;h2&gt;通用应用技术&lt;/h2&gt;
-  &lt;h3&gt;&lt;a href="https://edu.hicomputing.huawei.com/researchers"&gt;通用智能体&lt;/a&gt;&lt;/h3&gt;
-  &lt;p&gt;具备自主感知、规划与决策能力的通用智能实体，拓展AI应用边界。&lt;/p&gt;
-  &lt;h3&gt;&lt;a href="https://edu.hicomputing.huawei.com/researchers"&gt;推荐/检索技术&lt;/a&gt;&lt;/h3&gt;
-  &lt;p&gt;智能推荐与向量检索技术，实现精准高效的信息匹配。&lt;/p&gt;
-  &lt;h3&gt;&lt;a href="https://edu.hicomputing.huawei.com/researchers"&gt;生成式AI&lt;/a&gt;&lt;/h3&gt;
-  &lt;p&gt;文本、图像、语音、代码生成，赋能内容创作与人机交互创新。&lt;/p&gt;
-  &lt;h3&gt;&lt;a href="https://edu.hicomputing.huawei.com/researchers"&gt;具身智能&lt;/a&gt;&lt;/h3&gt;
-  &lt;p&gt;智能体与物理环境交互的感知决策技术，赋能机器人及自主系统。&lt;/p&gt;
-&lt;/section&gt;</code></div>
-        </div>
-        <div class="llms-sec llms-sec--caution">
-          <span class="llms-mod">科学/行业应用</span>
-          <div class="hier-md-sec"><code>&lt;section class="tab-panel"&gt;
-  &lt;h2&gt;科学/行业应用&lt;/h2&gt;
-  &lt;h3&gt;&lt;a href="https://edu.hicomputing.huawei.com/researchers"&gt;工业智能&lt;/a&gt;&lt;/h3&gt;
-  &lt;p&gt;工业仿真、智能运维与优化决策，加速工业数字化升级。&lt;/p&gt;
-  &lt;h3&gt;&lt;a href="https://edu.hicomputing.huawei.com/researchers"&gt;物质科学&lt;/a&gt;&lt;/h3&gt;
-  &lt;p&gt;物质模拟与材料设计，探索材料与分子的微观奥秘。&lt;/p&gt;
-  &lt;h3&gt;&lt;a href="https://edu.hicomputing.huawei.com/researchers"&gt;生命科学&lt;/a&gt;&lt;/h3&gt;
-  &lt;p&gt;生命系统与健康技术研究，助力基因、蛋白与药物等方向的探索。&lt;/p&gt;
-  &lt;h3&gt;&lt;a href="https://edu.hicomputing.huawei.com/researchers"&gt;地球科学&lt;/a&gt;&lt;/h3&gt;
-  &lt;p&gt;地球系统模拟与预测，探索大气、海洋、地质的演化规律。&lt;/p&gt;
-&lt;/section&gt;</code></div>
-        </div>
-      </figure>
-    </div>
-        </div>
-      </div>
-      </div>
+
       <div class="principle-example" id="collapse">
-        <h3 class="fn-h3">折叠内容可读取</h3>
+        <h3 class="fn-h3">折叠 <a class="fn-h3-link" href="https://www.hiascend.com/cann" target="_blank" rel="noopener">查看示例来源</a></h3>
         <p class="fn-h3-desc">折叠可以减少页面占用，但折叠面板中的关键正文仍应可获取；标题应明确表达面板主题，避免仅使用「更多」「详情」等模糊名称。</p>
-        <h4 class="fn-h4">示例 2 · CANN 实践折叠 <a class="fn-h3-link" href="https://www.hiascend.com/cann" target="_blank" rel="noopener">查看示例来源</a></h4>
 <div class="fn-ex-row" id="collapse-sidebar-expand">
           <div class="fn-ex">
             <div class="fn-ex-body">
@@ -1886,123 +1801,13 @@
                   <div class="cann-acc-art" aria-hidden="true"></div>
                 </div>
               </div>
-              <div class="fn-ex-foot">
-                    <ul class="fn-ex-list">
-      <li><strong>正确做法：</strong></li>
-      <li>1. 折叠态仍可获取面板正文</li>
-      <li>2. 标题写清主题，不用模糊名称</li>
-    </ul>
-              </div>
-            </div>
+</div>
           </div>
         </div>
-      <div class="ex-fold-bar">
-        <button type="button" class="ex-fold-btn" aria-expanded="false" aria-controls="col-ex1-md" aria-label="Markdown 书写"><img src="assets/icons/ex-fold-markdown.png" alt="" width="20" height="20" aria-hidden="true"></button>
-        <button type="button" class="ex-fold-btn" aria-expanded="false" aria-controls="col-ex1-html" aria-label="前端源码书写"><img src="assets/icons/ex-fold-code.png" alt="" width="22" height="22" aria-hidden="true"></button>
-      </div>
-      <div class="ex-fold-panel ex-fold-panel--pair-h ex-fold-panel--pair-h-mid" id="col-ex1-md" hidden>
-        <div class="ex-card-pair">
-    <p class="ex-card-title">Markdown 书写</p>
-    <div class="ex-fold-intro">
-      <ul class="fn-ex-list">
-        <li>1. 全部条目标题写成带 URL 的链接</li>
-        <li>2. 展开项的摘要也要写进稿面，不要只留标题</li>
-      </ul>
-    </div>
-    <div class="ex-card-pane">
-      <div class="ex-card-pane-head">
-        <span class="fn-ex-label">反面</span>
-        <div class="fn-ex-bar" aria-hidden="true"></div>
-      </div>
-      <figure class="file-sample file-sample--compact">
-        <pre><code class="language-markdown"><span class="code-line-hl is-bad">## CANN 实践
-- DeepSeek-V3.2-Exp支持0day推理部署</span>
-<!-- 其余条目与链接未写出 --></code></pre>
-      </figure>
-    </div>
-    <div class="ex-card-pane">
-      <div class="ex-card-pane-head">
-        <span class="fn-ex-label is-good">正面</span>
-        <div class="fn-ex-bar is-good" aria-hidden="true"></div>
-      </div>
-      <figure class="file-sample hier-md file-sample--paper" aria-label="CANN 实践 Markdown">
-        <div class="llms-sec llms-sec--copy">
-          <span class="llms-mod">总题</span>
-          <div class="hier-md-sec"><code>## CANN 实践</code></div>
-        </div>
-        <div class="llms-sec llms-sec--cta">
-          <span class="llms-mod">V3.2-Exp</span>
-          <div class="hier-md-sec"><code>- [DeepSeek-V3.2-Exp支持0day推理部署](https://gitcode.com/cann/cann-recipes-infer/blob/master/docs/models/deepseek-v3.2-exp/deepseek_v3.2_exp_inference_guide.md)
-  基于Transformers库，设计亲和部署策略，结合NPU融合Kernel与多流并行优化，提升推理吞吐</code></div>
-        </div>
-        <div class="llms-sec llms-sec--tip">
-          <span class="llms-mod">DeepSeek-R1</span>
-          <div class="hier-md-sec"><code>- [DeepSeek-R1 RL训练优化实践](https://gitcode.com/cann/cann-recipes-train/blob/master/docs/llm_rl/deepseek_rl_train_optimization.md)
-  基于verl框架，在Atlas A3实现GRPO算法的高吞吐RL训练，系统吞吐达到120+ TPS/卡</code></div>
-        </div>
-        <div class="llms-sec llms-sec--caution">
-          <span class="llms-mod">HunyuanVideo</span>
-          <div class="hier-md-sec"><code>- [HunyuanVideo模型推理优化实践](https://gitcode.com/cann/cann-recipes-infer/blob/master/docs/models/hunyuan-video/hunyuan_video_optimization.md)
-  基于xDiT框架，结合Ulysses与RingAttention序列并行及TeaCache加速，实现高吞吐推理</code></div>
-        </div>
-      </figure>
-    </div>
-        </div>
-      </div>
-      <div class="ex-fold-panel ex-fold-panel--pair-h ex-fold-panel--pair-h-mid" id="col-ex1-html" hidden>
-        <div class="ex-card-pair">
-    <p class="ex-card-title">前端源码书写</p>
-    <div class="ex-fold-intro">
-      <ul class="fn-ex-list">
-        <li>1. 标题写成 a href，摘要写在折叠体内</li>
-        <li>2. 折叠只改显隐，不删节点</li>
-      </ul>
-    </div>
-    <div class="ex-card-pane">
-      <div class="ex-card-pane-head">
-        <span class="fn-ex-label">反面</span>
-        <div class="fn-ex-bar" aria-hidden="true"></div>
-      </div>
-      <figure class="file-sample file-sample--compact">
-        <pre><code class="language-html"><span class="code-line-hl is-bad">&lt;button&gt;DeepSeek-R1 RL训练优化实践&lt;/button&gt;</span></code></pre>
-      </figure>
-    </div>
-    <div class="ex-card-pane">
-      <div class="ex-card-pane-head">
-        <span class="fn-ex-label is-good">正面</span>
-        <div class="fn-ex-bar is-good" aria-hidden="true"></div>
-      </div>
-      <figure class="file-sample hier-md file-sample--paper" aria-label="CANN 实践 HTML">
-        <div class="llms-sec llms-sec--cta">
-          <span class="llms-mod">V3.2-Exp</span>
-          <div class="hier-md-sec"><code>&lt;details open&gt;
-  &lt;summary&gt;&lt;a href="https://gitcode.com/cann/cann-recipes-infer/blob/master/docs/models/deepseek-v3.2-exp/deepseek_v3.2_exp_inference_guide.md"&gt;DeepSeek-V3.2-Exp支持0day推理部署&lt;/a&gt;&lt;/summary&gt;
-  &lt;p&gt;基于Transformers库，设计亲和部署策略，结合NPU融合Kernel与多流并行优化，提升推理吞吐&lt;/p&gt;
-&lt;/details&gt;</code></div>
-        </div>
-        <div class="llms-sec llms-sec--tip">
-          <span class="llms-mod">DeepSeek-R1</span>
-          <div class="hier-md-sec"><code>&lt;details&gt;
-  &lt;summary&gt;&lt;a href="https://gitcode.com/cann/cann-recipes-train/blob/master/docs/llm_rl/deepseek_rl_train_optimization.md"&gt;DeepSeek-R1 RL训练优化实践&lt;/a&gt;&lt;/summary&gt;
-  &lt;p&gt;基于verl框架，在Atlas A3实现GRPO算法的高吞吐RL训练，系统吞吐达到120+ TPS/卡&lt;/p&gt;
-&lt;/details&gt;</code></div>
-        </div>
-        <div class="llms-sec llms-sec--caution">
-          <span class="llms-mod">HunyuanVideo</span>
-          <div class="hier-md-sec"><code>&lt;details&gt;
-  &lt;summary&gt;&lt;a href="https://gitcode.com/cann/cann-recipes-infer/blob/master/docs/models/hunyuan-video/hunyuan_video_optimization.md"&gt;HunyuanVideo模型推理优化实践&lt;/a&gt;&lt;/summary&gt;
-  &lt;p&gt;基于xDiT框架，结合Ulysses与RingAttention序列并行及TeaCache加速，实现高吞吐推理&lt;/p&gt;
-&lt;/details&gt;</code></div>
-        </div>
-      </figure>
-    </div>
-        </div>
-      </div>
-      </div>
+
       <div class="principle-example" id="hover">
-        <h3 class="fn-h3">定义不依赖悬停</h3>
+        <h3 class="fn-h3">悬停提示</h3>
         <p class="fn-h3-desc">关键术语的定义应以可直接读取的文本呈现。悬停提示可以补充说明，但不应成为获取定义的唯一方式。</p>
-        <h4 class="fn-h4">示例 3 · 术语定义</h4>
 <div class="fn-ex-row" id="hover-def-body">
           <div class="fn-ex">
             <div class="fn-ex-head">
@@ -2016,14 +1821,7 @@
                   <p class="vis-body">请先完成 <span class="vis-term vis-tip is-force">CANN<span class="vis-tip-bubble">昇腾异构计算架构，提供驱动、编译与运行时。</span></span> 再继续。</p>
                 </div>
               </div>
-              <div class="fn-ex-foot">
-                    <ul class="fn-ex-list">
-      <li><strong>常见疏漏：</strong></li>
-      <li>1. 定义只在悬停后出现</li>
-      <li>2. 未悬停则抓不到 CANN 含义</li>
-    </ul>
-              </div>
-            </div>
+</div>
           </div>
           <div class="fn-ex">
             <div class="fn-ex-head">
@@ -2038,98 +1836,13 @@
                   <p class="vis-def">CANN：昇腾异构计算架构，提供驱动、编译与运行时。气泡可再补充，正文须先有这一句。</p>
                 </div>
               </div>
-              <div class="fn-ex-foot">
-                    <ul class="fn-ex-list">
-      <li><strong>正确做法：</strong></li>
-      <li>1. 定义以正文直接呈现</li>
-      <li>2. 悬停只作补充，不作唯一出处</li>
-    </ul>
-              </div>
-            </div>
+</div>
           </div>
         </div>
-      <div class="ex-fold-bar">
-        <button type="button" class="ex-fold-btn" aria-expanded="false" aria-controls="hov-ex1-md" aria-label="Markdown 书写"><img src="assets/icons/ex-fold-markdown.png" alt="" width="20" height="20" aria-hidden="true"></button>
-        <button type="button" class="ex-fold-btn" aria-expanded="false" aria-controls="hov-ex1-html" aria-label="前端源码书写"><img src="assets/icons/ex-fold-code.png" alt="" width="22" height="22" aria-hidden="true"></button>
-      </div>
-      <div class="ex-fold-panel ex-fold-panel--pair-h" id="hov-ex1-md" hidden>
-        <div class="ex-card-pair">
-    <p class="ex-card-title">Markdown 书写</p>
-    <div class="ex-fold-intro">
-      <ul class="fn-ex-list">
-        <li>1. 正文写出定义句</li>
-        <li>2. 不要写「悬停查看详情」当唯一出处</li>
-      </ul>
-    </div>
-    <div class="ex-card-pane">
-      <div class="ex-card-pane-head">
-        <span class="fn-ex-label">反面</span>
-        <div class="fn-ex-bar" aria-hidden="true"></div>
-      </div>
-      <figure class="file-sample file-sample--compact">
-        <pre><code class="language-markdown"><span class="code-line-hl is-bad">请先完成 CANN 再继续。
-（悬停查看详情）</span></code></pre>
-      </figure>
-    </div>
-    <div class="ex-card-pane">
-      <div class="ex-card-pane-head">
-        <span class="fn-ex-label is-good">正面</span>
-        <div class="fn-ex-bar is-good" aria-hidden="true"></div>
-      </div>
-      <figure class="file-sample hier-md file-sample--paper" aria-label="术语定义 Markdown">
-        <div class="llms-sec llms-sec--copy">
-          <span class="llms-mod">正文</span>
-          <div class="hier-md-sec"><code>请先完成 CANN 再继续。</code></div>
-        </div>
-        <div class="llms-sec llms-sec--cta">
-          <span class="llms-mod">定义句</span>
-          <div class="hier-md-sec"><code>CANN：昇腾异构计算架构，提供驱动、编译与运行时。</code></div>
-        </div>
-      </figure>
-    </div>
-        </div>
-      </div>
-      <div class="ex-fold-panel ex-fold-panel--pair-h" id="hov-ex1-html" hidden>
-        <div class="ex-card-pair">
-    <p class="ex-card-title">前端源码书写</p>
-    <div class="ex-fold-intro">
-      <ul class="fn-ex-list">
-        <li>1. 定义以可读文本输出</li>
-        <li>2. tip 只切换显隐，不作唯一出处</li>
-      </ul>
-    </div>
-    <div class="ex-card-pane">
-      <div class="ex-card-pane-head">
-        <span class="fn-ex-label">反面</span>
-        <div class="fn-ex-bar" aria-hidden="true"></div>
-      </div>
-      <figure class="file-sample file-sample--compact">
-        <pre><code class="language-html"><span class="code-line-hl is-bad">&lt;span data-tip="CANN"&gt;CANN&lt;/span&gt;</span></code></pre>
-      </figure>
-    </div>
-    <div class="ex-card-pane">
-      <div class="ex-card-pane-head">
-        <span class="fn-ex-label is-good">正面</span>
-        <div class="fn-ex-bar is-good" aria-hidden="true"></div>
-      </div>
-      <figure class="file-sample hier-md file-sample--paper" aria-label="术语定义 HTML">
-        <div class="llms-sec llms-sec--copy">
-          <span class="llms-mod">正文</span>
-          <div class="hier-md-sec"><code>&lt;p&gt;请先完成 CANN 再继续。&lt;/p&gt;</code></div>
-        </div>
-        <div class="llms-sec llms-sec--cta">
-          <span class="llms-mod">定义句</span>
-          <div class="hier-md-sec"><code>&lt;p&gt;CANN：昇腾异构计算架构，提供驱动、编译与运行时。&lt;/p&gt;</code></div>
-        </div>
-      </figure>
-    </div>
-        </div>
-      </div>
-      </div>
+
       <div class="principle-example" id="mask">
-        <h3 class="fn-h3">关键命令默认可见</h3>
+        <h3 class="fn-h3">命令蒙版 <a class="fn-h3-link" href="https://www.hiascend.com/cann/download?versionId=779&amp;ids=d806%2Ch0501%2Ch0601%2Ch0702" target="_blank" rel="noopener">查看示例来源</a></h3>
         <p class="fn-h3-desc">安装条件、关键命令和必要限制应可直接读取。复制按钮、展开详情等交互可以保留，但不应成为获取关键正文的唯一途径。</p>
-        <h4 class="fn-h4">示例 4 · 安装命令 <a class="fn-h3-link" href="https://www.hiascend.com/cann/download?versionId=779&amp;ids=d806%2Ch0501%2Ch0601%2Ch0702" target="_blank" rel="noopener">查看示例来源</a></h4>
 <div class="fn-ex-row" id="mask-clear-steps">
           <div class="fn-ex">
             <div class="fn-ex-head">
@@ -2142,14 +1855,7 @@
                   <img src="assets/design-guide/cann-download-license-mask.png" alt="未勾选协议时安装命令被模糊蒙版遮挡">
                 </div>
               </div>
-              <div class="fn-ex-foot">
-                    <ul class="fn-ex-list">
-      <li><strong>常见疏漏：</strong></li>
-      <li>1. 未勾选协议前命令被模糊蒙版挡住</li>
-      <li>2. 机器无法读取安装步骤</li>
-    </ul>
-              </div>
-            </div>
+</div>
           </div>
           <div class="fn-ex">
             <div class="fn-ex-head">
@@ -2201,121 +1907,72 @@ sudo yum install cann-toolkit
 sudo yum install cann-kernels</pre>
                 </div>
               </div>
-              <div class="fn-ex-foot">
-                    <ul class="fn-ex-list">
-      <li><strong>正确做法：</strong></li>
-      <li>1. 安装条件、命令与限制可直接读取</li>
-      <li>2. 交互可保留，但不能作为唯一获取途径</li>
-    </ul>
-              </div>
-            </div>
+</div>
           </div>
         </div>
-      <div class="ex-fold-bar">
-        <button type="button" class="ex-fold-btn" aria-expanded="false" aria-controls="msk-ex1-md" aria-label="Markdown 书写"><img src="assets/icons/ex-fold-markdown.png" alt="" width="20" height="20" aria-hidden="true"></button>
-        <button type="button" class="ex-fold-btn" aria-expanded="false" aria-controls="msk-ex1-html" aria-label="前端源码书写"><img src="assets/icons/ex-fold-code.png" alt="" width="22" height="22" aria-hidden="true"></button>
-      </div>
-      <div class="ex-fold-panel ex-fold-panel--pair-h ex-fold-panel--pair-h-mid" id="msk-ex1-md" hidden>
-        <div class="ex-card-pair">
-    <p class="ex-card-title">Markdown 书写</p>
-    <div class="ex-fold-intro">
-      <ul class="fn-ex-list">
-        <li>1. 命令写在默认可读正文</li>
-        <li>2. 不要写「勾选后查看命令」</li>
-      </ul>
-    </div>
-    <div class="ex-card-pane">
-      <div class="ex-card-pane-head">
-        <span class="fn-ex-label">反面</span>
-        <div class="fn-ex-bar" aria-hidden="true"></div>
-      </div>
-      <figure class="file-sample file-sample--compact">
-        <pre><code class="language-markdown"><span class="code-line-hl is-bad">## 在线安装
 
-请先勾选许可协议后查看命令。</span></code></pre>
-      </figure>
-    </div>
-    <div class="ex-card-pane">
-      <div class="ex-card-pane-head">
-        <span class="fn-ex-label is-good">正面</span>
-        <div class="fn-ex-bar is-good" aria-hidden="true"></div>
-      </div>
-      <figure class="file-sample hier-md file-sample--paper" aria-label="安装命令 Markdown">
-        <div class="llms-sec llms-sec--copy">
-          <span class="llms-mod">栏题</span>
-          <div class="hier-md-sec"><code>## 在线安装</code></div>
-        </div>
-        <div class="llms-sec llms-sec--cta">
-          <span class="llms-mod">命令</span>
-          <div class="hier-md-sec"><code>```bash
-sudo yum install cann-toolkit
-sudo yum install cann-kernels
-```
+    </section>
 
-下载并使用即表示同意遵守许可协议。</code></div>
-        </div>
-      </figure>
-    </div>
-        </div>
-      </div>
-      <div class="ex-fold-panel ex-fold-panel--pair-h ex-fold-panel--pair-h-mid" id="msk-ex1-html" hidden>
-        <div class="ex-card-pair">
-    <p class="ex-card-title">前端源码书写</p>
-    <div class="ex-fold-intro">
-      <ul class="fn-ex-list">
-        <li>1. 命令节点始终可读取</li>
-        <li>2. 勾选只控制下载等交互，不挡正文</li>
-      </ul>
-    </div>
-    <div class="ex-card-pane">
-      <div class="ex-card-pane-head">
-        <span class="fn-ex-label">反面</span>
-        <div class="fn-ex-bar" aria-hidden="true"></div>
-      </div>
-      <figure class="file-sample file-sample--compact">
-        <pre><code class="language-html"><span class="code-line-hl is-bad">&lt;div id="cmd" hidden&gt;&lt;/div&gt;</span></code></pre>
-      </figure>
-    </div>
-    <div class="ex-card-pane">
-      <div class="ex-card-pane-head">
-        <span class="fn-ex-label is-good">正面</span>
-        <div class="fn-ex-bar is-good" aria-hidden="true"></div>
-      </div>
-      <figure class="file-sample hier-md file-sample--paper" aria-label="安装命令 HTML">
-        <div class="llms-sec llms-sec--copy">
-          <span class="llms-mod">协议</span>
-          <div class="hier-md-sec"><code>&lt;label&gt;&lt;input type="checkbox"&gt; 同意许可协议&lt;/label&gt;</code></div>
-        </div>
-        <div class="llms-sec llms-sec--cta">
-          <span class="llms-mod">命令</span>
-          <div class="hier-md-sec"><code>&lt;pre&gt;sudo yum install cann-toolkit
-sudo yum install cann-kernels&lt;/pre&gt;</code></div>
-        </div>
-      </figure>
-    </div>
+    <section class="section" id="anatomy">
+      <h2>元素拆解</h2>
+      <div class="principle-example">
+        <h3 class="fn-h3">Tab</h3>
+        <p class="fn-h3-desc">Tab 可以控制内容的展示，但不应导致未选中面板中的关键正文无法获取。各面板应保留完整标题、正文和相关链接。</p>
+        <div class="anno-rule-groups">
+          <div class="anno-rule-group">
+            <h4 class="fn-h4">视觉规则</h4>
+            <ol class="llms-anno-legend">
+              <li><span class="anno-num">1</span><span><strong>各面板正文</strong><span class="anno-desc">各 Tab 面板正文均可获取，不仅限于当前选中项；标题、摘要与链接随面板一并保留在可访问结构中。</span></span></li>
+              <li><span class="anno-num">2</span><span><strong>激活态</strong><span class="anno-desc">激活态只改样式，不删节点、不丢链接；不应只在点击后才生成面板正文。</span></span></li>
+            </ol>
+          </div>
         </div>
       </div>
+      <div class="principle-example">
+        <h3 class="fn-h3">折叠</h3>
+        <p class="fn-h3-desc">折叠可以减少页面占用，但折叠面板中的关键正文仍应可获取；标题应明确表达面板主题，避免仅使用「更多」「详情」等模糊名称。</p>
+        <div class="anno-rule-groups">
+          <div class="anno-rule-group">
+            <h4 class="fn-h4">视觉规则</h4>
+            <ol class="llms-anno-legend">
+              <li><span class="anno-num">1</span><span><strong>面板正文</strong><span class="anno-desc">折叠态仍可获取面板正文；摘要写在折叠体内，不要只留标题。</span></span></li>
+              <li><span class="anno-num">2</span><span><strong>标题</strong><span class="anno-desc">标题写清主题并用真实链接指向对应内容，不用模糊名称。</span></span></li>
+            </ol>
+          </div>
+        </div>
+      </div>
+      <div class="principle-example">
+        <h3 class="fn-h3">悬停提示</h3>
+        <p class="fn-h3-desc">关键术语的定义应以可直接读取的文本呈现。悬停提示可以补充说明，但不应成为获取定义的唯一方式。</p>
+        <div class="anno-rule-groups">
+          <div class="anno-rule-group">
+            <h4 class="fn-h4">视觉规则</h4>
+            <ol class="llms-anno-legend">
+              <li><span class="anno-num">1</span><span><strong>定义正文</strong><span class="anno-desc">定义以正文直接呈现，未悬停也能读取含义。</span></span></li>
+              <li><span class="anno-num">2</span><span><strong>悬停气泡</strong><span class="anno-desc">悬停只作补充，不作唯一出处；不要写「悬停查看详情」当唯一来源。</span></span></li>
+            </ol>
+          </div>
+        </div>
+      </div>
+      <div class="principle-example">
+        <h3 class="fn-h3">命令蒙版</h3>
+        <p class="fn-h3-desc">安装条件、关键命令和必要限制应可直接读取。复制按钮、展开详情等交互可以保留，但不应成为获取关键正文的唯一途径。</p>
+        <div class="anno-rule-groups">
+          <div class="anno-rule-group">
+            <h4 class="fn-h4">视觉规则</h4>
+            <ol class="llms-anno-legend">
+              <li><span class="anno-num">1</span><span><strong>命令正文</strong><span class="anno-desc">安装条件、命令与限制可直接读取；命令节点始终保留在页面结构中。</span></span></li>
+              <li><span class="anno-num">2</span><span><strong>协议与交互</strong><span class="anno-desc">勾选、复制等交互可保留，但不能挡住正文或作为获取命令的唯一途径。</span></span></li>
+            </ol>
+          </div>
+        </div>
       </div>
     </section>
 
-    <section class="section" id="expected-effect">
-      <h2>预期效果</h2>
-      <ol class="bg-list">
-        <li>帮助 AI Agent 获取 Tab、折叠面板等交互组件中的关键正文，减少因内容隐藏或动态加载造成的信息遗漏。</li>
-        <li>提高定义、操作步骤和命令等信息的可理解性与可引用性，减少对悬停、点击等交互行为的依赖。</li>
-        <li>保留页面交互体验的同时，提升关键知识的可发现性和获取稳定性。</li>
-      </ol>
-    </section>
-
-    <section class="section" id="notes">
-      <h2>注意事项</h2>
-      <ol class="bg-list">
-        <li>不要求所有交互内容始终展开，但关键正文应能够被稳定获取。</li>
-        <li>对于 Tab、折叠面板和弹窗，应确保相关正文存在于可访问的页面结构中，不应仅依赖点击后才生成的内容。</li>
-        <li>悬停提示适合补充定义、参数说明等信息，不应承载唯一的关键知识。</li>
-        <li>纯装饰性内容、非关键辅助信息和用户主动触发的次要内容，不必强制默认展示。</li>
-        <li>页面内容发生变化时，应确保交互组件中的正文与页面其他位置的相关说明保持一致。</li>
-      </ol>
+    <section class="section" id="usage">
+      <h2>适用边界</h2>
+      <p class="page-lead">上述规则适用于 Tab、折叠、悬停提示、弹窗或蒙版中承载关键知识、定义、操作步骤或命令，且这些内容需要被 AI Agent 获取、引用或核验的场景。目标是在保留交互体验的同时，让关键正文可发现、可读取、可引用。</p>
+      <p class="page-lead">不要求所有交互内容始终展开，但关键正文应能被稳定获取，并存在于可访问的页面结构中，不应仅依赖点击后才生成。悬停提示适合补充定义、参数说明，不应承载唯一的关键知识。纯装饰性内容、非关键辅助信息和用户主动触发的次要内容，不必强制默认展示。页面内容变化时，交互组件中的正文应与页面其他位置的相关说明保持一致。</p>
     </section>
 </main>
 
@@ -2386,6 +2043,6 @@ sudo yum install cann-kernels&lt;/pre&gt;</code></div>
 
 <script src="assets/js/site-config.js"></script>
 <script src="assets/js/site-init.js?v=20261224c"></script>
-<script src="assets/js/module-sidebar.js?v=20261224i"></script>
+<script src="assets/js/module-sidebar.js?v=20261224j"></script>
 </body>
 </html>

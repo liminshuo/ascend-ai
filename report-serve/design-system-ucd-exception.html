@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>失败状态可处理 · 设计系统（UCD） · 昇腾社区 AI 亲和原则</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+<style>
+  .topbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+    height: 56px; min-height: 56px; max-height: 56px;
+    box-sizing: border-box;
+    background: #fff;
+    border-bottom: 1px solid var(--color-border);
+    overflow: visible;
+  }
+  .topbar-inner {
+    width: 100%; max-width: none; margin: 0; padding: 0 24px; box-sizing: border-box;
+    height: 100%; display: flex; align-items: center; justify-content: flex-start; gap: 0;
+  }
+  .topbar .brand {
+    font-weight: 700; font-size: 15px; letter-spacing: -0.01em;
+    color: var(--color-text); text-decoration: none; white-space: nowrap; margin-right: 40px;
+  }
+  .topbar .brand span { color: var(--color-primary); }
+  .topbar .site-nav { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; flex-wrap: wrap; }
+  .topbar .site-nav > a {
+    text-decoration: none; color: var(--color-text-secondary); font-size: var(--text-body); font-weight: 500;
+    padding: 6px 14px; border-radius: 6px; white-space: nowrap;
+    transition: background .15s, color .15s;
+  }
+  .topbar .site-nav > a:hover { color: var(--color-primary); background: var(--color-bg); text-decoration: none; }
+  .topbar .site-nav > a.active { color: var(--color-primary); background: var(--color-bg); font-weight: 600; }
+  body.inner-page .page-wrapper { min-height: 100vh; }
+
+  .page-header {
+    border-bottom: none;
+    padding-bottom: 0;
+    margin-bottom: var(--space-stack, 16px);
+  }
+  .page-header > h1 {
+    font-family: var(--font);
+    font-size: var(--text-h1);
+    font-weight: var(--text-h1-weight, 600);
+    line-height: var(--text-h1-lh);
+    letter-spacing: -0.02em;
+    margin: 0;
+    padding-top: var(--space-h1-pad-y, 32px);
+    padding-bottom: var(--space-h1-pad-y, 32px);
+    color: var(--color-text);
+  }
+  body.inner-page[data-page="ds-exception"]:has(#module-sidebar) .main-content {
+    padding-top: var(--content-main-pad-top, 16px);
+    padding-bottom: 32px;
+    padding-left: 0;
+    padding-right: 0;
+  }
+  body.inner-page[data-page="ds-exception"]:has(#module-sidebar) .main-content > .page-header,
+  body.inner-page[data-page="ds-exception"]:has(#module-sidebar) .main-content > .section,
+  body.inner-page[data-page="ds-exception"]:has(#module-sidebar) .main-content > .surface-tabs {
+    width: min(var(--content-max-width, 1000px), calc(100% - 2 * clamp(16px, 2.5vw, 24px)));
+    max-width: var(--content-max-width, 1000px);
+    margin-inline: auto;
+    padding-left: 0;
+    padding-right: 0;
+    box-sizing: border-box;
+  }
+  body.inner-page[data-page="ds-exception"] .main-content .section > h2 {
+    font-size: var(--text-h2, 24px);
+    font-weight: 700;
+    line-height: var(--text-h2-lh, 36px);
+    letter-spacing: -0.01em;
+    margin-top: 0;
+    margin-bottom: var(--space-stack, 16px);
+    padding-top: var(--space-h2-pad-y, 16px);
+    padding-bottom: 0 !important;
+    border-bottom: none;
+    color: var(--color-text, var(--color-text));
+  }
+  body.inner-page[data-page="ds-exception"] .main-content .section h3 { height: auto; }
+  h3.fn-h3 {
+    margin: 0;
+    padding-top: var(--space-h3-pad-y, 16px);
+    padding-bottom: var(--space-h3-pad-y, 16px);
+    font-size: var(--text-h3, 18px);
+    line-height: var(--text-h3-lh, 28px);
+    font-weight: var(--text-h3-weight, 650);
+    color: var(--color-text, var(--color-text));
+    letter-spacing: -0.01em;
+  }
+  body.inner-page[data-page="ds-exception"] .main-content .section h4 { height: auto; }
+  h4.fn-h4 {
+    margin: 0;
+    padding-top: var(--space-h4-pad-y, 16px);
+    padding-bottom: var(--space-h4-pad-y, 16px);
+    font-size: var(--text-h4, 14px);
+    line-height: var(--text-h4-lh, 22px);
+    font-weight: var(--text-h4-weight, 650);
+    color: var(--color-text, var(--color-text));
+    letter-spacing: -0.01em;
+  }
+  h3.fn-h3 + .principle-example > h4.fn-h4,
+  h3.fn-h3 + h4.fn-h4 { margin-top: 0; }
+  h3.fn-h3:has(> .fn-h3-link),
+  h4.fn-h4:has(> .fn-h3-link) {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  h3.fn-h3 > .fn-h3-link,
+  h4.fn-h4 > .fn-h3-link {
+    margin-left: auto;
+    flex-shrink: 0;
+    font-weight: 500;
+    font-size: var(--text-body);
+    line-height: 22px;
+    color: var(--color-primary);
+    text-decoration: none;
+  }
+  h3.fn-h3 > .fn-h3-link:hover { text-decoration: underline; }
+  .fn-h3-desc {
+    margin: 0;
+    font-size: var(--text-body);
+    line-height: 22px;
+    color: var(--color-text-secondary);
+  }
+  .principle-example + .principle-example { margin-top: var(--space-stack, 16px); }
+  :is(#types, #anatomy) .principle-example + .principle-example {
+    padding-top: 0;
+    border-top: none;
+  }
+  body.inner-page[data-page="ds-exception"] .main-content > .section:first-of-type > h2 { margin-top: 0; }
+  body.inner-page[data-page="ds-exception"] .main-content > .section { margin-bottom: 32px !important; }
+  #definition > p.page-lead,
+  #types > p.page-lead,
+  #usage > p.page-lead,
+  #types .fn-h3-desc,
+  #anatomy .fn-h3-desc {
+    margin: 0;
+    font-size: var(--text-body);
+    line-height: var(--text-body-lh, 22px);
+    color: var(--color-text-secondary);
+  }
+  #definition > h2 + .page-lead,
+  #types > h2 + .principle-example,
+  #anatomy > h2 + .principle-example,
+  #usage > h2 + .page-lead { margin-top: 0; }
+  #definition > p.page-lead,
+  #usage > p.page-lead { margin-bottom: var(--space-stack, 16px); }
+  #definition > p.page-lead + p.page-lead,
+  #usage > p.page-lead + p.page-lead { margin-top: 0; }
+  #definition > p.page-lead + p.page-lead { margin-bottom: 0; }
+  #usage > p.page-lead + p.page-lead:last-child { margin-bottom: 0; }
+  #usage .page-lead a {
+    color: var(--color-primary);
+    text-decoration: none;
+  }
+  #usage .page-lead a:hover { text-decoration: underline; }
+  #types .principle-example > .fn-h3 + .an-stage,
+  #types .principle-example > .fn-h3-desc + .an-stage,
+  #anatomy .principle-example > .fn-h3-desc + .ppt-anchor { margin-top: var(--space-stack, 16px); }
+  :is(#types, #anatomy) .an-stage {
+    position: relative;
+    margin: 0;
+    padding: 24px;
+    background: #f4f4f5;
+    border-radius: 12px;
+    display: flex;
+    justify-content: center;
+    box-sizing: border-box;
+    overflow: visible;
+  }
+  .shot-dl {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 8;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid var(--color-border, #dcdcdc);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--color-text);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    cursor: pointer;
+  }
+  .shot-dl svg { display: block; }
+  .shot-dl:hover { background: var(--color-bg, #f5f6f8); }
+  .shot-dl:disabled { opacity: 0.65; cursor: wait; }
+  :is(#types, #anatomy) .an-stage[data-shot] { cursor: pointer; }
+  :is(#types, #anatomy) .an-stage:hover > .shot-dl,
+  :is(#types, #anatomy) .an-stage:focus-within > .shot-dl { display: inline-flex; }
+  :is(#types, #anatomy) .an-stage.is-shot-exporting > .shot-dl { display: none !important; }
+  .ck-card {
+    background: #fff;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+
+  /* 步骤预期结果 */
+  .exp-step-chrome {
+    margin: 0;
+    padding: 16px 18px;
+    width: min(100%, 560px);
+    position: relative;
+    overflow: visible;
+  }
+  .ig-doc { font-size: 12px; line-height: 18px; color: var(--color-text); }
+  .ig-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .ig-step + .ig-step { margin-top: 14px; }
+  .ig-num {
+    flex: 0 0 20px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #f0f0f0;
+    color: var(--color-text-secondary);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 20px;
+    text-align: center;
+  }
+  .section .ig-h,
+  .ig-h {
+    margin: 0 0 16px !important;
+    font-size: 14px !important;
+    font-weight: 650;
+    line-height: 22px !important;
+    color: #191919 !important;
+  }
+  .section .ig-p,
+  .ig-p {
+    margin: 0 0 4px !important;
+    font-size: 13px !important;
+    line-height: 20px !important;
+    color: var(--color-text);
+  }
+  .ig-p .ig-link { color: #1677ff; }
+  .section .ig-list {
+    margin: 0 0 16px !important;
+    padding: 0 0 0 1.1em !important;
+    list-style: disc;
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--color-text);
+  }
+  .section .ig-list li + li,
+  .ig-list li + li { margin-top: 4px; }
+  .ig-code {
+    margin: 0 0 16px;
+    padding: 10px 12px;
+    background: #fafafa;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+  }
+  .section .ig-code p { margin: 0 !important; }
+  .ig-code-lang {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 0 0 8px;
+    font-size: 12px;
+    line-height: 18px;
+    font-weight: 650;
+    color: var(--color-text);
+  }
+  .code-face-acts {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+  .code-face-act {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    color: #8c8c8c;
+    cursor: default;
+  }
+  .code-face-act svg { width: 14px; height: 14px; }
+  .ig-code-cmt {
+    margin: 0 0 4px !important;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    line-height: 18px;
+    color: #8c8c8c;
+  }
+  .ig-code-cmd {
+    margin: 0 !important;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--color-text);
+  }
+  .section .ig-expect,
+  .ig-expect {
+    margin: 0 !important;
+    font-size: 13px !important;
+    line-height: 20px !important;
+    color: var(--color-text);
+  }
+  .section .ig-expect code,
+  .ig-expect code {
+    font-size: 12px;
+    padding: 0 3px;
+    background: #f5f5f5;
+    border-radius: 3px;
+  }
+  .ig-skel {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .ig-skel i {
+    display: block;
+    height: 6px;
+    border-radius: 2px;
+    background: #e8e8e8;
+  }
+
+  /* 命令预期输出 */
+  .exp-pair-chrome {
+    margin: 0;
+    padding: 16px 18px;
+    width: min(100%, 560px);
+    position: relative;
+    overflow: visible;
+  }
+  .exp-pair-h {
+    margin: 0 0 8px;
+    font-size: 14px;
+    font-weight: 650;
+    line-height: 22px;
+    color: var(--color-text);
+  }
+  .exp-pair-skel {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin: 0 0 10px;
+  }
+  .exp-pair-skel i {
+    display: block;
+    height: 6px;
+    border-radius: 2px;
+    background: #e8e8e8;
+  }
+  .exp-pair-cap {
+    margin: 0 0 10px !important;
+    font-size: 13px !important;
+    line-height: 20px !important;
+    color: var(--color-text-secondary);
+  }
+  .exp-pair-block {
+    margin: 0;
+    padding: 10px 12px;
+    background: #fafafa;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+  }
+  .exp-pair-block + .exp-pair-block { margin-top: 8px; }
+  .exp-pair-lang {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 0 0 8px;
+    font-size: 12px;
+    line-height: 18px;
+    font-weight: 650;
+    color: var(--color-text);
+  }
+  .exp-pair-pre {
+    margin: 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--color-text);
+    white-space: pre-wrap;
+  }
+
+  :is(#anatomy) .ppt-anchor {
+    --anno-ink: #191919;
+    margin: 0;
+    overflow: visible;
+  }
+  :is(#anatomy) .ppt-anchor .llms-anno {
+    --anno-pad-left: 112px;
+    --anno-pad-right: 280px;
+    margin: 0;
+    padding: 0 var(--anno-pad-right) 0 var(--anno-pad-left);
+    display: flex;
+    flex-direction: column;
+    overflow: visible;
+  }
+  :is(#anatomy) .ppt-anchor .llms-row { position: relative; display: block; }
+  :is(#anatomy) .ppt-anchor .llms-pin {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    pointer-events: none;
+    z-index: 2;
+    white-space: nowrap;
+  }
+  :is(#anatomy) .ppt-anchor .llms-pin .anno-cap {
+    font-size: 12px;
+    font-weight: 650;
+    line-height: 14px;
+    color: var(--anno-ink);
+    white-space: nowrap;
+  }
+  :is(#anatomy) .ppt-anchor .llms-pin--left {
+    right: 100%;
+    margin-right: 10px;
+  }
+  :is(#anatomy) .ppt-anchor .llms-pin--right {
+    left: 100%;
+    margin-left: 12px;
+  }
+  :is(#anatomy) .ppt-anchor .llms-pin .anno-leader {
+    position: relative;
+    width: 20px;
+    height: 1.5px;
+    background: var(--anno-ink);
+    flex-shrink: 0;
+  }
+  :is(#anatomy) .ppt-anchor .llms-pin--left .anno-leader::after,
+  :is(#anatomy) .ppt-anchor .llms-pin--right .anno-leader::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--anno-ink);
+  }
+  :is(#anatomy) .ppt-anchor .llms-pin--left .anno-leader::after {
+    right: 0;
+    transform: translate(50%, -50%);
+  }
+  :is(#anatomy) .ppt-anchor .llms-pin--right .anno-leader::before {
+    left: 0;
+    transform: translate(-50%, -50%);
+  }
+  :is(#anatomy) .ppt-anchor .anno-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 18px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--anno-ink);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+  }
+  #anatomy .exp-step-chrome > .llms-pin--action {
+    left: 100%;
+    right: auto;
+    margin-left: 16px;
+    top: 177px;
+    transform: none;
+  }
+  #anatomy .exp-step-chrome > .llms-pin--expect {
+    top: 256px;
+    transform: none;
+  }
+  #anatomy .exp-pair-chrome > .llms-pin--cmd {
+    left: 100%;
+    right: auto;
+    margin-left: 16px;
+    top: 138px;
+    transform: none;
+  }
+  #anatomy .exp-pair-chrome > .llms-pin--output {
+    top: 216px;
+    transform: none;
+  }
+  #anatomy .ppt-anchor .anno-rule-groups {
+    margin: 0 calc(-1 * var(--anno-pad-right)) 0 calc(-1 * var(--anno-pad-left));
+    display: grid;
+    gap: 8px;
+  }
+  #anatomy .ppt-anchor .anno-rule-group > .fn-h4 {
+    margin: 0;
+    padding-top: var(--space-h4-pad-y, 16px) !important;
+    padding-bottom: 0 !important;
+  }
+  #anatomy .ppt-anchor .anno-rule-group:first-child > .fn-h4 { padding-top: 0 !important; }
+  #anatomy .ppt-anchor .anno-rule-group .llms-anno-legend {
+    list-style: none;
+    margin: var(--space-stack, 16px) 0 0;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+  }
+  #anatomy .ppt-anchor .llms-anno-legend > li {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 14px;
+    line-height: 22px;
+    color: var(--color-text-secondary);
+  }
+  #anatomy .ppt-anchor .llms-anno-legend > li > span:last-child {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+  }
+  #anatomy .ppt-anchor .llms-anno-legend strong {
+    display: block;
+    color: var(--color-text);
+    font-weight: 650;
+  }
+  #anatomy .ppt-anchor .llms-anno-legend .anno-desc { display: block; }
+  #anatomy .ppt-anchor .llms-anno-legend > li > .anno-num { margin-top: 2px; }
+  #anatomy .ppt-anchor .llms-anno-legend--dots > li { align-items: flex-start; }
+  #anatomy .ppt-anchor .llms-anno-legend--dots .anno-dot {
+    flex: 0 0 18px;
+    width: 18px;
+    height: 22px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #anatomy .ppt-anchor .llms-anno-legend--dots .anno-dot::before {
+    content: "";
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--anno-ink);
+  }
+  #anatomy .ppt-anchor .anno-rule-group > .anno-example-label {
+    margin: 12px 0 0;
+    font-size: 14px;
+    line-height: 22px;
+    color: var(--color-text-secondary);
+  }
+  #anatomy .ppt-anchor .anno-rule-group > .anno-code {
+    margin: 8px 0 0;
+    padding: 12px 14px;
+    background: #f5f6f8;
+    border-radius: 6px;
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--color-text);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  #anatomy .ppt-anchor .anno-code .anno-hl {
+    display: inline;
+    margin: 0;
+    padding: 0 3px;
+    background: #ffedd5;
+    border-radius: 3px;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+  #anatomy .llms-anno > .an-stage {
+    margin: 0 calc(-1 * var(--anno-pad-right)) 24px calc(-1 * var(--anno-pad-left));
+  }
+  @media (max-width: 900px) {
+    :is(#anatomy) .ppt-anchor .llms-anno { padding: 0; }
+    :is(#anatomy) .ppt-anchor .llms-pin { display: none; }
+    #anatomy .llms-anno > .an-stage {
+      margin: 0 0 24px;
+    }
+  }
+
+  :is(#types, #anatomy) .ppt-fail-ba {
+    display: block;
+    width: min(100%, 720px);
+    height: auto;
+    margin: 0;
+  }
+  :is(#types, #anatomy) .ppt-fail-ba > .ppt-sem-col {
+    display: flex; flex-direction: column; min-width: 0; height: auto;
+  }
+  :is(#types, #anatomy) .ppt-fail-ba .ppt-sem-block {
+    display: flex; flex-direction: column; gap: 0;
+    position: relative; overflow: visible;
+  }
+  :is(#types, #anatomy) .ppt-fail-ba .ppt-faq-page {
+    height: auto; overflow: hidden;
+    padding: 16px 32px 32px; border: 1px solid #e5e5e5; border-radius: 12px;
+    background: #fff; box-sizing: border-box;
+  }
+  :is(#types, #anatomy) .ppt-fail-ba .ppt-faq-hero {
+    margin: -16px -32px 8px; padding: 16px 32px;
+    border-radius: 12px 12px 0 0;
+    background: linear-gradient(180deg, #fef2f2 0%, #fff 100%);
+  }
+  :is(#types, #anatomy) .ppt-fail-ba h1.ppt-faq-h1 {
+    margin: 0; padding: 0 !important; border: none;
+    font-size: 18px !important; font-weight: 700; line-height: 26px !important; letter-spacing: -0.01em;
+    color: var(--color-text);
+  }
+  :is(#types, #anatomy) .ppt-fail-ba h2.ppt-faq-h2 {
+    margin: 16px 0; padding: 0 !important; border: none;
+    font-size: 14px !important; line-height: 22px !important; font-weight: 650; color: #191919;
+  }
+  :is(#types, #anatomy) .ppt-fail-ba .ppt-faq-hero + h2.ppt-faq-h2 { margin-top: 0; }
+  :is(#types, #anatomy) .ppt-fail-ba .ppt-faq-bad {
+    color: #b42318; font-weight: 650; background: #fef3f2; padding: 0 4px; border-radius: 3px;
+  }
+  :is(#types, #anatomy) .ppt-fail-ba .ppt-faq-p {
+    margin: 0 0 16px; font-size: 12px; line-height: 20px; color: #525252;
+  }
+  :is(#types, #anatomy) .ppt-fail-ba .ppt-faq-p:has(+ .ppt-faq-p),
+  :is(#types, #anatomy) .ppt-fail-ba .ppt-faq-p:has(+ .ppt-faq-list) { margin-bottom: 4px; }
+  :is(#types, #anatomy) .ppt-fail-ba .ppt-faq-p:last-child { margin-bottom: 0; }
+  :is(#types, #anatomy) .ppt-fail-ba .ppt-faq-p:has(+ .ppt-faq-h2) { margin-bottom: 0; }
+  :is(#types, #anatomy) .ppt-fail-ba .ppt-faq-p + .ppt-faq-h2 { margin-top: 16px; }
+  :is(#types, #anatomy) .ppt-fail-ba .ppt-faq-list {
+    margin: 0 0 16px; padding: 0 0 0 1.25em; font-size: 12px; line-height: 20px; color: #525252;
+  }
+  :is(#types, #anatomy) .ppt-fail-ba .ppt-faq-list li + li { margin-top: 4px; }
+  :is(#types, #anatomy) .ppt-fail-ba .ppt-faq-list:has(+ .ppt-faq-h2) { margin-bottom: 0; }
+  :is(#types, #anatomy) .ppt-fail-ba .ppt-faq-list + .ppt-faq-h2 { margin-top: 16px; }
+  :is(#types, #anatomy) .ppt-fail-ba .code-pane {
+    margin: 0 0 16px; padding: 0; background: #f5f5f5; border-radius: 8px;
+  }
+  :is(#types, #anatomy) .ppt-fail-ba .code-lang {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 8px 12px 0; color: #8c8c8c; font-size: 12px; line-height: 18px; font-weight: 650;
+  }
+  :is(#types, #anatomy) .ppt-fail-ba .code-face-acts { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
+  :is(#types, #anatomy) .ppt-fail-ba .code-face-act {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 24px; height: 24px; padding: 0; border: 0; border-radius: 4px;
+    background: none; color: #8c8c8c; cursor: default;
+  }
+  :is(#types, #anatomy) .ppt-fail-ba .code-face-act svg { width: 14px; height: 14px; }
+  :is(#types, #anatomy) .ppt-fail-ba .code-pane pre,
+  :is(#types, #anatomy) .ppt-fail-ba .code-pane pre code {
+    margin: 0; padding: 0; font-size: 12px !important; line-height: 20px !important;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: #191919; white-space: pre-wrap; word-break: break-word; background: transparent;
+  }
+  :is(#types, #anatomy) .ppt-fail-ba .code-pane pre {
+    padding: 4px 12px 10px;
+  }
+  :is(#types, #anatomy) .ppt-fail-ba .code-pane.is-bad { background: #fef3f2; }
+  :is(#types, #anatomy) .ppt-fail-ba .code-pane.is-bad pre { color: #b42318; }
+  :is(#types, #anatomy) .ppt-fail-ba .code-pane.is-bad .ppt-faq-bad { background: transparent; padding: 0; }
+  :is(#types, #anatomy) .ppt-fail-ba .code-pane:has(+ .ppt-faq-h2) { margin-bottom: 0; }
+  :is(#types, #anatomy) .ppt-fail-ba .code-pane + .ppt-faq-h2 { margin-top: 16px; }
+  :is(#types, #anatomy) .ppt-fail-ba .ppt-faq-steps .code-pane { margin: 16px 0 0; }
+  :is(#types, #anatomy) .ppt-fail-ba .ppt-faq-steps {
+    margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 16px;
+  }
+  :is(#types, #anatomy) .ppt-fail-ba .ppt-faq-steps li {
+    display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 16px; align-items: start;
+  }
+  :is(#types, #anatomy) .ppt-fail-ba .ppt-faq-n {
+    width: 20px; height: 20px; margin-top: 1px; border-radius: 50%;
+    background: #191919; color: #fff; font-size: 11px; line-height: 20px; font-weight: 700; text-align: center;
+  }
+  .exp-empty-chrome {
+    margin: 0;
+    padding: 16px 32px 32px;
+    width: min(100%, 720px);
+    position: relative;
+    overflow: visible;
+    border: 1px solid #e5e5e5;
+    border-radius: 12px;
+    background: #fff;
+  }
+  .section .exp-empty-chrome .dl-title {
+    margin: 0 0 24px;
+    font-size: 18px;
+    line-height: 26px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: #191919;
+  }
+  .section .exp-empty-chrome .dl-field {
+    margin: 0 0 8px;
+    font-size: 14px;
+    line-height: 22px;
+    font-weight: 650;
+    color: #191919;
+  }
+  .section .exp-empty-chrome .dl-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; }
+  .dl-chip {
+    padding: 4px 10px; border: 1px solid #e5e5e5; background: #fff;
+    color: #525252; border-radius: 8px;
+    font-size: 12px; line-height: 20px;
+  }
+  .dl-chip.is-on { border-color: #93c5fd; background: #eff6ff; color: #1d4ed8; font-weight: 650; }
+  .section .exp-empty-chrome .dl-select {
+    margin: 0 0 16px; padding: 6px 10px;
+    display: flex; justify-content: space-between; align-items: center;
+    background: #fff; border: 1px solid #e5e5e5; border-radius: 8px;
+    font-size: 12px; line-height: 20px; color: #191919;
+  }
+  .dl-select span { color: #8c8c8c; font-size: 12px; line-height: 20px; }
+  .section .exp-empty-chrome .dl-empty {
+    margin: 0; padding: 10px 12px;
+    background: #f5f5f5; border-radius: 8px;
+    font-size: 12px; line-height: 20px; color: #525252;
+  }
+  #anatomy .ppt-fail-ba .ppt-sem-block > .llms-pin--right,
+  #anatomy .exp-empty-chrome > .llms-pin--right {
+    left: 100%;
+    right: auto;
+    margin-left: 16px;
+    top: 0;
+    transform: translateY(-50%);
+  }
+  @media (max-width: 900px) {
+    :is(#types, #anatomy) .ppt-fail-ba { width: 100%; }
+  }
+</style>
+</head>
+<body class="inner-page agent-entry-page" data-module="design-system-ucd" data-page="ds-exception" data-no-surface-tabs>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html"><span>AI 亲和原则</span></a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="index.html">首页</a>
+      <a href="mintlify.html">友商对照</a>
+      <a href="reachability.html">社区诊断</a>
+      <a href="principles-overview.html">亲和原则</a>
+      <a href="community-ui.html">组件亲和</a>
+      <a href="skills.html">Skill 目录</a>
+      <a href="design-system.html">设计系统（3MS）</a>
+      <a href="design-system-ucd.html" class="active">设计系统（UCD）</a>
+    </nav>
+  </div>
+</div>
+
+<div class="page-wrapper">
+  <aside id="module-sidebar"></aside>
+  <main class="main-content">
+    <div class="page-header">
+      <h1>失败状态可处理</h1>
+    </div>
+
+    <section class="section" id="definition">
+      <h2>原则定义</h2>
+      <p class="page-lead">Agent 执行任务过程中可能出现操作失败、查询无结果或服务异常等情况。如果页面仅展示错误提示或空状态，缺少具体原因和后续处理方式，AI Agent 就难以判断问题所在，也无法选择合适的下一步操作。</p>
+      <p class="page-lead">建议根据不同异常场景，明确表达当前状态、问题原因及后续处理方式。对于可恢复的问题，提供可执行的排查或恢复建议；对于暂时无法处理或不可恢复的情况，说明具体限制，帮助 AI Agent 准确判断异常状态并采取合理的下一步行动。</p>
+    </section>
+
+    <section class="section" id="types">
+      <h2>组件类型</h2>
+      <div class="principle-example">
+        <h3 class="fn-h3">失败说明</h3>
+        <p class="fn-h3-desc">失败说明用于解释任务执行过程中出现的错误或异常，帮助 AI Agent 识别问题并判断后续处理方式，常见于软件安装、环境配置、代码执行和接口调用等场景。</p>
+        <div class="an-stage" data-shot="exception-fail-2x.png">
+          <button type="button" class="shot-dl" aria-label="下载 2×" title="下载 2×"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.5v7.2M8 9.7 5.4 7.1M8 9.7l2.6-2.6M3.2 12.8h9.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <div class="ppt-sem ppt-sem--ba ppt-fail-ba"><div class="ppt-sem-col"><div class="ppt-sem-block"><article class="ppt-faq-page" aria-label="kernel侧获取Tiling信息不正确文档页">
+                <header class="ppt-faq-hero">
+                  <h1 class="ppt-faq-h1">kernel侧获取Tiling信息不正确</h1>
+                </header>
+                <h2 class="ppt-faq-h2">现象描述</h2>
+                <p class="ppt-faq-p">通过算子在kernel侧实现代码中添加PRINTF打印发现kernel侧获取的<mark class="ppt-faq-bad">Tiling信息不正确</mark>。</p>
+                <p class="ppt-faq-p">比如下文样例，增加的打印代码如下：</p>
+                <div class="code-pane">
+                  <div class="code-lang">
+                    <span>C++</span>
+                    <span class="code-face-acts" aria-hidden="true">
+                      <button type="button" class="code-face-act" aria-label="复制" tabindex="-1">
+                        <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.2"/><path d="M10.5 5.5V4A1.5 1.5 0 0 0 9 2.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5" stroke="currentColor" stroke-width="1.2"/></svg>
+                      </button>
+                      <button type="button" class="code-face-act" aria-label="咨询智慧助手" tabindex="-1">
+                        <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.2 9.15 6.1 13 7.2 9.15 8.3 8 12.2 6.85 8.3 3 7.2l3.85-1.1L8 2.2Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M12.4 3.2v1.6M13.2 4h-1.6M3.6 11.4v1.2M4.2 12h-1.2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+                      </button>
+                    </span>
+                  </div>
+                  <pre><code>PRINTF("tiling_data.totalLength: %d tiling_data.tileNum: %d.\n", tiling_data.totalLength, tiling_data.tileNum);</code></pre>
+                </div>
+                <p class="ppt-faq-p">打印的Tiling数据如下，<mark class="ppt-faq-bad">全为0</mark>：</p>
+                <div class="code-pane is-bad">
+                  <div class="code-lang">
+                    <span>Output</span>
+                    <span class="code-face-acts" aria-hidden="true">
+                      <button type="button" class="code-face-act" aria-label="复制" tabindex="-1">
+                        <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.2"/><path d="M10.5 5.5V4A1.5 1.5 0 0 0 9 2.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5" stroke="currentColor" stroke-width="1.2"/></svg>
+                      </button>
+                      <button type="button" class="code-face-act" aria-label="咨询智慧助手" tabindex="-1">
+                        <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.2 9.15 6.1 13 7.2 9.15 8.3 8 12.2 6.85 8.3 3 7.2l3.85-1.1L8 2.2Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M12.4 3.2v1.6M13.2 4h-1.6M3.6 11.4v1.2M4.2 12h-1.2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+                      </button>
+                    </span>
+                  </div>
+                  <pre><code>tiling_data.totalLength: <mark class="ppt-faq-bad">0</mark> tiling_data.tileNum: <mark class="ppt-faq-bad">0</mark>.</code></pre>
+                </div>
+                <h2 class="ppt-faq-h2">问题根因</h2>
+                <p class="ppt-faq-p">kernel侧获取Tiling信息不正确的原因一般有以下两种：</p>
+                <ul class="ppt-faq-list">
+                  <li>host侧计算Tiling的逻辑不正确</li>
+                  <li>kernel侧核函数的参数未按照正确顺序填写</li>
+                </ul>
+                <h2 class="ppt-faq-h2">处理步骤</h2>
+                <ol class="ppt-faq-steps">
+                  <li>
+                    <span class="ppt-faq-n">1</span>
+                    <div>
+                      <p class="ppt-faq-p">参考如下示例，打印TilingData的数据，确认host侧序列化保存的TilingData是否正确。如果此时打印值有误，说明Tiling的计算逻辑可能不正确，需要进一步检查host侧Tiling实现代码，排查计算逻辑是否有误。</p>
+                      <div class="code-pane">
+                        <div class="code-lang">
+                          <span>C++</span>
+                          <span class="code-face-acts" aria-hidden="true">
+                            <button type="button" class="code-face-act" aria-label="复制" tabindex="-1">
+                              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.2"/><path d="M10.5 5.5V4A1.5 1.5 0 0 0 9 2.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5" stroke="currentColor" stroke-width="1.2"/></svg>
+                            </button>
+                            <button type="button" class="code-face-act" aria-label="咨询智慧助手" tabindex="-1">
+                              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.2 9.15 6.1 13 7.2 9.15 8.3 8 12.2 6.85 8.3 3 7.2l3.85-1.1L8 2.2Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M12.4 3.2v1.6M13.2 4h-1.6M3.6 11.4v1.2M4.2 12h-1.2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+                            </button>
+                          </span>
+                        </div>
+                        <pre><code>std::cout&lt;&lt;*reinterpret_cast&lt;uint32_t *&gt;(context-&gt;GetRawTilingData()-&gt;GetData())&lt;&lt;std::endl;</code></pre>
+                      </div>
+                    </div>
+                  </li>
+                  <li>
+                    <span class="ppt-faq-n">2</span>
+                    <div>
+                      <p class="ppt-faq-p">如果上一步骤中打印的TilingData正确，需要排查kernel侧核函数的参数是否按照正确顺序填写。参数按照「输入、输出、workspace、tiling」的顺序排布。</p>
+                      <div class="code-pane">
+                        <div class="code-lang">
+                          <span>C++</span>
+                          <span class="code-face-acts" aria-hidden="true">
+                            <button type="button" class="code-face-act" aria-label="复制" tabindex="-1">
+                              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.2"/><path d="M10.5 5.5V4A1.5 1.5 0 0 0 9 2.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5" stroke="currentColor" stroke-width="1.2"/></svg>
+                            </button>
+                            <button type="button" class="code-face-act" aria-label="咨询智慧助手" tabindex="-1">
+                              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.2 9.15 6.1 13 7.2 9.15 8.3 8 12.2 6.85 8.3 3 7.2l3.85-1.1L8 2.2Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M12.4 3.2v1.6M13.2 4h-1.6M3.6 11.4v1.2M4.2 12h-1.2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+                            </button>
+                          </span>
+                        </div>
+                        <pre><code>#include "kernel_operator.h"
+extern "C" __global__ __aicore__ void add_custom(GM_ADDR x, GM_ADDR y, GM_ADDR z, GM_ADDR workspace, GM_ADDR tiling) {
+    GET_TILING_DATA(tiling_data, tiling); // 获取Tiling参数
+}</code></pre>
+                      </div>
+                    </div>
+                  </li>
+                </ol>
+              </article></div></div></div>
+        </div>
+      </div>
+      <div class="principle-example">
+        <h3 class="fn-h3">空结果说明 <a class="fn-h3-link" href="https://www.hiascend.com/cann/download?versionId=779&amp;ids=d806%2Ch0501%2Ch0601%2Ch0702" target="_blank" rel="noopener">查看示例来源</a></h3>
+        <p class="fn-h3-desc">空结果说明用于解释查询或筛选后未返回匹配内容的情况，帮助 AI Agent 判断结果为空的原因，以及是否需要调整条件或采取其他操作，常见于搜索、筛选和数据查询等场景。</p>
+        <div class="an-stage" data-shot="exception-empty-2x.png">
+          <button type="button" class="shot-dl" aria-label="下载 2×" title="下载 2×"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.5v7.2M8 9.7 5.4 7.1M8 9.7l2.6-2.6M3.2 12.8h9.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <div class="ck-card exp-empty-chrome">
+            <p class="dl-title">CANN 软件包下载</p>
+            <p class="dl-field">芯片型号</p>
+            <p class="dl-chips">
+              <span class="dl-chip">Atlas 800T A2</span>
+              <span class="dl-chip is-on">Atlas 200I</span>
+              <span class="dl-chip">Atlas 300I</span>
+            </p>
+            <p class="dl-field">软件版本</p>
+            <p class="dl-select">8.0.0<span>▾</span></p>
+            <p class="dl-field">筛选结果</p>
+            <p class="dl-empty">当前筛选 Atlas 200I、版本 8.0.0 暂无匹配的软件包。请更换芯片型号或版本后再筛选。</p>
+</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="anatomy">
+      <h2>元素拆解</h2>
+      <div class="principle-example">
+        <h3 class="fn-h3">失败说明</h3>
+        <p class="fn-h3-desc">失败说明由现象、问题根因和处理步骤组成，分别用于描述可观察的错误表现、解释问题产生的可能原因，以及说明排查或恢复方法。</p>
+        <div class="reach-col reach-theme ppt-anchor ppt-anchor--block">
+          <div class="llms-anno" aria-label="失败说明标注">
+            <div class="an-stage" data-shot="exception-fail-anatomy-2x.png">
+              <button type="button" class="shot-dl" aria-label="下载 2×" title="下载 2×"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.5v7.2M8 9.7 5.4 7.1M8 9.7l2.6-2.6M3.2 12.8h9.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              <div class="ppt-sem ppt-sem--ba ppt-fail-ba"><div class="ppt-sem-col"><div class="ppt-sem-block">
+<span class="llms-pin llms-pin--right llms-pin--symptom" aria-hidden="true"><span class="anno-leader"></span><span class="anno-num">1</span><span class="anno-cap">现象</span></span>
+<span class="llms-pin llms-pin--right llms-pin--cause" aria-hidden="true"><span class="anno-leader"></span><span class="anno-num">2</span><span class="anno-cap">问题根因</span></span>
+<span class="llms-pin llms-pin--right llms-pin--fix" aria-hidden="true"><span class="anno-leader"></span><span class="anno-num">3</span><span class="anno-cap">处理步骤</span></span>
+<article class="ppt-faq-page" aria-label="kernel侧获取Tiling信息不正确文档页">
+                <header class="ppt-faq-hero">
+                  <h1 class="ppt-faq-h1">kernel侧获取Tiling信息不正确</h1>
+                </header>
+                <h2 class="ppt-faq-h2">现象描述</h2>
+                <p class="ppt-faq-p">通过算子在kernel侧实现代码中添加PRINTF打印发现kernel侧获取的<mark class="ppt-faq-bad">Tiling信息不正确</mark>。</p>
+                <p class="ppt-faq-p">比如下文样例，增加的打印代码如下：</p>
+                <div class="code-pane">
+                  <div class="code-lang">
+                    <span>C++</span>
+                    <span class="code-face-acts" aria-hidden="true">
+                      <button type="button" class="code-face-act" aria-label="复制" tabindex="-1">
+                        <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.2"/><path d="M10.5 5.5V4A1.5 1.5 0 0 0 9 2.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5" stroke="currentColor" stroke-width="1.2"/></svg>
+                      </button>
+                      <button type="button" class="code-face-act" aria-label="咨询智慧助手" tabindex="-1">
+                        <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.2 9.15 6.1 13 7.2 9.15 8.3 8 12.2 6.85 8.3 3 7.2l3.85-1.1L8 2.2Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M12.4 3.2v1.6M13.2 4h-1.6M3.6 11.4v1.2M4.2 12h-1.2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+                      </button>
+                    </span>
+                  </div>
+                  <pre><code>PRINTF("tiling_data.totalLength: %d tiling_data.tileNum: %d.\n", tiling_data.totalLength, tiling_data.tileNum);</code></pre>
+                </div>
+                <p class="ppt-faq-p">打印的Tiling数据如下，<mark class="ppt-faq-bad">全为0</mark>：</p>
+                <div class="code-pane is-bad">
+                  <div class="code-lang">
+                    <span>Output</span>
+                    <span class="code-face-acts" aria-hidden="true">
+                      <button type="button" class="code-face-act" aria-label="复制" tabindex="-1">
+                        <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.2"/><path d="M10.5 5.5V4A1.5 1.5 0 0 0 9 2.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5" stroke="currentColor" stroke-width="1.2"/></svg>
+                      </button>
+                      <button type="button" class="code-face-act" aria-label="咨询智慧助手" tabindex="-1">
+                        <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.2 9.15 6.1 13 7.2 9.15 8.3 8 12.2 6.85 8.3 3 7.2l3.85-1.1L8 2.2Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M12.4 3.2v1.6M13.2 4h-1.6M3.6 11.4v1.2M4.2 12h-1.2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+                      </button>
+                    </span>
+                  </div>
+                  <pre><code>tiling_data.totalLength: <mark class="ppt-faq-bad">0</mark> tiling_data.tileNum: <mark class="ppt-faq-bad">0</mark>.</code></pre>
+                </div>
+                <h2 class="ppt-faq-h2">问题根因</h2>
+                <p class="ppt-faq-p">kernel侧获取Tiling信息不正确的原因一般有以下两种：</p>
+                <ul class="ppt-faq-list">
+                  <li>host侧计算Tiling的逻辑不正确</li>
+                  <li>kernel侧核函数的参数未按照正确顺序填写</li>
+                </ul>
+                <h2 class="ppt-faq-h2">处理步骤</h2>
+                <ol class="ppt-faq-steps">
+                  <li>
+                    <span class="ppt-faq-n">1</span>
+                    <div>
+                      <p class="ppt-faq-p">参考如下示例，打印TilingData的数据，确认host侧序列化保存的TilingData是否正确。如果此时打印值有误，说明Tiling的计算逻辑可能不正确，需要进一步检查host侧Tiling实现代码，排查计算逻辑是否有误。</p>
+                      <div class="code-pane">
+                        <div class="code-lang">
+                          <span>C++</span>
+                          <span class="code-face-acts" aria-hidden="true">
+                            <button type="button" class="code-face-act" aria-label="复制" tabindex="-1">
+                              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.2"/><path d="M10.5 5.5V4A1.5 1.5 0 0 0 9 2.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5" stroke="currentColor" stroke-width="1.2"/></svg>
+                            </button>
+                            <button type="button" class="code-face-act" aria-label="咨询智慧助手" tabindex="-1">
+                              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.2 9.15 6.1 13 7.2 9.15 8.3 8 12.2 6.85 8.3 3 7.2l3.85-1.1L8 2.2Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M12.4 3.2v1.6M13.2 4h-1.6M3.6 11.4v1.2M4.2 12h-1.2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+                            </button>
+                          </span>
+                        </div>
+                        <pre><code>std::cout&lt;&lt;*reinterpret_cast&lt;uint32_t *&gt;(context-&gt;GetRawTilingData()-&gt;GetData())&lt;&lt;std::endl;</code></pre>
+                      </div>
+                    </div>
+                  </li>
+                  <li>
+                    <span class="ppt-faq-n">2</span>
+                    <div>
+                      <p class="ppt-faq-p">如果上一步骤中打印的TilingData正确，需要排查kernel侧核函数的参数是否按照正确顺序填写。参数按照「输入、输出、workspace、tiling」的顺序排布。</p>
+                      <div class="code-pane">
+                        <div class="code-lang">
+                          <span>C++</span>
+                          <span class="code-face-acts" aria-hidden="true">
+                            <button type="button" class="code-face-act" aria-label="复制" tabindex="-1">
+                              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.2"/><path d="M10.5 5.5V4A1.5 1.5 0 0 0 9 2.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5" stroke="currentColor" stroke-width="1.2"/></svg>
+                            </button>
+                            <button type="button" class="code-face-act" aria-label="咨询智慧助手" tabindex="-1">
+                              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.2 9.15 6.1 13 7.2 9.15 8.3 8 12.2 6.85 8.3 3 7.2l3.85-1.1L8 2.2Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M12.4 3.2v1.6M13.2 4h-1.6M3.6 11.4v1.2M4.2 12h-1.2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+                            </button>
+                          </span>
+                        </div>
+                        <pre><code>#include "kernel_operator.h"
+extern "C" __global__ __aicore__ void add_custom(GM_ADDR x, GM_ADDR y, GM_ADDR z, GM_ADDR workspace, GM_ADDR tiling) {
+    GET_TILING_DATA(tiling_data, tiling); // 获取Tiling参数
+}</code></pre>
+                      </div>
+                    </div>
+                  </li>
+                </ol>
+              </article></div></div></div>
+            </div>
+            <div class="anno-rule-groups">
+              <div class="anno-rule-group">
+                <h4 class="fn-h4">视觉规则</h4>
+                <ol class="llms-anno-legend">
+                  <li><span class="anno-num">1</span><span><strong>现象</strong><span class="anno-desc">写明可观察的错误表现及关键错误信息，避免仅通过颜色、图标或「失败」「异常」等状态词表达。</span></span></li>
+                  <li><span class="anno-num">2</span><span><strong>问题根因</strong><span class="anno-desc">分别列出可能的原因，避免将不同原因合并为笼统提示。</span></span></li>
+                  <li><span class="anno-num">3</span><span><strong>处理步骤</strong><span class="anno-desc">提供明确、可执行的排查或恢复方法。可恢复的问题说明下一步操作，不可恢复的问题说明具体限制原因。</span></span></li>
+                </ol>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="principle-example">
+        <h3 class="fn-h3">空结果说明</h3>
+        <p class="fn-h3-desc">空结果说明由当前条件、空结果原因和下一步操作组成，分别用于说明查询范围、解释未返回匹配内容的原因，以及提供调整条件或继续处理的方法。</p>
+        <div class="reach-col reach-theme ppt-anchor ppt-anchor--block">
+          <div class="llms-anno" aria-label="空结果说明标注">
+            <div class="an-stage" data-shot="exception-empty-anatomy-2x.png">
+              <button type="button" class="shot-dl" aria-label="下载 2×" title="下载 2×"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.5v7.2M8 9.7 5.4 7.1M8 9.7l2.6-2.6M3.2 12.8h9.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              <div class="ck-card exp-empty-chrome">
+                <span class="llms-pin llms-pin--right llms-pin--reason" aria-hidden="true"><span class="anno-leader"></span><span class="anno-num">1</span><span class="anno-cap">空结果原因</span></span>
+                <span class="llms-pin llms-pin--right llms-pin--next" aria-hidden="true"><span class="anno-leader"></span><span class="anno-num">2</span><span class="anno-cap">下一步操作</span></span>
+                
+            <p class="dl-title">CANN 软件包下载</p>
+            <p class="dl-field">芯片型号</p>
+            <p class="dl-chips">
+              <span class="dl-chip">Atlas 800T A2</span>
+              <span class="dl-chip is-on">Atlas 200I</span>
+              <span class="dl-chip">Atlas 300I</span>
+            </p>
+            <p class="dl-field">软件版本</p>
+            <p class="dl-select">8.0.0<span>▾</span></p>
+            <p class="dl-field">筛选结果</p>
+            <p class="dl-empty">当前筛选 Atlas 200I、版本 8.0.0 暂无匹配的软件包。请更换芯片型号或版本后再筛选。</p>
+
+              </div>
+            </div>
+            <div class="anno-rule-groups">
+              <div class="anno-rule-group">
+                <h4 class="fn-h4">视觉规则</h4>
+                <ol class="llms-anno-legend">
+                  <li><span class="anno-num">1</span><span><strong>空结果原因</strong><span class="anno-desc">写明当前查询或筛选条件及未返回结果的原因，区分「确实不存在」「筛选条件不匹配」「数据暂不可用」等情况，避免仅用横杠、转圈或空列表表示。</span></span></li>
+                  <li><span class="anno-num">2</span><span><strong>下一步操作</strong><span class="anno-desc">根据空结果原因提供可执行的调整建议，如更换芯片型号或软件版本后重新筛选。空态说明应在初始 HTML 中可读取，必要时可通过 data-empty-reason 标识原因类别。</span></span></li>
+                </ol>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="usage">
+      <h2>适用边界</h2>
+      <p class="page-lead">适用于任务执行失败、查询无结果或系统出现异常，且需要 AI Agent 判断原因并采取后续操作的场景。重点在于说明异常状态及其处理路径，帮助 Agent 区分可恢复与不可恢复的问题，减少误判和重复操作。</p>
+      <p class="page-lead">错误提示应以实际状态为依据，避免使用笼统或相互矛盾的信息；不同失败场景应保持稳定的状态命名。</p>
+    </section>
+  </main>
+</div>
+
+<script src="assets/js/site-config.js"></script>
+<script src="assets/js/site-init.js?v=20261224c"></script>
+<script src="assets/js/module-sidebar.js?v=20261224j"></script>
+<script src="assets/js/shot-2x.js?v=20261222b"></script>
+<script>
+(function () {
+  function place(block, pinSel, target) {
+    var pin = block.querySelector(pinSel);
+    if (!pin || !target) return;
+    var br = block.getBoundingClientRect();
+    var tr = target.getBoundingClientRect();
+    pin.style.top = (tr.top - br.top + tr.height / 2) + "px";
+  }
+  function layout() {
+    var fail = document.querySelector("#anatomy .ppt-fail-ba .ppt-sem-block");
+    if (fail) {
+      var hs = fail.querySelectorAll("article h2.ppt-faq-h2");
+      place(fail, ".llms-pin--symptom", hs[0]);
+      place(fail, ".llms-pin--cause", hs[1]);
+      place(fail, ".llms-pin--fix", hs[2]);
+    }
+    var empty = document.querySelector("#anatomy .exp-empty-chrome");
+    if (empty) {
+      var fields = empty.querySelectorAll(".dl-field");
+      place(empty, ".llms-pin--reason", fields[2] || empty.querySelector(".dl-empty"));
+      place(empty, ".llms-pin--next", empty.querySelector(".dl-empty"));
+    }
+  }
+  window.addEventListener("load", layout);
+  window.addEventListener("resize", layout);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
+  requestAnimationFrame(function () { requestAnimationFrame(layout); });
+})();
+</script>
+</body>
+</html>
