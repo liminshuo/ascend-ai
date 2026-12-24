@@ -206,39 +206,44 @@
       }
     });
     nav.push({
-      group: "知识内容亲和",
+      group: "可读",
       id: "ds-content-retrievable",
       href: "design-system-ucd-content-retrievable.html",
       label: "HTML 页面正文可读",
       pageIds: ["ds-content-retrievable"]
     });
     nav = [
-      { group: "知识内容亲和", id: "ds-robots", href: "design-system-ucd-robots.html", label: "robots.txt 授权许可" },
-      { group: "知识内容亲和", id: "ds-llms", href: "design-system-ucd-llms.html", label: "llms.txt 索引目录可发现" },
-      { group: "知识内容亲和", id: "ds-sitemap", href: "design-system-ucd-sitemap.html", label: "Sitemap 路径清单可发现" }
+      { group: "可达", id: "ds-robots", href: "design-system-ucd-robots.html", label: "robots.txt 授权许可" },
+      { group: null, id: "ds-llms", href: "design-system-ucd-llms.html", label: "llms.txt 索引目录可发现" },
+      { group: null, id: "ds-sitemap", href: "design-system-ucd-sitemap.html", label: "Sitemap 路径清单可发现" }
     ].concat(nav);
-    var componentIds = { "ds-section-anchor": 1, "ds-carrier": 1, "ds-interactive": 1 };
-    nav.forEach(function (item) {
-      item.group = componentIds[item.id] ? "界面元素亲和" : "知识内容亲和";
-    });
-    var contentOrder = {
+    var ucdGroup = {
+      "ds-robots": "可达",
+      "ds-content-retrievable": "可读",
+      "ds-doc-structure": "可理解",
+      "ds-outcome": "可验证"
+    };
+    var ucdOrder = {
       "ds-robots": 0,
       "ds-llms": 1,
       "ds-sitemap": 2,
-      "ds-content-retrievable": 3,
-      "ds-format": 4,
-      "ds-doc-structure": 5,
-      "ds-lifecycle": 6,
-      "ds-meaning": 7,
-      "ds-outcome": 8,
-      "ds-structure-align": 9
+      "ds-section-anchor": 3,
+      "ds-content-retrievable": 4,
+      "ds-carrier": 5,
+      "ds-interactive": 6,
+      "ds-format": 7,
+      "ds-doc-structure": 8,
+      "ds-lifecycle": 9,
+      "ds-meaning": 10,
+      "ds-structure-align": 11,
+      "ds-outcome": 12
     };
+    nav.forEach(function (item) {
+      item.group = ucdGroup.hasOwnProperty(item.id) ? ucdGroup[item.id] : null;
+    });
     nav.sort(function (a, b) {
-      var ga = a.group === "界面元素亲和" ? 0 : 1;
-      var gb = b.group === "界面元素亲和" ? 0 : 1;
-      if (ga !== gb) return ga - gb;
-      var oa = contentOrder.hasOwnProperty(a.id) ? contentOrder[a.id] : 99;
-      var ob = contentOrder.hasOwnProperty(b.id) ? contentOrder[b.id] : 99;
+      var oa = ucdOrder.hasOwnProperty(a.id) ? ucdOrder[a.id] : 99;
+      var ob = ucdOrder.hasOwnProperty(b.id) ? ucdOrder[b.id] : 99;
       return oa - ob;
     });
     return nav;
