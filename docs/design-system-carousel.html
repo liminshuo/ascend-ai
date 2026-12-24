@@ -710,12 +710,14 @@
   }
   #anatomy .an-shot-anno .an-chrome {
     overflow: visible;
+    border-radius: 12px;
   }
   #anatomy .an-shot-anno .mock-carousel--shot {
     overflow: visible;
+    border-radius: 12px;
   }
   #anatomy .an-shot-anno .mock-carousel--shot .frame-bg {
-    border-radius: 8px;
+    border-radius: 12px;
   }
   #anatomy .mock-carousel--shot .an-anno-row {
     position: relative;
@@ -821,6 +823,15 @@
   #anatomy .an-stage > .an-chrome {
     margin: 0;
     width: 100%;
+    border-radius: 12px;
+  }
+  #types .an-stage > .an-chrome {
+    overflow: hidden;
+  }
+  :is(#types, #anatomy) .an-stage .mock-carousel,
+  :is(#types, #anatomy) .an-stage .mock-carousel--shot,
+  :is(#types, #anatomy) .an-stage .mock-carousel--shot .frame-bg {
+    border-radius: 12px;
   }
   #anatomy .an-shot-anno > .an-stage {
     margin: 0 calc(-1 * var(--anno-pad-right)) 24px calc(-1 * var(--anno-pad-left));
@@ -1595,6 +1606,21 @@
   }
   #anatomy .bg-list li + li,
   #interaction .bg-list li + li { margin-top: 16px; }
+  #impl > .fn-h4 + .llms-anno-legend,
+  #impl .llms-anno-legend + .page-lead,
+  #impl .page-lead + .file-sample,
+  #impl .file-sample + .page-lead {
+    margin-top: var(--space-stack, 16px);
+  }
+  #impl .llms-anno-legend + .page-lead {
+    color: var(--color-text);
+    font-weight: 650;
+  }
+  #impl .file-sample + .page-lead {
+    font-style: italic;
+    font-weight: 400;
+    color: var(--color-text-secondary);
+  }
   #anatomy ol.bg-list,
   #interaction ol.bg-list {
     list-style: decimal;
@@ -1609,6 +1635,10 @@
     border: 1px solid #111;
     border-radius: 8px;
     overflow: hidden;
+  }
+  .file-sample .code-cmt {
+    color: #8a8a8a;
+    font-weight: 400;
   }
   .file-sample pre {
     margin: 0;
@@ -1905,6 +1935,43 @@
     }
     .ex-card-pair { grid-template-columns: 1fr; }
   }
+
+  .shot-dl {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 20;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid var(--color-border, #dcdcdc);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--color-text);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    cursor: pointer;
+    box-sizing: border-box;
+    line-height: 0;
+  }
+  .shot-dl svg {
+    display: block;
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+  }
+  .shot-dl:hover { background: var(--color-bg, #f5f6f8); }
+  .shot-dl:disabled { opacity: 0.65; cursor: wait; }
+  :is(#types, #anatomy) .an-stage[data-shot] {
+    position: relative;
+    cursor: pointer;
+  }
+  :is(#types, #anatomy) .an-stage:hover > .shot-dl,
+  :is(#types, #anatomy) .an-stage:focus-within > .shot-dl { display: inline-flex; }
+  :is(#types, #anatomy) .an-stage.is-shot-exporting > .shot-dl { display: none !important; }
+
 </style>
 
 </head>
@@ -1937,14 +2004,16 @@
 
     <section class="section" id="definition">
       <h2>原则定义</h2>
-      <p class="page-lead">轮播中承载对象名称、内容描述或跳转去向的信息，应以页面中的独立文本和链接呈现。默认 Banner 与非默认 Banner 的文案均应存在于页面结构中，不依赖轮播切换后才生成。</p>
+      <p class="page-lead">轮播组件通常通过多张图片展示不同的产品、活动或信息。如果标题、描述、产品特点等关键信息仅呈现在图片中，AI Agent 便难以准确识别和获取。</p>
+      <p class="page-lead">建议将轮播图片中承载的关键信息同步转写为页面可读取的文本，使每个轮播项的内容都能被 Agent 理解和获取。</p>
     </section>
 
     <section class="section" id="types">
       <h2>组件类型</h2>
       <div class="principle-example">
         <h3 class="fn-h3">Banner <a class="fn-h3-link" href="https://www.hiascend.com/developer-program" target="_blank" rel="noopener">查看示例来源</a></h3>
-        <div class="an-stage">
+        <p class="fn-h3-desc">用于轮播展示活动或产品主题，并通过标题、说明和按钮传达关键信息。</p>
+        <div class="an-stage" data-shot="carousel-banner-2x.png"><button type="button" class="shot-dl" aria-label="下载 2×" title="下载 2×"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.5v7.2M8 9.7 5.4 7.1M8 9.7l2.6-2.6M3.2 12.8h9.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           <div class="ck-card an-chrome an-anno">
             <div class="mock-carousel mock-carousel--shot">
               <img class="frame-bg" src="assets/design-system/carousel-hero.jpg" alt="">
@@ -1965,9 +2034,9 @@
 
       <div class="principle-example">
         <h3 class="fn-h3">Banner <a class="fn-h3-link" href="https://www.hiascend.com/developer-program" target="_blank" rel="noopener">查看示例来源</a></h3>
-        <p class="fn-h3-desc">轮播采用统一的稿面结构，由文字、按钮和底图组成。需要被识别和引用的信息由文字与按钮承载；底图用于视觉表达。</p>
+        <p class="fn-h3-desc">文字、按钮和底图分工不同：需要被识别和引用的信息由文字与按钮承载，底图用于视觉表达。</p>
         <div class="an-shot-anno" aria-label="轮播 Banner 标注">
-          <div class="an-stage">
+          <div class="an-stage" data-shot="carousel-banner-anatomy-2x.png"><button type="button" class="shot-dl" aria-label="下载 2×" title="下载 2×"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.5v7.2M8 9.7 5.4 7.1M8 9.7l2.6-2.6M3.2 12.8h9.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
             <div class="ck-card an-chrome an-anno">
               <div class="mock-carousel mock-carousel--shot">
                 <img class="frame-bg" src="assets/design-system/carousel-hero.jpg" alt="">
@@ -1988,9 +2057,9 @@
             <div class="anno-rule-group">
               <h4 class="fn-h4">视觉规则</h4>
               <ol class="llms-anno-legend">
-                <li><span class="anno-num">1</span><span><strong>文字</strong><span class="anno-desc">标题明确对象名称，描述说明 Banner 的内容或目的。二者应使用独立文本，不嵌入底图。</span></span></li>
-                <li><span class="anno-num">2</span><span><strong>按钮</strong><span class="anno-desc">按钮文案应同时表达操作与去向，避免使用「了解更多」等模糊表述。</span></span></li>
-                <li><span class="anno-num">3</span><span><strong>底图</strong><span class="anno-desc">底图用于装饰和氛围营造，不承载对象名称、跳转去向、规格或结论。</span></span></li>
+                <li><span class="anno-num">1</span><span><strong>文字</strong><span class="anno-desc">标题应明确说明 Banner 的主题或对象，正文补充内容、价值或目的。标题与正文应使用独立文本呈现，不嵌入底图。</span></span></li>
+                <li><span class="anno-num">2</span><span><strong>按钮</strong><span class="anno-desc">按钮文案应明确表达操作意图，避免使用「了解更多」「点击查看」等缺乏具体指向的表述；按钮应设置明确的跳转链接。</span></span></li>
+                <li><span class="anno-num">3</span><span><strong>底图</strong><span class="anno-desc">底图用于视觉表达和氛围营造，不应单独承载主题名称、关键信息或跳转指引。必要的装饰性艺术字不受此限制。</span></span></li>
               </ol>
             </div>
           </div>
@@ -2000,15 +2069,16 @@
 
     <section class="section" id="usage">
       <h2>适用边界</h2>
-      <p class="page-lead">上述规则适用于 Banner 内容需要被 AI 识别、检索或引用的场景。</p>
-      <p class="page-lead">若仅用于装饰、氛围或口号展示，且不含对象名称、跳转去向或事实信息，可将艺术字保留在图像中，并使用空 <code>alt</code>。</p>
+      <p class="page-lead">上述规则适用于以图片为背景、叠加标题、说明和按钮的 Banner 轮播，且其中的信息需要被 Agent 识别、检索或引用的场景。</p>
+      <p class="page-lead"><strong>装饰性文字例外：</strong>仅用于装饰、氛围营造或品牌情绪表达，且不承载独立信息的艺术字，可保留在图像中。若文字包含产品名称、活动主题、功能卖点或其他需要被识别的信息，则应同时提供独立文本。</p>
     </section>
 
   </main>
 </div>
 
 <script src="assets/js/site-config.js"></script>
-<script src="assets/js/site-init.js?v=20261211a"></script>
-<script src="assets/js/module-sidebar.js?v=20261211a"></script>
+<script src="assets/js/site-init.js?v=20261224c"></script>
+<script src="assets/js/module-sidebar.js?v=20261224f"></script>
+<script src="assets/js/shot-2x.js?v=20261223a"></script>
 </body>
 </html>

@@ -94,11 +94,11 @@
     ],
     "design-system": [
       {
-        group: "可达", id: "ds-section-anchor", href: "design-system-section-anchor.html", label: "锚点可引用",
+        group: "组件亲和", id: "ds-section-anchor", href: "design-system-section-anchor.html", label: "锚点可引用",
         pageIds: ["ds-section-anchor"]
       },
       {
-        group: "可读", id: "ds-carrier", href: "design-system-carousel.html", label: "载体内容可转写",
+        group: "组件亲和", id: "ds-carrier", href: "design-system-carousel.html", label: "载体内容可转写",
         pageIds: ["ds-carrier", "ds-carousel", "ds-image", "ds-media", "ds-icon-text", "ds-style-semantic", "ds-table", "ds-code"],
         children: [
           { id: "ds-carousel", href: "design-system-carousel.html", label: "轮播内容可转写" },
@@ -111,18 +111,18 @@
         ]
       },
       {
-        group: null, id: "ds-interactive", href: "design-system-control-label.html", label: "交互内容可抓取",
+        group: "组件亲和", id: "ds-interactive", href: "design-system-control-label.html", label: "交互内容可抓取",
         pageIds: ["ds-interactive", "ds-control-label"],
         children: [
           { id: "ds-control-label", href: "design-system-control-label.html", label: "控件名称与值可读" }
         ]
       },
       {
-        group: null, id: "ds-format", href: "design-system-format.html", label: "Markdown 正文可读",
+        group: "内容亲和", id: "ds-format", href: "design-system-format.html", label: "Markdown 正文可读",
         pageIds: ["ds-format"]
       },
       {
-        group: "可理解", id: "ds-doc-structure", href: "design-system-hierarchy.html", label: "内容结构可识别",
+        group: "内容亲和", id: "ds-doc-structure", href: "design-system-hierarchy.html", label: "内容结构可识别",
         pageIds: ["ds-doc-structure", "ds-hierarchy", "ds-structure-pattern", "ds-abstract", "ds-faq"],
         children: [
           { id: "ds-hierarchy", href: "design-system-hierarchy.html", label: "标题层级可识别" },
@@ -132,25 +132,25 @@
         ]
       },
       {
-        group: null, id: "ds-lifecycle", href: "design-system-timeliness.html", label: "必要信息完整",
+        group: "内容亲和", id: "ds-lifecycle", href: "design-system-timeliness.html", label: "必要信息完整",
         pageIds: ["ds-lifecycle", "ds-timeliness"],
         children: [
           { id: "ds-timeliness", href: "design-system-timeliness.html", label: "版本与时效信息可识别" }
         ]
       },
       {
-        group: null, id: "ds-meaning", href: "design-system-link.html", label: "内容含义明确",
+        group: "内容亲和", id: "ds-meaning", href: "design-system-link.html", label: "内容含义明确",
         pageIds: ["ds-meaning", "ds-link"],
         children: [
           { id: "ds-link", href: "design-system-link.html", label: "链接目标可识别" }
         ]
       },
-      { group: null, id: "ds-structure-align", href: "design-system-structure-align.html", label: "全站规范一致性",
-        pageIds: ["ds-structure-align"] },
       {
-        group: "可验证", id: "ds-outcome", href: "design-system-expected.html", label: "任务结果可确认",
+        group: "内容亲和", id: "ds-outcome", href: "design-system-expected.html", label: "任务结果可确认",
         pageIds: ["ds-outcome", "ds-expected"]
-      }
+      },
+      { group: "内容亲和", id: "ds-structure-align", href: "design-system-structure-align.html", label: "全站规范一致性",
+        pageIds: ["ds-structure-align"] }
     ],
     dlc: [
       { group: null, id: "dlc-llms", href: "dlc-llms.html", label: "llms.txt 索引" },
@@ -187,8 +187,6 @@
       return copy;
     });
     nav.forEach(function (item) {
-      if (item.id === "ds-section-anchor") item.group = null;
-      if (item.id === "ds-carrier") item.group = null;
       if (item.id === "ds-interactive") {
         item.href = "design-system-ucd-hidden.html";
         item.pageIds = ["ds-interactive", "ds-hidden", "ds-control-label"];
@@ -207,24 +205,43 @@
         }]);
       }
     });
-    var carrierAt = -1;
-    nav.forEach(function (item, i) {
-      if (item.id === "ds-carrier") carrierAt = i;
+    nav.push({
+      group: "内容亲和",
+      id: "ds-content-retrievable",
+      href: "design-system-ucd-content-retrievable.html",
+      label: "HTML 页面正文可读",
+      pageIds: ["ds-content-retrievable"]
     });
-    if (carrierAt >= 0) {
-      nav.splice(carrierAt, 0, {
-        group: "可读",
-        id: "ds-content-retrievable",
-        href: "design-system-ucd-content-retrievable.html",
-        label: "HTML 页面正文可读",
-        pageIds: ["ds-content-retrievable"]
-      });
-    }
-    return [
-      { group: "可达", id: "ds-robots", href: "design-system-ucd-robots.html", label: "robots.txt 授权许可" },
-      { group: null, id: "ds-llms", href: "design-system-ucd-llms.html", label: "llms.txt 索引目录可发现" },
-      { group: null, id: "ds-sitemap", href: "design-system-ucd-sitemap.html", label: "Sitemap 路径清单可发现" }
+    nav = [
+      { group: "内容亲和", id: "ds-robots", href: "design-system-ucd-robots.html", label: "robots.txt 授权许可" },
+      { group: "内容亲和", id: "ds-llms", href: "design-system-ucd-llms.html", label: "llms.txt 索引目录可发现" },
+      { group: "内容亲和", id: "ds-sitemap", href: "design-system-ucd-sitemap.html", label: "Sitemap 路径清单可发现" }
     ].concat(nav);
+    var componentIds = { "ds-section-anchor": 1, "ds-carrier": 1, "ds-interactive": 1 };
+    nav.forEach(function (item) {
+      item.group = componentIds[item.id] ? "组件亲和" : "内容亲和";
+    });
+    var contentOrder = {
+      "ds-robots": 0,
+      "ds-llms": 1,
+      "ds-sitemap": 2,
+      "ds-content-retrievable": 3,
+      "ds-format": 4,
+      "ds-doc-structure": 5,
+      "ds-lifecycle": 6,
+      "ds-meaning": 7,
+      "ds-outcome": 8,
+      "ds-structure-align": 9
+    };
+    nav.sort(function (a, b) {
+      var ga = a.group === "组件亲和" ? 0 : 1;
+      var gb = b.group === "组件亲和" ? 0 : 1;
+      if (ga !== gb) return ga - gb;
+      var oa = contentOrder.hasOwnProperty(a.id) ? contentOrder[a.id] : 99;
+      var ob = contentOrder.hasOwnProperty(b.id) ? contentOrder[b.id] : 99;
+      return oa - ob;
+    });
+    return nav;
   })(NAV["design-system"]);
 
   var module = document.body.getAttribute("data-module");
@@ -414,6 +431,9 @@
     html += "</button>";
     html += "</span>";
     html += "</li>";
+    if (module === "design-system-ucd") {
+      html += "<li><a href=\"design-system-ucd-principles.html\"" + (page === "principles" ? " class=\"active\"" : "") + ">亲和设计原则</a></li>";
+    }
     html += "<li><a href=\"" + dsHome + "\"" + (page === "home" ? " class=\"active\"" : "") + ">设计项总览</a></li>";
     html += "</ul>";
   } else if (module === "problems") {

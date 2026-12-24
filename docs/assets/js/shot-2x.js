@@ -930,7 +930,7 @@
       return canvas;
     }
 
-    if (stage.querySelector(".an-chrome--fig, .anchor-card")) {
+    if (stage.querySelector(".an-chrome--fig, .anchor-card") && !stage.querySelector(".an-link-ico")) {
       paintFigStage(ctx, stage, origin);
       return canvas;
     }

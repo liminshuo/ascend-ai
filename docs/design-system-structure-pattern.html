@@ -704,7 +704,7 @@
   .ck-card {
     background: #fff;
     border: 1px solid var(--color-border);
-    border-radius: 8px;
+    border-radius: 12px;
     box-sizing: border-box;
   }
   .pat-chrome {
@@ -875,6 +875,43 @@
     border-radius: 999px;
   }
 
+
+  .shot-dl {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 20;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid var(--color-border, #dcdcdc);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--color-text);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    cursor: pointer;
+    box-sizing: border-box;
+    line-height: 0;
+  }
+  .shot-dl svg {
+    display: block;
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+  }
+  .shot-dl:hover { background: var(--color-bg, #f5f6f8); }
+  .shot-dl:disabled { opacity: 0.65; cursor: wait; }
+  :is(#types, #anatomy) .an-stage[data-shot] {
+    position: relative;
+    cursor: pointer;
+  }
+  :is(#types, #anatomy) .an-stage:hover > .shot-dl,
+  :is(#types, #anatomy) .an-stage:focus-within > .shot-dl { display: inline-flex; }
+  :is(#types, #anatomy) .an-stage.is-shot-exporting > .shot-dl { display: none !important; }
+
 </style>
 </head>
 <body class="inner-page agent-entry-page" data-module="design-system" data-page="ds-structure-pattern" data-no-surface-tabs>
@@ -906,8 +943,8 @@
 
     <section class="section" id="definition">
       <h2>原则定义</h2>
-      <p class="page-lead">文档主体若写成自由散文，块与块之间没有稳定边界，AI Agent 难以按段识别、检索或引用。</p>
-      <p class="page-lead">文案应按信息块切开：一块一类信息，边界清晰、格式稳定。切成几块、叫什么名字随任务而定；重点是结构化，而不是套用某一种固定目录。</p>
+      <p class="page-lead">文档正文如果采用连续的自由散文形式，缺少清晰的信息边界与组织结构，不利于 AI Agent 按内容主题进行识别、检索与引用。</p>
+      <p class="page-lead">建议将正文划分为不同的信息块，每个信息块围绕一个主题组织内容，并通过明确的标题或结构标识划分边界。信息块的划分与组织可根据实际内容灵活调整，重点是保持结构清晰。</p>
     </section>
 
     <section class="section" id="types">
@@ -915,8 +952,8 @@
 
       <div class="principle-example">
         <h3 class="fn-h3">结构化文案</h3>
-        <p class="fn-h3-desc">下图以安装类「前提 → 步骤 → 验证 → 示例」为例，说明如何用标题分块；其他页可用别的节名与切法，只要结构稳定即可。</p>
-        <div class="an-stage">
+        <p class="fn-h3-desc">把正文按主题分成若干信息块，便于按块阅读、检索和引用。</p>
+        <div class="an-stage" data-shot="structure-pattern-2x.png"><button type="button" class="shot-dl" aria-label="下载 2×" title="下载 2×"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.5v7.2M8 9.7 5.4 7.1M8 9.7l2.6-2.6M3.2 12.8h9.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           <div class="ck-card pat-chrome">
             <div class="pat-mock">
               <div class="pat-block is-pattern">
@@ -981,10 +1018,10 @@
 
       <div class="principle-example">
         <h3 class="fn-h3">结构化文案</h3>
-        <p class="fn-h3-desc">重点是按信息块切开正文。下图用安装切法作示意；块数与节名随任务而定，不要求都是这四段。</p>
+        <p class="fn-h3-desc">每个信息块由块标题和正文构成。块标题用于准确概括信息块的内容，正文围绕该主题展开说明，并通过相应的 HTML 标题标签（h1–h6）标识信息块的内容边界。</p>
         <div class="reach-col reach-theme ppt-anchor ppt-anchor--block">
           <div class="llms-anno" aria-label="结构化文案标注">
-            <div class="an-stage">
+            <div class="an-stage" data-shot="structure-pattern-anatomy-2x.png"><button type="button" class="shot-dl" aria-label="下载 2×" title="下载 2×"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.5v7.2M8 9.7 5.4 7.1M8 9.7l2.6-2.6M3.2 12.8h9.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
               <div class="ck-card pat-chrome">
                 <div class="pat-mock">
                   <div class="pat-block is-pattern llms-row"><span class="llms-pin llms-pin--left" aria-hidden="true"><span class="anno-cap">信息块</span><span class="anno-num">1</span><span class="anno-leader"></span><span class="anno-tip"></span></span>
@@ -1047,7 +1084,7 @@
                 <ol class="llms-anno-legend">
                   <li>
                     <span class="anno-num">1-4</span>
-                    <span><strong>信息块</strong><span class="anno-desc">正文按信息块切开：一块一类信息，边界清晰、可单独识别与引用。块数与节名随任务而定，本例四段仅为示意。</span></span>
+                    <span><strong>信息块划分：</strong><span class="anno-desc">根据内容主题将正文划分为不同的信息块，每块聚焦一类信息，通过明确的标题标识内容边界，并确保块内内容围绕对应主题展开。</span></span>
                   </li>
                 </ol>
               </div>
@@ -1059,15 +1096,15 @@
 
     <section class="section" id="usage">
       <h2>适用边界</h2>
-      <p class="page-lead">适用于安装、配置、API、排障、概念说明等需要被 AI 按块识别与引用的正文。</p>
-      <p class="page-lead">不要求所有页面都切成「前提 → 步骤 → 验证 → 示例」；按任务选用节名与块数。一旦某类页定了切法，同页内应保持稳定。</p>
-      <p class="page-lead">本原则管单篇怎么切块、块内怎么写；多篇是否同名同序见「全站规范一致性」。</p>
+      <p class="page-lead">适用于安装、配置、API、排障、教程及概念说明等需要按照不同主题组织正文内容的文档页面。</p>
+      <p class="page-lead">对于篇幅较短、主题单一或内容之间关联紧密的页面，可根据实际情况采用连续段落，无需刻意拆分信息块。</p>
     </section>
   </main>
 </div>
 
 <script src="assets/js/site-config.js"></script>
-<script src="assets/js/site-init.js?v=20261211a"></script>
-<script src="assets/js/module-sidebar.js?v=20261211a"></script>
+<script src="assets/js/site-init.js?v=20261224c"></script>
+<script src="assets/js/module-sidebar.js?v=20261224f"></script>
+<script src="assets/js/shot-2x.js?v=20261223a"></script>
 </body>
 </html>

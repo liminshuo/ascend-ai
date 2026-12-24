@@ -1888,6 +1888,43 @@
     justify-content: flex-start;
   }
 
+
+  .shot-dl {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 20;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid var(--color-border, #dcdcdc);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--color-text);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    cursor: pointer;
+    box-sizing: border-box;
+    line-height: 0;
+  }
+  .shot-dl svg {
+    display: block;
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+  }
+  .shot-dl:hover { background: var(--color-bg, #f5f6f8); }
+  .shot-dl:disabled { opacity: 0.65; cursor: wait; }
+  :is(#types, #anatomy) .an-stage[data-shot] {
+    position: relative;
+    cursor: pointer;
+  }
+  :is(#types, #anatomy) .an-stage:hover > .shot-dl,
+  :is(#types, #anatomy) .an-stage:focus-within > .shot-dl { display: inline-flex; }
+  :is(#types, #anatomy) .an-stage.is-shot-exporting > .shot-dl { display: none !important; }
+
 </style>
 
 </head>
@@ -1920,8 +1957,8 @@
 
     <section class="section" id="definition">
       <h2>原则定义</h2>
-      <p class="page-lead">表格常用来表达规格、能力对照和场景矩阵，但视觉上整齐的表格不一定能被 AI Agent 准确还原。需要把表标题、表头、行列归属和单元格含义写成可读取结构，便于 Agent 读取、查询和引用。</p>
-      <p class="page-lead">仅靠空白模拟合并、颜色或勾叉不足以传递含义；字段与数值应一一对应，并随数据更新保持同步。</p>
+      <p class="page-lead">表格常用于呈现规格参数、能力对照和数据关系。如果标题、表头、行列关系或单元格内容缺乏明确的结构表达，AI Agent 可能难以准确识别字段归属和数据含义。</p>
+      <p class="page-lead">建议通过清晰的标题、表头和行列结构组织表格内容，并为符号、状态等信息提供必要的文字说明，帮助 Agent 准确理解表格所表达的信息。</p>
     </section>
 
     <section class="section" id="types">
@@ -1929,7 +1966,8 @@
 
       <div class="principle-example">
         <h3 class="fn-h3">能力矩阵</h3>
-        <div class="an-stage">
+        <p class="fn-h3-desc">用于对比不同产品、型号或平台在特定场景下的能力支持情况，通过行列交叉呈现不同对象与能力项之间的对应关系，便于横向比较。</p>
+        <div class="an-stage" data-shot="table-matrix-2x.png"><button type="button" class="shot-dl" aria-label="下载 2×" title="下载 2×"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.5v7.2M8 9.7 5.4 7.1M8 9.7l2.6-2.6M3.2 12.8h9.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           <div class="ck-card table-chrome">
             <table>
               <caption>表2 场景 × 芯片能力矩阵</caption>
@@ -1972,10 +2010,10 @@
 
       <div class="principle-example">
         <h3 class="fn-h3">能力矩阵</h3>
-        <p class="fn-h3-desc">列名与规格须写全称，勿用「A2」「A3」等缩写；文档中须有可见表标题；格内符号须跟随「支持」「不支持」等文字。</p>
+        <p class="fn-h3-desc">表格应提供清晰的可见标题，列名应完整、明确；若使用符号表示单元格内容，应在表格附近提供图例，说明符号含义。</p>
         <div class="reach-col reach-theme ppt-anchor ppt-anchor--block">
           <div class="llms-anno" aria-label="能力矩阵标注">
-            <div class="an-stage">
+            <div class="an-stage" data-shot="table-matrix-anatomy-2x.png"><button type="button" class="shot-dl" aria-label="下载 2×" title="下载 2×"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.5v7.2M8 9.7 5.4 7.1M8 9.7l2.6-2.6M3.2 12.8h9.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
               <div class="ck-card table-chrome">
                 <table>
                   <caption class="llms-row">表2 场景 × 芯片能力矩阵<span class="llms-pin llms-pin--left" aria-hidden="true"><span class="anno-cap">表标题</span><span class="anno-num">1</span><span class="anno-leader"></span><span class="anno-tip"></span></span></caption>
@@ -2008,17 +2046,17 @@
                     </tr>
                   </tbody>
                 </table>
-                <span class="llms-pin llms-pin--right llms-pin--col" aria-hidden="true"><span class="anno-tip"></span><span class="anno-leader"></span><span class="anno-num">2</span><span class="anno-cap">列名写全</span></span>
-                <span class="llms-pin llms-pin--right llms-pin--status" aria-hidden="true"><span class="anno-tip"></span><span class="anno-leader"></span><span class="anno-num">3</span><span class="anno-cap">表体</span></span>
+                <span class="llms-pin llms-pin--right llms-pin--col" aria-hidden="true"><span class="anno-tip"></span><span class="anno-leader"></span><span class="anno-num">2</span><span class="anno-cap">列名与规格</span></span>
+                <span class="llms-pin llms-pin--right llms-pin--status" aria-hidden="true"><span class="anno-tip"></span><span class="anno-leader"></span><span class="anno-num">3</span><span class="anno-cap">图例说明</span></span>
               </div>
             </div>
             <div class="anno-rule-groups">
               <div class="anno-rule-group">
                 <h4 class="fn-h4">视觉规则</h4>
                 <ol class="llms-anno-legend">
-                  <li><span class="anno-num">1</span><span><strong>表标题</strong><span class="anno-desc">文档中须有可见表标题，写清表格主题。</span></span></li>
-                  <li><span class="anno-num">2</span><span><strong>列名写全</strong><span class="anno-desc">列头与规格写全称，勿用「A2」「A3」等缩写，避免模型无法理解。</span></span></li>
-                  <li><span class="anno-num">3</span><span><strong>表体</strong><span class="anno-desc">单元格内容写清含义；符号后须跟随「支持」「不支持」等文字，空白不得单独表示状态。</span></span></li>
+                  <li><span class="anno-num">1</span><span><strong>表标题</strong><span class="anno-desc">提供可见表标题，明确说明表格主题。</span></span></li>
+                  <li><span class="anno-num">2</span><span><strong>列名与规格</strong><span class="anno-desc">列头及规格名称应使用完整、明确的名称，避免仅使用「A2」「A3」等缩写。</span></span></li>
+                  <li><span class="anno-num">3</span><span><strong>图例说明</strong><span class="anno-desc">单元格使用符号表示状态时，应在表格附近提供图例，明确说明符号含义；避免仅通过空白单元格表示状态。</span></span></li>
                 </ol>
               </div>
             </div>
@@ -2029,15 +2067,15 @@
 
     <section class="section" id="usage">
       <h2>适用边界</h2>
-      <p class="page-lead">适用于呈现具有明确行列关系的规格、能力对照和场景矩阵；不宜将大段正文直接放入表格。</p>
-      <p class="page-lead">多级表头或复杂合并应保证归属清晰，必要时拆成多个简单表，或改用结构规范的 HTML；不要依赖空白、颜色或单一符号表达关键含义。</p>
-      <p class="page-lead">表格与正文及其他格式的同源内容应保持一致，数据更新时同步维护。</p>
+      <p class="page-lead">适用于呈现具有明确行列关系的规格参数、能力对照和场景矩阵等信息；不宜将大段正文直接放入表格。</p>
+      <p class="page-lead">对于多级表头或复杂合并，应确保行列关系及字段归属清晰。必要时可拆分为多个简单表格，或采用结构规范的 HTML 表格实现。避免仅依靠空白、颜色或缺少图例的符号表达关键含义。</p>
     </section>
   </main>
 </div>
 
 <script src="assets/js/site-config.js"></script>
-<script src="assets/js/site-init.js?v=20261211a"></script>
-<script src="assets/js/module-sidebar.js?v=20261211a"></script>
+<script src="assets/js/site-init.js?v=20261224c"></script>
+<script src="assets/js/module-sidebar.js?v=20261224f"></script>
+<script src="assets/js/shot-2x.js?v=20261223a"></script>
 </body>
 </html>

@@ -886,7 +886,7 @@
   }
   .an-chrome {
     border: 1px solid var(--color-border);
-    border-radius: 8px;
+    border-radius: 12px;
     overflow: hidden;
     background: #fff;
   }
@@ -1798,7 +1798,7 @@
   #anatomy .code-chrome .code-face-inner {
     padding: 0;
     background: transparent;
-    border-radius: 0;
+    border-radius: 12px;
     font-size: 13px;
     line-height: 20px;
   }
@@ -1882,6 +1882,43 @@
     top: 62px;
   }
 
+
+  .shot-dl {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 20;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid var(--color-border, #dcdcdc);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--color-text);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    cursor: pointer;
+    box-sizing: border-box;
+    line-height: 0;
+  }
+  .shot-dl svg {
+    display: block;
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+  }
+  .shot-dl:hover { background: var(--color-bg, #f5f6f8); }
+  .shot-dl:disabled { opacity: 0.65; cursor: wait; }
+  :is(#types, #anatomy) .an-stage[data-shot] {
+    position: relative;
+    cursor: pointer;
+  }
+  :is(#types, #anatomy) .an-stage:hover > .shot-dl,
+  :is(#types, #anatomy) .an-stage:focus-within > .shot-dl { display: inline-flex; }
+  :is(#types, #anatomy) .an-stage.is-shot-exporting > .shot-dl { display: none !important; }
+
 </style>
 
 </head>
@@ -1914,8 +1951,8 @@
 
     <section class="section" id="definition">
       <h2>原则定义</h2>
-      <p class="page-lead">代码块常用来展示命令、配置和示例程序，但视觉上完整的代码不一定能被 AI Agent 准确识别和直接执行。需要明确语言、源码边界与可运行条件，便于 Agent 复制、执行和核对。</p>
-      <p class="page-lead">仅靠高亮样式或截图不足以传递含义；行号与操作控件应与可复制源码分离，并随环境变化保持说明同步。</p>
+      <p class="page-lead">代码块常用于展示命令、配置和示例程序。如果缺少明确的语言类型、代码范围或必要的上下文说明，AI Agent 可能难以准确理解代码的用途和执行条件。</p>
+      <p class="page-lead">建议通过明确的语言标识、代码边界及必要的文字说明组织代码内容，帮助 Agent 准确识别代码类型、理解代码用途及其适用场景。</p>
     </section>
 
     <section class="section" id="types">
@@ -1923,7 +1960,8 @@
 
       <div class="principle-example">
         <h3 class="fn-h3">命令代码块</h3>
-        <div class="an-stage">
+        <p class="fn-h3-desc">用于展示可在终端或命令行环境中执行的指令，常见于软件安装、环境配置、文件操作和任务执行等场景。</p>
+        <div class="an-stage" data-shot="code-block-2x.png"><button type="button" class="shot-dl" aria-label="下载 2×" title="下载 2×"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.5v7.2M8 9.7 5.4 7.1M8 9.7l2.6-2.6M3.2 12.8h9.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           <div class="ck-card code-chrome">
             <div class="code-face">
               <div class="code-face-inner">
@@ -1952,15 +1990,15 @@ ascend-dmi -a</p>
 
       <div class="principle-example">
         <h3 class="fn-h3">命令代码块</h3>
-        <p class="fn-h3-desc">语言须写成可见文字或围栏标识；行号与复制等控件仅作界面展示，不得混入可复制源码。</p>
+        <p class="fn-h3-desc">命令代码块通常由语言标识、命令内容及必要的上下文说明构成。涉及执行结果时，还可配套呈现预期输出，明确命令与执行结果之间的对应关系。</p>
         <div class="reach-col reach-theme ppt-anchor ppt-anchor--block">
           <div class="llms-anno" aria-label="命令代码块标注">
-            <div class="an-stage">
+            <div class="an-stage" data-shot="code-block-anatomy-2x.png"><button type="button" class="shot-dl" aria-label="下载 2×" title="下载 2×"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.5v7.2M8 9.7 5.4 7.1M8 9.7l2.6-2.6M3.2 12.8h9.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
               <div class="ck-card code-chrome">
                 <div class="code-face">
                   <div class="code-face-inner">
                     <div class="code-face-lang llms-row">
-                      <span class="llms-pin llms-pin--left" aria-hidden="true"><span class="anno-cap">语言</span><span class="anno-num">1</span><span class="anno-leader"></span><span class="anno-tip"></span></span>
+                      <span class="llms-pin llms-pin--left" aria-hidden="true"><span class="anno-cap">语言标识</span><span class="anno-num">1</span><span class="anno-leader"></span><span class="anno-tip"></span></span>
                       <span>Bash</span>
                       <span class="code-face-acts" aria-hidden="true">
                         <button type="button" class="code-face-act" aria-label="复制" tabindex="-1">
@@ -1975,15 +2013,15 @@ ascend-dmi -a</p>
 ascend-dmi -a</p>
                   </div>
                 </div>
-                <span class="llms-pin llms-pin--right llms-pin--src" aria-hidden="true"><span class="anno-tip"></span><span class="anno-leader"></span><span class="anno-num">2</span><span class="anno-cap">源码</span></span>
+                <span class="llms-pin llms-pin--right llms-pin--src" aria-hidden="true"><span class="anno-tip"></span><span class="anno-leader"></span><span class="anno-num">2</span><span class="anno-cap">源码内容</span></span>
               </div>
             </div>
             <div class="anno-rule-groups">
               <div class="anno-rule-group">
                 <h4 class="fn-h4">视觉规则</h4>
                 <ol class="llms-anno-legend">
-                  <li><span class="anno-num">1</span><span><strong>语言</strong><span class="anno-desc">块顶写出语言名（如 Bash）；不以高亮样式代替语言标识。</span></span></li>
-                  <li><span class="anno-num">2</span><span><strong>源码</strong><span class="anno-desc">可复制正文仅为命令/程序本身；行号与复制等控件不进入复制结果。</span></span></li>
+                  <li><span class="anno-num">1</span><span><strong>语言标识</strong><span class="anno-desc">在代码块顶部提供可见的语言名称，或通过代码围栏标识语言类型，不以语法高亮样式代替语言标注。</span></span></li>
+                  <li><span class="anno-num">2</span><span><strong>源码内容</strong><span class="anno-desc">代码正文应以文本形式呈现，不应仅通过图片或截图展示。复制代码时，应仅包含命令或程序源码，不混入行号、复制按钮等界面元素。</span></span></li>
                 </ol>
               </div>
             </div>
@@ -1994,15 +2032,15 @@ ascend-dmi -a</p>
 
     <section class="section" id="usage">
       <h2>适用边界</h2>
-      <p class="page-lead">代码截图或图片不能替代可复制的源码文本；高亮样式也不能替代语言标注。</p>
-      <p class="page-lead">应区分可执行源码、伪代码和省略片段；必要时说明前置条件、占位符及省略内容。</p>
-      <p class="page-lead">预期输出应与实际执行结果一致；代码或运行环境变化时，同步更新相关说明和验证结果。</p>
+      <p class="page-lead">代码截图或图片不能替代可读取、可复制的源码文本；语法高亮也不能替代明确的语言标注。</p>
+      <p class="page-lead">应区分可执行源码、伪代码与省略片段，并根据实际情况说明运行前置条件、占位符及省略内容，避免将示意性代码误认为可直接执行的完整代码。</p>
     </section>
   </main>
 </div>
 
 <script src="assets/js/site-config.js"></script>
-<script src="assets/js/site-init.js?v=20261211a"></script>
-<script src="assets/js/module-sidebar.js?v=20261211a"></script>
+<script src="assets/js/site-init.js?v=20261224c"></script>
+<script src="assets/js/module-sidebar.js?v=20261224f"></script>
+<script src="assets/js/shot-2x.js?v=20261223a"></script>
 </body>
 </html>

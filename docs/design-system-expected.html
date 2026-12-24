@@ -152,7 +152,13 @@
   #usage > p.page-lead + p.page-lead { margin-top: 0; }
   #definition > p.page-lead + p.page-lead { margin-bottom: 0; }
   #usage > p.page-lead + p.page-lead:last-child { margin-bottom: 0; }
+  #usage .page-lead a {
+    color: var(--color-primary);
+    text-decoration: none;
+  }
+  #usage .page-lead a:hover { text-decoration: underline; }
   #types .principle-example > .fn-h3 + .an-stage,
+  #types .principle-example > .fn-h3-desc + .an-stage,
   #anatomy .principle-example > .fn-h3-desc + .ppt-anchor { margin-top: var(--space-stack, 16px); }
   :is(#types, #anatomy) .an-stage {
     margin: 0;
@@ -167,7 +173,7 @@
   .ck-card {
     background: #fff;
     border: 1px solid var(--color-border);
-    border-radius: 8px;
+    border-radius: 12px;
     box-sizing: border-box;
   }
 
@@ -229,7 +235,7 @@
     padding: 10px 12px;
     background: #fafafa;
     border: 1px solid var(--color-border);
-    border-radius: 8px;
+    border-radius: 12px;
   }
   .section .ig-code p { margin: 0 !important; }
   .ig-code-lang {
@@ -341,7 +347,7 @@
     padding: 10px 12px;
     background: #fafafa;
     border: 1px solid var(--color-border);
-    border-radius: 8px;
+    border-radius: 12px;
   }
   .exp-pair-block + .exp-pair-block { margin-top: 8px; }
   .exp-pair-lang {
@@ -557,6 +563,43 @@
       margin: 0 0 24px;
     }
   }
+
+  .shot-dl {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 20;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid var(--color-border, #dcdcdc);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--color-text);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    cursor: pointer;
+    box-sizing: border-box;
+    line-height: 0;
+  }
+  .shot-dl svg {
+    display: block;
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+  }
+  .shot-dl:hover { background: var(--color-bg, #f5f6f8); }
+  .shot-dl:disabled { opacity: 0.65; cursor: wait; }
+  :is(#types, #anatomy) .an-stage[data-shot] {
+    position: relative;
+    cursor: pointer;
+  }
+  :is(#types, #anatomy) .an-stage:hover > .shot-dl,
+  :is(#types, #anatomy) .an-stage:focus-within > .shot-dl { display: inline-flex; }
+  :is(#types, #anatomy) .an-stage.is-shot-exporting > .shot-dl { display: none !important; }
+
 </style>
 </head>
 <body class="inner-page agent-entry-page" data-module="design-system" data-page="ds-expected" data-no-surface-tabs>
@@ -588,16 +631,17 @@
 
     <section class="section" id="definition">
       <h2>原则定义</h2>
-      <p class="page-lead">AI Agent 需要根据状态、日志、命令输出或验证结果判断操作是否完成。若步骤缺少操作对象与动作，或只写「运行正常」「确认成功」却无可核对依据，Agent 就难以复现并确认结果。</p>
-      <p class="page-lead">每步写清操作对象、操作动作与预期结果，并为关键操作提供可读取、可核对的结果依据。执行命令不等于执行成功；文档中的输出示例用于说明如何核对，不代表当前环境已执行成功。</p>
+      <p class="page-lead">任务执行不仅需要明确操作过程，还应提供判断执行结果的依据。如果文档只描述操作步骤，缺少预期结果与验证标准，AI Agent 就难以判断任务是否完成，以及执行结果是否符合预期。</p>
+      <p class="page-lead">建议在描述操作过程的同时，明确预期结果与验证依据，使任务的执行过程和完成状态均可被识别与核对。</p>
     </section>
 
     <section class="section" id="types">
       <h2>组件类型</h2>
 
       <div class="principle-example">
-        <h3 class="fn-h3">步骤旁预期 <a class="fn-h3-link" href="https://www.hiascend.com/document/detail/zh/MindSpeed/2600/Core/MindSpeed_Core/docs/zh/user-guide/install_guide.md" target="_blank" rel="noopener">查看示例来源</a></h3>
-        <div class="an-stage">
+        <h3 class="fn-h3">步骤预期结果 <a class="fn-h3-link" href="https://www.hiascend.com/document/detail/zh/MindSpeed/2600/Core/MindSpeed_Core/docs/zh/user-guide/install_guide.md" target="_blank" rel="noopener">查看示例来源</a></h3>
+        <p class="fn-h3-desc">步骤预期结果用于在操作步骤中写明做完后应看到的状态或结果，便于核对步骤是否完成。</p>
+        <div class="an-stage" data-shot="expected-step-2x.png"><button type="button" class="shot-dl" aria-label="下载 2×" title="下载 2×"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.5v7.2M8 9.7 5.4 7.1M8 9.7l2.6-2.6M3.2 12.8h9.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           <div class="ck-card exp-step-chrome">
             <div class="ig-doc">
               <div class="ig-step">
@@ -640,8 +684,9 @@
       </div>
 
       <div class="principle-example">
-        <h3 class="fn-h3">命令与输出成对</h3>
-        <div class="an-stage">
+        <h3 class="fn-h3">命令预期输出</h3>
+        <p class="fn-h3-desc">命令预期输出用于把执行命令与对应的预期输出成对展示，便于对照命令是否执行成功。常见于环境准备、安装验证和排障步骤。</p>
+        <div class="an-stage" data-shot="expected-cmd-2x.png"><button type="button" class="shot-dl" aria-label="下载 2×" title="下载 2×"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.5v7.2M8 9.7 5.4 7.1M8 9.7l2.6-2.6M3.2 12.8h9.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           <div class="ck-card exp-pair-chrome">
             <p class="exp-pair-h">环境准备</p>
             <span class="exp-pair-skel" aria-hidden="true"><i style="width:92%"></i><i style="width:64%"></i></span>
@@ -683,13 +728,13 @@
       <h2>元素拆解</h2>
 
       <div class="principle-example">
-        <h3 class="fn-h3">步骤旁预期</h3>
-        <p class="fn-h3-desc">关键步骤旁写清可执行动作与可核对的预期结果，勿只用「确认成功」。</p>
+        <h3 class="fn-h3">步骤预期结果</h3>
+        <p class="fn-h3-desc">由操作动作和预期结果组成。操作动作明确要执行的内容，预期结果说明操作完成后应呈现的状态。</p>
         <div class="reach-col reach-theme ppt-anchor ppt-anchor--block">
           <div class="llms-anno" aria-label="步骤旁预期标注">
-            <div class="an-stage">
+            <div class="an-stage" data-shot="expected-step-anatomy-2x.png"><button type="button" class="shot-dl" aria-label="下载 2×" title="下载 2×"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.5v7.2M8 9.7 5.4 7.1M8 9.7l2.6-2.6M3.2 12.8h9.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
               <div class="ck-card exp-step-chrome">
-                <span class="llms-pin llms-pin--right llms-pin--action" aria-hidden="true"><span class="anno-leader"></span><span class="anno-num">1</span><span class="anno-cap">动作</span></span>
+                <span class="llms-pin llms-pin--right llms-pin--action" aria-hidden="true"><span class="anno-leader"></span><span class="anno-num">1</span><span class="anno-cap">操作动作</span></span>
                 <span class="llms-pin llms-pin--left llms-pin--expect" aria-hidden="true"><span class="anno-cap">预期结果</span><span class="anno-num">2</span><span class="anno-leader"></span></span>
                 <div class="ig-doc">
                   <div class="ig-step">
@@ -733,8 +778,8 @@
               <div class="anno-rule-group">
                 <h4 class="fn-h4">视觉规则</h4>
                 <ol class="llms-anno-legend">
-                  <li><span class="anno-num">1</span><span><strong>动作</strong><span class="anno-desc">可执行动作（命令或明确操作），勿「按需完成」「运行相应命令」。</span></span></li>
-                  <li><span class="anno-num">2</span><span><strong>预期结果</strong><span class="anno-desc">可观察状态、字段、输出或退出条件；写在该步骤旁，勿「确认成功」「运行正常」。</span></span></li>
+                  <li><span class="anno-num">1</span><span><strong>操作动作</strong><span class="anno-desc">使用明确、可执行的动作描述，或提供对应命令，避免「按需完成」「运行相应命令」等模糊表述。</span></span></li>
+                  <li><span class="anno-num">2</span><span><strong>预期结果</strong><span class="anno-desc">描述可观察、可核对的状态、字段或输出，并紧邻对应步骤呈现，避免仅使用「确认成功」「运行正常」等笼统描述。</span></span></li>
                 </ol>
               </div>
             </div>
@@ -743,11 +788,11 @@
       </div>
 
       <div class="principle-example">
-        <h3 class="fn-h3">命令与输出成对</h3>
-        <p class="fn-h3-desc">命令、预期输出与判断标准成对出现；输出示例须标明为预期，不代表当前环境已执行成功。</p>
+        <h3 class="fn-h3">命令预期输出</h3>
+        <p class="fn-h3-desc">由可执行命令和预期输出构成，预期输出用于说明命令执行后应呈现的结果，并提供判断依据。</p>
         <div class="reach-col reach-theme ppt-anchor ppt-anchor--block">
           <div class="llms-anno" aria-label="命令与输出成对标注">
-            <div class="an-stage">
+            <div class="an-stage" data-shot="expected-cmd-anatomy-2x.png"><button type="button" class="shot-dl" aria-label="下载 2×" title="下载 2×"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.5v7.2M8 9.7 5.4 7.1M8 9.7l2.6-2.6M3.2 12.8h9.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
               <div class="ck-card exp-pair-chrome">
                 <span class="llms-pin llms-pin--right llms-pin--cmd" aria-hidden="true"><span class="anno-leader"></span><span class="anno-num">1</span><span class="anno-cap">命令</span></span>
                 <span class="llms-pin llms-pin--left llms-pin--output" aria-hidden="true"><span class="anno-cap">预期输出</span><span class="anno-num">2</span><span class="anno-leader"></span></span>
@@ -788,8 +833,8 @@
               <div class="anno-rule-group">
                 <h4 class="fn-h4">视觉规则</h4>
                 <ol class="llms-anno-legend">
-                  <li><span class="anno-num">1</span><span><strong>命令</strong><span class="anno-desc">给出可执行命令；执行命令不等于执行成功。</span></span></li>
-                  <li><span class="anno-num">2</span><span><strong>预期输出</strong><span class="anno-desc">与命令成对展示，标明为预期，并给出判断标准（如版本应为 3.16.0）。</span></span></li>
+                  <li><span class="anno-num">1</span><span><strong>命令</strong><span class="anno-desc">提供可执行的完整命令，明确操作内容。</span></span></li>
+                  <li><span class="anno-num">2</span><span><strong>预期输出</strong><span class="anno-desc">与对应命令成对展示，并明确标注为预期输出；提供具体的版本、字段或关键内容作为判断标准，避免将示例输出误认为实际执行结果。</span></span></li>
                 </ol>
               </div>
             </div>
@@ -800,14 +845,15 @@
 
     <section class="section" id="usage">
       <h2>适用边界</h2>
-      <p class="page-lead">适用于安装、配置、命令执行等操作类文档：Agent 需要复现步骤并判断任务是否完成。本原则聚焦每步三要素与结果是否可核对；失败态处理见「失败状态可处理」，章节切块见「页内结构模式化」。</p>
-      <p class="page-lead">预期结果应具体可验证，避免「正常」「无问题」等模糊表述；不得把预期结果当作实际执行结果。简单操作可用明确状态或简短输出，不必堆砌冗长日志。</p>
+      <p class="page-lead">适用于安装、配置、环境准备等需要核对操作是否完成的文档。</p>
+      <p class="page-lead">简单操作可用简短状态或少量输出，不必贴出完整日志。失败处理见「失败状态可处理」，单篇如何划分信息块见<a href="design-system-structure-pattern.html">页内结构模式化</a>。</p>
     </section>
   </main>
 </div>
 
 <script src="assets/js/site-config.js"></script>
-<script src="assets/js/site-init.js?v=20261211a"></script>
-<script src="assets/js/module-sidebar.js?v=20261211a"></script>
+<script src="assets/js/site-init.js?v=20261224c"></script>
+<script src="assets/js/module-sidebar.js?v=20261224f"></script>
+<script src="assets/js/shot-2x.js?v=20261223a"></script>
 </body>
 </html>

@@ -261,6 +261,7 @@
       DESIGN_UCD_PAGES[file === "design-system.html" ? "design-system-ucd.html" : file.replace("design-system-", "design-system-ucd-")] = 1;
     });
     [
+      "design-system-ucd-principles.html",
       "design-system-ucd-robots.html",
       "design-system-ucd-llms.html",
       "design-system-ucd-sitemap.html",
