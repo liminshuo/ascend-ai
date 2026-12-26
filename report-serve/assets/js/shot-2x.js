@@ -1181,6 +1181,311 @@
     for (var j = 0; j < sc.length && j < dc.length; j++) inlineTree(sc[j], dc[j]);
   }
 
+  var SHOT_DL_SVG =
+    '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.5v7.2M8 9.7 5.4 7.1M8 9.7l2.6-2.6M3.2 12.8h9.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  function captureDsSkel(skel, btn) {
+    skel.classList.add("is-shot-exporting");
+    if (btn) btn.disabled = true;
+    var kind = skel.getAttribute("data-kind") || "skel";
+    var name = kind + "-2x.png";
+    var done = function (canvas) {
+      downloadCanvas(canvas, name);
+    };
+    var fail = function () {
+      if (btn) btn.title = "导出失败";
+      setTimeout(function () {
+        if (btn) btn.title = "下载 2×";
+      }, 1600);
+    };
+    var finish = function () {
+      skel.classList.remove("is-shot-exporting");
+      if (btn) btn.disabled = false;
+    };
+    requestAnimationFrame(function () {
+      captureDsSkelExact(skel).then(done, fail).then(finish, finish);
+    });
+  }
+
+  function parseCssLen(v, ref) {
+    v = String(v == null ? "" : v).trim();
+    if (!v || v === "auto") return 0;
+    if (v.charAt(v.length - 1) === "%") return (parseFloat(v) / 100) * (ref || 0);
+    return parseFloat(v) || 0;
+  }
+
+  function cssOpaque(color) {
+    if (!color || color === "transparent") return false;
+    var m = /rgba?\(\s*[\d.]+\s*,\s*[\d.]+\s*,\s*[\d.]+(?:\s*,\s*([\d.]+))?/.exec(color);
+    if (m && m[1] != null && Number(m[1]) <= 0.01) return false;
+    return color !== "rgba(0, 0, 0, 0)";
+  }
+
+  function roundRectPath(ctx, x, y, w, h, radii) {
+    var tl = Math.max(0, radii[0]);
+    var tr = Math.max(0, radii[1]);
+    var br = Math.max(0, radii[2]);
+    var bl = Math.max(0, radii[3]);
+    var hx = w / 2;
+    var hy = h / 2;
+    tl = Math.min(tl, hx, hy);
+    tr = Math.min(tr, hx, hy);
+    br = Math.min(br, hx, hy);
+    bl = Math.min(bl, hx, hy);
+    ctx.beginPath();
+    ctx.moveTo(x + tl, y);
+    ctx.lineTo(x + w - tr, y);
+    if (tr) ctx.quadraticCurveTo(x + w, y, x + w, y + tr);
+    else ctx.lineTo(x + w, y);
+    ctx.lineTo(x + w, y + h - br);
+    if (br) ctx.quadraticCurveTo(x + w, y + h, x + w - br, y + h);
+    else ctx.lineTo(x + w, y + h);
+    ctx.lineTo(x + bl, y + h);
+    if (bl) ctx.quadraticCurveTo(x, y + h, x, y + h - bl);
+    else ctx.lineTo(x, y + h);
+    ctx.lineTo(x, y + tl);
+    if (tl) ctx.quadraticCurveTo(x, y, x + tl, y);
+    else ctx.lineTo(x, y);
+    ctx.closePath();
+  }
+
+  function boxRadii(cs, w, h) {
+    return [
+      parseCssLen(cs.borderTopLeftRadius, Math.min(w, h)),
+      parseCssLen(cs.borderTopRightRadius, Math.min(w, h)),
+      parseCssLen(cs.borderBottomRightRadius, Math.min(w, h)),
+      parseCssLen(cs.borderBottomLeftRadius, Math.min(w, h)),
+    ];
+  }
+
+  function parseShadows(raw) {
+    if (!raw || raw === "none") return [];
+    var out = [];
+    var re =
+      /(inset\s+)?(rgba?\([^)]+\)|hsla?\([^)]+\)|#[0-9a-fA-F]{3,8})\s+(-?[\d.]+)px\s+(-?[\d.]+)px\s+(-?[\d.]+)px\s+(-?[\d.]+)px/g;
+    var m;
+    while ((m = re.exec(raw))) {
+      out.push({
+        inset: !!m[1],
+        color: m[2],
+        x: parseFloat(m[3]),
+        y: parseFloat(m[4]),
+        blur: parseFloat(m[5]),
+        spread: parseFloat(m[6]),
+      });
+    }
+    return out;
+  }
+
+  function parsePolygon(clip, w, h) {
+    var m = /^polygon\((.+)\)$/i.exec(String(clip || "").trim());
+    if (!m) return null;
+    return m[1].split(",").map(function (pt) {
+      var parts = pt.trim().split(/\s+/);
+      return [parseCssLen(parts[0], w), parseCssLen(parts[1], h)];
+    });
+  }
+
+  function parseMatrix(tf) {
+    if (!tf || tf === "none") return null;
+    var m = /^matrix\((.+)\)$/.exec(tf);
+    if (!m) return null;
+    return m[1].split(",").map(function (n) {
+      return parseFloat(n.trim());
+    });
+  }
+
+  function paintCssBox(ctx, x, y, cs, isPseudo) {
+    var w = parseCssLen(cs.width);
+    var h = parseCssLen(cs.height);
+    var bTop = parseCssLen(cs.borderTopWidth);
+    var bRight = parseCssLen(cs.borderRightWidth);
+    var bBottom = parseCssLen(cs.borderBottomWidth);
+    var bLeft = parseCssLen(cs.borderLeftWidth);
+    if (isPseudo) {
+      var content = cs.content;
+      if (!content || content === "none") return;
+    }
+    if (w <= 0 && h <= 0 && bTop + bRight + bBottom + bLeft <= 0) return;
+    var rad = boxRadii(cs, w, h);
+    var shadows = parseShadows(cs.boxShadow);
+    var opacity = parseFloat(cs.opacity);
+    if (isNaN(opacity)) opacity = 1;
+    ctx.save();
+    ctx.globalAlpha *= opacity;
+    var mx = parseMatrix(cs.transform);
+    if (mx) {
+      ctx.translate(x + w / 2, y + h / 2);
+      ctx.transform(mx[0], mx[1], mx[2], mx[3], mx[4], mx[5]);
+      ctx.translate(-(x + w / 2), -(y + h / 2));
+    }
+    shadows.forEach(function (sh) {
+      if (sh.inset) return;
+      roundRectPath(
+        ctx,
+        x + sh.x - sh.spread,
+        y + sh.y - sh.spread,
+        w + sh.spread * 2,
+        h + sh.spread * 2,
+        rad
+      );
+      ctx.fillStyle = sh.color;
+      ctx.fill();
+    });
+    var clipPts = parsePolygon(cs.clipPath, w, h);
+    if (clipPts && clipPts.length) {
+      ctx.beginPath();
+      ctx.moveTo(x + clipPts[0][0], y + clipPts[0][1]);
+      for (var i = 1; i < clipPts.length; i++) ctx.lineTo(x + clipPts[i][0], y + clipPts[i][1]);
+      ctx.closePath();
+      ctx.clip();
+    }
+    if (cssOpaque(cs.backgroundColor) && w > 0 && h > 0) {
+      roundRectPath(ctx, x, y, w, h, rad);
+      ctx.fillStyle = cs.backgroundColor;
+      ctx.fill();
+    }
+    shadows.forEach(function (sh) {
+      if (!sh.inset || sh.blur) return;
+      ctx.save();
+      roundRectPath(ctx, x, y, w, h, rad);
+      ctx.clip();
+      ctx.fillStyle = sh.color;
+      if (sh.y > 0 && Math.abs(sh.x) < 0.5) ctx.fillRect(x, y, w, sh.y);
+      else if (sh.x > 0 && Math.abs(sh.y) < 0.5) ctx.fillRect(x, y, sh.x, h);
+      else {
+        roundRectPath(ctx, x + sh.x, y + sh.y, w, h, rad);
+        ctx.fill();
+      }
+      ctx.restore();
+    });
+    var sides = [
+      ["Top", 0, 0, w, 0, bTop, cs.borderTopColor, cs.borderTopStyle],
+      ["Right", w, 0, w, h, bRight, cs.borderRightColor, cs.borderRightStyle],
+      ["Bottom", w, h, 0, h, bBottom, cs.borderBottomColor, cs.borderBottomStyle],
+      ["Left", 0, h, 0, 0, bLeft, cs.borderLeftColor, cs.borderLeftStyle],
+    ];
+    var triangle =
+      !cssOpaque(cs.backgroundColor) &&
+      ((bLeft > 0 && bTop > 0 && bBottom > 0 && bRight <= 0) ||
+        (bTop > 0 && bRight > 0 && bLeft <= 0 && bBottom <= 0));
+    if (triangle && bLeft > 0 && bRight <= 0) {
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + bLeft, y + bTop);
+      ctx.lineTo(x, y + h);
+      ctx.closePath();
+      ctx.fillStyle = cs.borderLeftColor;
+      ctx.fill();
+    } else if (!cssOpaque(cs.backgroundColor) && bRight > 0 && bBottom > 0 && bTop <= 0 && bLeft <= 0) {
+      ctx.save();
+      ctx.strokeStyle = cs.borderRightColor;
+      ctx.lineWidth = bRight;
+      ctx.lineCap = "square";
+      ctx.beginPath();
+      ctx.moveTo(x + w - bRight / 2, y);
+      ctx.lineTo(x + w - bRight / 2, y + h);
+      ctx.stroke();
+      ctx.strokeStyle = cs.borderBottomColor;
+      ctx.lineWidth = bBottom;
+      ctx.beginPath();
+      ctx.moveTo(x, y + h - bBottom / 2);
+      ctx.lineTo(x + w, y + h - bBottom / 2);
+      ctx.stroke();
+      ctx.restore();
+    } else {
+      sides.forEach(function (s) {
+        if (s[5] <= 0 || String(s[7]).indexOf("solid") === -1 || !cssOpaque(s[6])) return;
+        ctx.strokeStyle = s[6];
+        ctx.lineWidth = s[5];
+        ctx.beginPath();
+        ctx.moveTo(x + s[1], y + s[2]);
+        ctx.lineTo(x + s[3], y + s[4]);
+        ctx.stroke();
+      });
+    }
+    ctx.restore();
+  }
+
+  function fillSkelStripes(ctx, w, h) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, w, h);
+    ctx.clip();
+    ctx.translate(w / 2, h / 2);
+    ctx.rotate((-32 * Math.PI) / 180);
+    var span = Math.sqrt(w * w + h * h) + 44;
+    var y = -span / 2;
+    var i = 0;
+    while (y < span / 2) {
+      ctx.fillStyle = i % 2 === 0 ? "#f8fafc" : "#eef3fb";
+      ctx.fillRect(-span / 2, y, span, 11);
+      y += 11;
+      i += 1;
+    }
+    ctx.restore();
+  }
+
+  function captureDsSkelExact(el) {
+    return new Promise(function (resolve, reject) {
+      try {
+        var r = el.getBoundingClientRect();
+        var w = Math.max(1, Math.round(r.width));
+        var h = Math.max(1, Math.round(r.height));
+        var canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(w * SCALE));
+        canvas.height = Math.max(1, Math.round(h * SCALE));
+        var ctx = canvas.getContext("2d");
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
+        fillSkelStripes(ctx, w, h);
+        var glyph = el.querySelector(".ds-glyph");
+        if (glyph) {
+          var gr = glyph.getBoundingClientRect();
+          var gx = gr.left - r.left;
+          var gy = gr.top - r.top;
+          var gcs = getComputedStyle(glyph);
+          var gw = parseCssLen(gcs.width);
+          var gh = parseCssLen(gcs.height);
+          paintCssBox(ctx, gx, gy, gcs, false);
+          ctx.save();
+          if (gcs.overflow === "hidden") {
+            roundRectPath(ctx, gx, gy, gw, gh, boxRadii(gcs, gw, gh));
+            ctx.clip();
+          }
+          ["::before", "::after"].forEach(function (pseudo) {
+            var pcs = getComputedStyle(glyph, pseudo);
+            var px = gx + parseCssLen(pcs.left);
+            var py = gy + parseCssLen(pcs.top);
+            paintCssBox(ctx, px, py, pcs, true);
+          });
+          ctx.restore();
+        }
+        if (!canvasClean(canvas)) {
+          reject(new Error("shot-tainted"));
+          return;
+        }
+        resolve(canvas);
+      } catch (err) {
+        reject(err);
+      }
+    });
+  }
+
+  function ensureDsSkelButtons() {
+    document.querySelectorAll(".ds-catalog .ds-skel[data-kind]").forEach(function (skel) {
+      if (skel.querySelector(".shot-dl")) return;
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "shot-dl";
+      btn.setAttribute("aria-label", "下载 2×");
+      btn.title = "下载 2×";
+      btn.innerHTML = SHOT_DL_SVG;
+      skel.appendChild(btn);
+    });
+  }
+
   function captureExact(el) {
     return new Promise(function (resolve, reject) {
       if (el.querySelector(".reach-chart, .rc-wires, .file-sample, .llms-pin, .shot-code")) {
@@ -1357,6 +1662,11 @@
     if (dl) {
       e.preventDefault();
       e.stopPropagation();
+      var skel = dl.closest(".ds-skel[data-kind]");
+      if (skel) {
+        captureDsSkel(skel, dl);
+        return;
+      }
       var stage = dl.closest(STAGE_SEL);
       if (stage) captureStage(stage, dl);
       return;
@@ -1394,4 +1704,11 @@
   window.__shotPaintStage = function (stage) {
     return paintChromeStage(stage, new Map());
   };
+  window.__shotDsSkel = captureDsSkelExact;
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", ensureDsSkelButtons);
+  } else {
+    ensureDsSkelButtons();
+  }
 })();
