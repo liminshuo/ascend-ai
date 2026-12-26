@@ -1408,20 +1408,23 @@
   }
 
   function fillSkelStripes(ctx, w, h) {
+    var rad = (-32 * Math.PI) / 180;
+    var dx = Math.sin(rad);
+    var dy = -Math.cos(rad);
+    var half = (Math.abs(w * dx) + Math.abs(h * dy)) / 2;
+    var span = Math.sqrt(w * w + h * h) + 22;
     ctx.save();
-    ctx.beginPath();
-    ctx.rect(0, 0, w, h);
-    ctx.clip();
     ctx.translate(w / 2, h / 2);
-    ctx.rotate((-32 * Math.PI) / 180);
-    var span = Math.sqrt(w * w + h * h) + 44;
-    var y = -span / 2;
-    var i = 0;
-    while (y < span / 2) {
-      ctx.fillStyle = i % 2 === 0 ? "#f8fafc" : "#eef3fb";
-      ctx.fillRect(-span / 2, y, span, 11);
-      y += 11;
-      i += 1;
+    ctx.rotate(Math.atan2(dy, dx));
+    ctx.fillStyle = "#f8fafc";
+    ctx.fillRect(-span, -span, span * 2, span * 2);
+    var x0 = half;
+    var x = x0 + 11;
+    while (x > -half - 22) x -= 22;
+    ctx.fillStyle = "#eef3fb";
+    while (x < half + 22) {
+      ctx.fillRect(x - 0.5, -span, 12, span * 2);
+      x += 22;
     }
     ctx.restore();
   }
@@ -1481,23 +1484,145 @@
     ctx.restore();
   }
 
-  function captureDsSkelExact(el) {
+  function copyComputedStyle(src, dst, pseudo) {
+    var cs = pseudo ? getComputedStyle(src, pseudo) : getComputedStyle(src);
+    var css = "";
+    for (var i = 0; i < cs.length; i++) {
+      var p = cs[i];
+      css += p + ":" + cs.getPropertyValue(p) + ";";
+    }
+    dst.style.cssText = css;
+  }
+
+  function materializePseudos(src, dst) {
+    ["::before", "::after"].forEach(function (pseudo) {
+      var cs = getComputedStyle(src, pseudo);
+      if (!cs.content || cs.content === "none") return;
+      var node = document.createElement("span");
+      copyComputedStyle(src, node, pseudo);
+      node.style.setProperty("content", "none", "important");
+      node.style.setProperty("pointer-events", "none", "important");
+      if (pseudo === "::before") dst.insertBefore(node, dst.firstChild);
+      else dst.appendChild(node);
+    });
+  }
+
+  function materializeSkel(src) {
+    var dst = src.cloneNode(false);
+    copyComputedStyle(src, dst);
+    materializePseudos(src, dst);
+    var kids = src.children;
+    for (var i = 0; i < kids.length; i++) {
+      if (kids[i].classList.contains("shot-dl")) continue;
+      dst.appendChild(materializeSkel(kids[i]));
+    }
+    return dst;
+  }
+
+  function captureDsSkelDom(el) {
     return new Promise(function (resolve, reject) {
-      try {
-        var r = el.getBoundingClientRect();
-        var w = Math.max(2, Math.round(r.width));
-        var h = Math.max(2, Math.round((w * 9) / 16));
+      var r = el.getBoundingClientRect();
+      var w = Math.max(1, Math.round(r.width));
+      var h = Math.max(1, Math.round(r.height));
+      var clone = materializeSkel(el);
+      clone.classList.remove("is-shot-exporting");
+      clone.style.setProperty("position", "relative", "important");
+      clone.style.setProperty("left", "0", "important");
+      clone.style.setProperty("top", "0", "important");
+      clone.style.setProperty("width", w + "px", "important");
+      clone.style.setProperty("height", h + "px", "important");
+      clone.style.setProperty("margin", "0", "important");
+      clone.style.setProperty("transform", "none", "important");
+      clone.style.setProperty("inset", "auto", "important");
+      var wrap = document.createElement("div");
+      wrap.setAttribute("xmlns", "http://www.w3.org/1999/xhtml");
+      wrap.style.cssText =
+        "width:" + w + "px;height:" + h + "px;margin:0;padding:0;background:transparent;overflow:hidden;position:relative;";
+      wrap.appendChild(clone);
+      var xhtml = new XMLSerializer().serializeToString(wrap);
+      var cw = w * SCALE;
+      var ch = h * SCALE;
+      var svg =
+        '<svg xmlns="http://www.w3.org/2000/svg" width="' +
+        cw +
+        '" height="' +
+        ch +
+        '" viewBox="0 0 ' +
+        w +
+        " " +
+        h +
+        '">' +
+        '<foreignObject x="0" y="0" width="' +
+        w +
+        '" height="' +
+        h +
+        '">' +
+        xhtml +
+        "</foreignObject></svg>";
+      var url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml;charset=utf-8" }));
+      var settled = false;
+      var img = new Image();
+      var timer = setTimeout(function () {
+        if (settled) return;
+        settled = true;
+        URL.revokeObjectURL(url);
+        reject(new Error("shot-timeout"));
+      }, 1800);
+      img.onload = function () {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
         var canvas = document.createElement("canvas");
-        canvas.width = w * SCALE;
-        canvas.height = h * SCALE;
+        canvas.width = cw;
+        canvas.height = ch;
         var ctx = canvas.getContext("2d");
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = "high";
-        ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
-        ctx.clearRect(0, 0, w, h);
-        var skelRad = 12;
+        ctx.drawImage(img, 0, 0, cw, ch);
+        URL.revokeObjectURL(url);
+        if (!canvasClean(canvas)) {
+          reject(new Error("shot-tainted"));
+          return;
+        }
+        resolve(canvas);
+      };
+      img.onerror = function () {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        URL.revokeObjectURL(url);
+        reject(new Error("shot"));
+      };
+      img.src = url;
+    });
+  }
+
+  function captureDsSkelExact(el) {
+    return captureDsSkelPainted(el);
+  }
+
+  function captureDsSkelPainted(el) {
+    return new Promise(function (resolve, reject) {
+      try {
+        var r = el.getBoundingClientRect();
+        var w = r.width;
+        var h = r.height;
+        if (w < 2 || h < 2) {
+          reject(new Error("shot-empty"));
+          return;
+        }
+        var canvas = document.createElement("canvas");
+        canvas.width = Math.max(2, Math.round(w * SCALE));
+        canvas.height = Math.max(2, Math.round(h * SCALE));
+        var ctx = canvas.getContext("2d");
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        ctx.setTransform(canvas.width / w, 0, 0, canvas.height / h, 0, 0);
+        ctx.fillStyle = "#f8fafc";
+        ctx.fillRect(0, 0, w, h);
+        var scs = getComputedStyle(el);
         ctx.save();
-        roundRectPath(ctx, 0, 0, w, h, [skelRad, skelRad, skelRad, skelRad]);
+        roundRectPath(ctx, 0, 0, w, h, boxRadii(scs, w, h));
         ctx.clip();
         fillSkelStripes(ctx, w, h);
         var glyph = el.querySelector(".ds-glyph");
@@ -1505,8 +1630,9 @@
           var gcs = getComputedStyle(glyph);
           var gw = parseCssLen(gcs.width);
           var gh = parseCssLen(gcs.height);
-          var gx = Math.round((w - gw) / 2);
-          var gy = Math.round((h - gh) / 2);
+          var gr = glyph.getBoundingClientRect();
+          var gx = gr.left - r.left;
+          var gy = gr.top - r.top;
           paintCssBox(ctx, gx, gy, gcs, false);
           ctx.save();
           if (gcs.overflow === "hidden") {
