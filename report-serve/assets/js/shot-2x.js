@@ -1426,15 +1426,70 @@
     ctx.restore();
   }
 
+  function borderBoxSize(cs) {
+    return {
+      w:
+        parseCssLen(cs.width) +
+        parseCssLen(cs.paddingLeft) +
+        parseCssLen(cs.paddingRight) +
+        parseCssLen(cs.borderLeftWidth) +
+        parseCssLen(cs.borderRightWidth),
+      h:
+        parseCssLen(cs.height) +
+        parseCssLen(cs.paddingTop) +
+        parseCssLen(cs.paddingBottom) +
+        parseCssLen(cs.borderTopWidth) +
+        parseCssLen(cs.borderBottomWidth),
+    };
+  }
+
+  function pseudoOrigin(gx, gy, gw, gh, pcs) {
+    var box = borderBoxSize(pcs);
+    var x;
+    var y;
+    if (pcs.left !== "auto" && pcs.left !== "") x = gx + parseCssLen(pcs.left);
+    else if (pcs.right !== "auto" && pcs.right !== "") x = gx + gw - parseCssLen(pcs.right) - box.w;
+    else x = gx;
+    if (pcs.top !== "auto" && pcs.top !== "") y = gy + parseCssLen(pcs.top);
+    else if (pcs.bottom !== "auto" && pcs.bottom !== "") y = gy + gh - parseCssLen(pcs.bottom) - box.h;
+    else y = gy;
+    return { x: x, y: y };
+  }
+
+  function paintMaskedStroke(ctx, gx, gy, kind) {
+    ctx.save();
+    ctx.strokeStyle = "#5b8def";
+    ctx.lineWidth = 8;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    if (kind === "robots") {
+      ctx.beginPath();
+      ctx.moveTo(gx + 18, gy + 28);
+      ctx.lineTo(gx + 25, gy + 35);
+      ctx.lineTo(gx + 38, gy + 20);
+      ctx.stroke();
+    } else if (kind === "time") {
+      ctx.beginPath();
+      ctx.moveTo(gx + 32, gy + 16);
+      ctx.lineTo(gx + 32, gy + 32);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(gx + 32, gy + 32);
+      ctx.lineTo(gx + 48, gy + 32);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
   function captureDsSkelExact(el) {
     return new Promise(function (resolve, reject) {
       try {
         var r = el.getBoundingClientRect();
-        var w = Math.max(1, Math.round(r.width));
-        var h = Math.max(1, Math.round(r.height));
+        var w = Math.max(2, Math.round(r.width));
+        var h = Math.max(2, Math.round((w * 9) / 16));
         var canvas = document.createElement("canvas");
-        canvas.width = Math.max(1, Math.round(w * SCALE));
-        canvas.height = Math.max(1, Math.round(h * SCALE));
+        canvas.width = w * SCALE;
+        canvas.height = h * SCALE;
         var ctx = canvas.getContext("2d");
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = "high";
@@ -1447,24 +1502,29 @@
         fillSkelStripes(ctx, w, h);
         var glyph = el.querySelector(".ds-glyph");
         if (glyph) {
-          var gr = glyph.getBoundingClientRect();
-          var gx = gr.left - r.left;
-          var gy = gr.top - r.top;
           var gcs = getComputedStyle(glyph);
           var gw = parseCssLen(gcs.width);
           var gh = parseCssLen(gcs.height);
+          var gx = Math.round((w - gw) / 2);
+          var gy = Math.round((h - gh) / 2);
           paintCssBox(ctx, gx, gy, gcs, false);
           ctx.save();
           if (gcs.overflow === "hidden") {
             roundRectPath(ctx, gx, gy, gw, gh, boxRadii(gcs, gw, gh));
             ctx.clip();
           }
-          ["::before", "::after"].forEach(function (pseudo) {
-            var pcs = getComputedStyle(glyph, pseudo);
-            var px = gx + parseCssLen(pcs.left);
-            var py = gy + parseCssLen(pcs.top);
-            paintCssBox(ctx, px, py, pcs, true);
-          });
+          var kind = el.getAttribute("data-kind");
+          if (kind === "robots" || kind === "time") {
+            paintMaskedStroke(ctx, gx, gy, kind);
+          } else {
+            ["::before", "::after"].forEach(function (pseudo) {
+              var pcs = getComputedStyle(glyph, pseudo);
+              var origin = pseudoOrigin(gx, gy, gw, gh, pcs);
+              var cx = origin.x + parseCssLen(pcs.borderLeftWidth) + parseCssLen(pcs.paddingLeft);
+              var cy = origin.y + parseCssLen(pcs.borderTopWidth) + parseCssLen(pcs.paddingTop);
+              paintCssBox(ctx, cx, cy, pcs, true);
+            });
+          }
           ctx.restore();
         }
         ctx.restore();
