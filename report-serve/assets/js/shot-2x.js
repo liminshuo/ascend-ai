@@ -1221,18 +1221,53 @@
     return color !== "rgba(0, 0, 0, 0)";
   }
 
-  function roundRectPath(ctx, x, y, w, h, radii) {
-    var tl = Math.max(0, radii[0]);
-    var tr = Math.max(0, radii[1]);
-    var br = Math.max(0, radii[2]);
-    var bl = Math.max(0, radii[3]);
-    var hx = w / 2;
-    var hy = h / 2;
-    tl = Math.min(tl, hx, hy);
-    tr = Math.min(tr, hx, hy);
-    br = Math.min(br, hx, hy);
-    bl = Math.min(bl, hx, hy);
-    ctx.beginPath();
+  function asElliptic(radii) {
+    return [0, 1, 2, 3].map(function (i) {
+      var r = radii[i];
+      if (Array.isArray(r)) return [Math.max(0, r[0] || 0), Math.max(0, r[1] || 0)];
+      r = Math.max(0, r || 0);
+      return [r, r];
+    });
+  }
+
+  function clampRadii(w, h, radii) {
+    var r = asElliptic(radii);
+    var f = 1;
+    var top = r[0][0] + r[1][0];
+    var bottom = r[3][0] + r[2][0];
+    var left = r[0][1] + r[3][1];
+    var right = r[1][1] + r[2][1];
+    if (top > w) f = Math.min(f, w / top);
+    if (bottom > w) f = Math.min(f, w / bottom);
+    if (left > h) f = Math.min(f, h / left);
+    if (right > h) f = Math.min(f, h / right);
+    if (f < 1) {
+      for (var i = 0; i < 4; i++) {
+        r[i][0] *= f;
+        r[i][1] *= f;
+      }
+    }
+    return r;
+  }
+
+  function addRoundRect(ctx, x, y, w, h, radii) {
+    var r = clampRadii(w, h, radii);
+    if (typeof ctx.roundRect === "function") {
+      ctx.roundRect(
+        x,
+        y,
+        w,
+        h,
+        r.map(function (p) {
+          return { x: p[0], y: p[1] };
+        })
+      );
+      return;
+    }
+    var tl = (r[0][0] + r[0][1]) / 2;
+    var tr = (r[1][0] + r[1][1]) / 2;
+    var br = (r[2][0] + r[2][1]) / 2;
+    var bl = (r[3][0] + r[3][1]) / 2;
     ctx.moveTo(x + tl, y);
     ctx.lineTo(x + w - tr, y);
     if (tr) ctx.quadraticCurveTo(x + w, y, x + w, y + tr);
@@ -1247,6 +1282,30 @@
     if (tl) ctx.quadraticCurveTo(x, y, x + tl, y);
     else ctx.lineTo(x, y);
     ctx.closePath();
+  }
+
+  function roundRectPath(ctx, x, y, w, h, radii) {
+    ctx.beginPath();
+    addRoundRect(ctx, x, y, w, h, radii);
+  }
+
+  function paintEvenoddBorder(ctx, x, y, w, h, rad, bTop, bRight, bBottom, bLeft, color) {
+    var outer = clampRadii(w, h, rad);
+    var ix = x + bLeft;
+    var iy = y + bTop;
+    var iw = w - bLeft - bRight;
+    var ih = h - bTop - bBottom;
+    var ir = [
+      [Math.max(0, outer[0][0] - bLeft), Math.max(0, outer[0][1] - bTop)],
+      [Math.max(0, outer[1][0] - bRight), Math.max(0, outer[1][1] - bTop)],
+      [Math.max(0, outer[2][0] - bRight), Math.max(0, outer[2][1] - bBottom)],
+      [Math.max(0, outer[3][0] - bLeft), Math.max(0, outer[3][1] - bBottom)],
+    ];
+    ctx.beginPath();
+    addRoundRect(ctx, x, y, w, h, outer);
+    if (iw > 0.5 && ih > 0.5) addRoundRect(ctx, ix, iy, iw, ih, ir);
+    ctx.fillStyle = color;
+    ctx.fill("evenodd");
   }
 
   function boxRadii(cs, w, h) {
@@ -1365,11 +1424,24 @@
       ["Bottom", w, h, 0, h, bBottom, cs.borderBottomColor, cs.borderBottomStyle],
       ["Left", 0, h, 0, 0, bLeft, cs.borderLeftColor, cs.borderLeftStyle],
     ];
+    var maxRad = Math.max(rad[0], rad[1], rad[2], rad[3]);
+    var openFrame =
+      !cssOpaque(cs.backgroundColor) &&
+      bTop + bRight + bBottom + bLeft > 0 &&
+      (maxRad > 1 || (bLeft > 0) !== (bRight > 0));
     var triangle =
       !cssOpaque(cs.backgroundColor) &&
+      maxRad <= 1 &&
       ((bLeft > 0 && bTop > 0 && bBottom > 0 && bRight <= 0) ||
         (bTop > 0 && bRight > 0 && bLeft <= 0 && bBottom <= 0));
-    if (triangle && bLeft > 0 && bRight <= 0) {
+    if (openFrame) {
+      var bcol =
+        (bLeft > 0 && cssOpaque(cs.borderLeftColor) && cs.borderLeftColor) ||
+        (bRight > 0 && cssOpaque(cs.borderRightColor) && cs.borderRightColor) ||
+        (bTop > 0 && cssOpaque(cs.borderTopColor) && cs.borderTopColor) ||
+        cs.borderBottomColor;
+      paintEvenoddBorder(ctx, x, y, w, h, rad, bTop, bRight, bBottom, bLeft, bcol);
+    } else if (triangle && bLeft > 0 && bRight <= 0) {
       ctx.beginPath();
       ctx.moveTo(x, y);
       ctx.lineTo(x + bLeft, y + bTop);
@@ -1646,8 +1718,12 @@
             ["::before", "::after"].forEach(function (pseudo) {
               var pcs = getComputedStyle(glyph, pseudo);
               var origin = pseudoOrigin(gx, gy, gw, gh, pcs);
-              var cx = origin.x + parseCssLen(pcs.borderLeftWidth) + parseCssLen(pcs.paddingLeft);
-              var cy = origin.y + parseCssLen(pcs.borderTopWidth) + parseCssLen(pcs.paddingTop);
+              var cx = origin.x;
+              var cy = origin.y;
+              if (pcs.boxSizing !== "border-box") {
+                cx += parseCssLen(pcs.borderLeftWidth) + parseCssLen(pcs.paddingLeft);
+                cy += parseCssLen(pcs.borderTopWidth) + parseCssLen(pcs.paddingTop);
+              }
               paintCssBox(ctx, cx, cy, pcs, true);
             });
           }
