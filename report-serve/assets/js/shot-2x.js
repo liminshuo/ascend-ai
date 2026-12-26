@@ -1439,6 +1439,11 @@
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = "high";
         ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+        var skelRad = 12;
+        ctx.save();
+        roundRectPath(ctx, 0, 0, w, h, [skelRad, skelRad, skelRad, skelRad]);
+        ctx.clip();
         fillSkelStripes(ctx, w, h);
         var glyph = el.querySelector(".ds-glyph");
         if (glyph) {
@@ -1462,6 +1467,7 @@
           });
           ctx.restore();
         }
+        ctx.restore();
         if (!canvasClean(canvas)) {
           reject(new Error("shot-tainted"));
           return;
